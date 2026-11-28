@@ -13,7 +13,7 @@ import importlib.metadata
 
 import cod3s
 import pytest
-from cod3s_pycatshoo.controller import ObjCtrl as AdapterCtrl
+from muscadet.engines.pycatshoo.controller import ObjCtrl as AdapterCtrl
 
 import muscadet
 from muscadet import declare
@@ -134,7 +134,7 @@ def test_without_an_engine_a_controller_is_refused_by_name():
             _add_controller(system)
         message = str(refusal.value)
         assert "Controller Ctrl" in message
-        assert "Install the engine distribution beside muscadet" in message
+        assert "reinstall muscadet" in message
         assert "Ctrl" not in system.comp
     finally:
         _drop(system)
@@ -148,7 +148,7 @@ def test_an_engine_that_builds_no_controller_is_named_as_such():
             _add_controller(system)
         message = str(refusal.value)
         assert "controller" in message
-        assert "Upgrade the engine distribution" in message
+        assert "Check what registered under that name" in message
     finally:
         _drop(system)
 
@@ -168,7 +168,7 @@ def test_an_engine_whose_discovery_failed_is_not_an_absent_engine(monkeypatch):
             _add_controller(system)
         message = str(refusal.value)
         assert "Controller Ctrl" in message and "native library" in message
-        assert "is installed" in message and "Install the" not in message
+        assert "carries the translator" in message and "reinstall" not in message
     finally:
         _drop(system)
 
@@ -234,7 +234,7 @@ def test_a_class_that_changes_a_behaviour_is_refused_where_it_is_defined():
 
     message = str(refusal.value)
     assert "ControllerBuilder001Tight" in message and "CROSSING_CAP" in message
-    assert "cod3s_pycatshoo.controller.ObjCtrl" in message
+    assert "muscadet.engines.pycatshoo.controller.ObjCtrl" in message
 
     with pytest.raises(TypeError, match="add_control_out"):
 

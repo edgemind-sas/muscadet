@@ -10,7 +10,7 @@ import importlib.metadata
 
 import cod3s
 import pytest
-from cod3s_pycatshoo.logic_gate import ObjLogicGate as AdapterGate
+from muscadet.engines.pycatshoo.logic_gate import ObjLogicGate as AdapterGate
 
 import muscadet
 from muscadet import declare
@@ -93,7 +93,7 @@ def test_without_an_engine_a_gate_is_refused_by_name():
             _add_gate(system)
         message = str(refusal.value)
         assert "Logic gate Gate" in message
-        assert "Install the engine distribution beside muscadet" in message
+        assert "reinstall muscadet" in message
         assert "Gate" not in system.comp
     finally:
         _drop(system)
@@ -108,7 +108,7 @@ def test_an_engine_that_builds_no_gate_is_named_as_such():
             _add_gate(system)
         message = str(refusal.value)
         assert "logic_gate" in message
-        assert "Upgrade the engine distribution" in message
+        assert "Check what registered under that name" in message
     finally:
         _drop(system)
 
@@ -130,7 +130,7 @@ def test_an_engine_whose_discovery_failed_is_not_an_absent_engine(monkeypatch):
             _add_gate(system)
         message = str(refusal.value)
         assert "native library" in message
-        assert "is installed" in message and "Install the" not in message
+        assert "carries the translator" in message and "reinstall" not in message
     finally:
         _drop(system)
 

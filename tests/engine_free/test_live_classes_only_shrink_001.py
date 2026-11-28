@@ -36,12 +36,17 @@ STILL_LIVE = {
     "transfer.py": "transfers",
 }
 
+#: The translators: where a live class belongs.
+TRANSLATORS = "engines/"
+
 ENGINE_ROOTS = {"cod3s", "Pyc", "pyc", "Pycatshoo"}
 
 
 def _classes():
     for path in sorted(PACKAGE.rglob("*.py")):
         module = str(path.relative_to(PACKAGE))
+        if module.startswith(TRANSLATORS):
+            continue
         for node in ast.walk(ast.parse(path.read_text())):
             if isinstance(node, ast.ClassDef):
                 yield module, node.name, [ast.unparse(base) for base in node.bases]

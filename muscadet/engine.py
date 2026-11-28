@@ -5,8 +5,8 @@ So this module holds no engine: every engine a document can be run on is
 REGISTERED here, PyCATSHOO included. It used to be the exception -- muscadet's
 own body, reached by functions of this module written for it alone
 (``reference_run`` and its two wrappers) -- and it is now reached like any
-other, through the adapter that registers under :data:`REFERENCE_ENGINE`
-(the ``cod3s-pycatshoo`` distribution).
+other, through the translator that registers under :data:`REFERENCE_ENGINE`
+(:mod:`muscadet.engines.pycatshoo`).
 
 **Every engine reads the document, and that is what makes it the semantics.**
 The chantier was deliberately asymmetric for a while (ADR
@@ -112,13 +112,17 @@ from .declare import check_system_spec, declared_events, system_spec
 #: The name PyCATSHOO is registered under, and the engine a LIVE system already
 #: is: selecting it on a live ``muscadet.System``, or selecting nothing, runs
 #: that system where it stands (:func:`is_reference_engine`). A DOCUMENT is run
-#: on it like on any other engine, through the registry, which the adapter
-#: distribution fills (``cod3s-pycatshoo``). The name is not reserved: nothing
-#: in muscadet registers it.
+#: on it like on any other engine, through the registry, which muscadet's own
+#: translator fills (:mod:`muscadet.engines.pycatshoo`), through the same entry
+#: point group a third-party engine uses.
 REFERENCE_ENGINE = "pycatshoo"
 
 #: Entry point group an engine distribution advertises itself under.
 ENGINE_ENTRY_POINT_GROUP = "muscadet.engines"
+
+#: Where muscadet's own translators live. An entry point resolving there is
+#: loaded before any other advertised under the same name.
+OWN_TRANSLATORS_PREFIX = "muscadet.engines."
 
 #: The two run entry points of :class:`muscadet.System`, and the two attributes
 #: an :class:`Engine` may carry. Named once so the dispatch below cannot invent
@@ -427,7 +431,14 @@ def discover_engines(force: bool = False) -> Tuple[str, ...]:
         return tuple(sorted(_ENGINES))
     _DISCOVERED = True
     _DISCOVERY_FAILURES.clear()
-    for entry in _advertised_engines():
+    # muscadet's own translators first: of two distributions advertising one
+    # name, the one that ships with the formalism it translates is the one
+    # that runs, whatever order the installed metadata is read in.
+    advertised = sorted(
+        _advertised_engines(),
+        key=lambda entry: not str(entry.value).startswith(OWN_TRANSLATORS_PREFIX),
+    )
+    for entry in advertised:
         if entry.name in _ENGINES:
             # An engine that already registered itself, by import or by an
             # earlier pass. Its own registration wins over re-running a hook.

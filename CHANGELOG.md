@@ -4,6 +4,27 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
+## 6.10.0 (2026-11-28)
+
+- The PyCATSHOO translator lives in muscadet, as `muscadet.engines.pycatshoo`.
+  It is what the separate `cod3s-pycatshoo` distribution carried up to its
+  0.3.0: the engine registered as `pycatshoo`, the run of a declaration as a
+  campaign, a study or an interactive session, and the live gate and
+  controller. Moved without a change of behaviour: same names, same documents,
+  same results.
+- muscadet advertises that translator itself, under the `muscadet.engines`
+  entry point group a third-party engine uses. It registers where the
+  PyCATSHOO library can be loaded and says why where it cannot. Importing
+  muscadet still loads no engine.
+- `cod3s-pycatshoo` is no longer needed and is no longer a development
+  dependency. An environment that still holds it keeps working: of two
+  distributions advertising one engine name, muscadet's own translator is
+  the one loaded. Uninstall it.
+- A class that changes how a controller behaves derives from
+  `muscadet.engines.pycatshoo.controller.ObjCtrl` (it was
+  `cod3s_pycatshoo.controller.ObjCtrl`).
+- The translator's tests come with it (`tests/engines_pycatshoo/`).
+
 ## 6.9.0 (2026-11-28)
 
 - muscadet no longer carries a class that runs a controller.
