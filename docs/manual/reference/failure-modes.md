@@ -6,4 +6,4 @@ A failure mode declared on a component is a method of `ObjFlow`
 own over several targets, is a `cod3s.ObjFM*` or a `cod3s.ObjMode2S`. What
 MUSCADET adds to it is the publication below.
 
-::: muscadet.mode_signals
+::: muscadet.engines.pycatshoo.mode_signals

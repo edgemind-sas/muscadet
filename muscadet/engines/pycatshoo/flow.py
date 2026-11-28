@@ -5,8 +5,10 @@ import Pycatshoo as pyc
 import pydantic
 from colored import attr, fg
 
-from muscadet.common import fresh_instant_occ_law, get_pyc_type
-from muscadet.initial_state import (
+from muscadet.common import fresh_instant_occ_law
+
+from .variables import get_pyc_type
+from .initial_state import (
     RANK_CONDITION,
     RANK_INPUT,
     RANK_OUTPUT,

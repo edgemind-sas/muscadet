@@ -35,7 +35,7 @@ A failure mode declared as a component of its own -- several targets, a
 common cause -- is a ``cod3s.ObjFM*`` (``ObjFMExp``, ``ObjFMDelay``,
 ``ObjFMInst``) or a ``cod3s.ObjMode2S``, naming its targets' variables by their
 exact basename. muscadet's own ``ObjFailureMode*`` façades were removed in
-6.0.0; :mod:`muscadet.mode_signals` publishes what such a mode reads and writes
+6.0.0; :mod:`muscadet.engines.pycatshoo.mode_signals` publishes what such a mode reads and writes
 for the loop analysis.
 
 Main Classes
@@ -156,16 +156,16 @@ from .flow_continuous import (
     FlowContinuousIn,
     FlowContinuousOut,
 )
-from muscadet.initial_state import RANK_EFFECT, register_initial_evaluation
+from .initial_state import RANK_EFFECT, register_initial_evaluation
 from .mixture import MixtureIn
 from muscadet.profile import ProfileEligibilityError, build_profile
 from muscadet.rules import (
     Rule,
-    RuleMode,
     RuleSet,
     normalise_boolean_operand,
     validate_operand_shape,
 )
+from .rule_mode import RuleMode
 from .transfer import TransferPair, build_transfer
 
 #: How the operand-pairing message names a comparison on the discrete
@@ -303,7 +303,7 @@ class ObjFlow(cod3s.PycComponent):
         # Recorded at declaration time by add_atm2states, because the condition
         # a transition is given is handed straight to the engine and is not
         # readable back from the automaton afterwards. Consumed by
-        # ``muscadet.ordering``, which has to follow a threshold through the
+        # ``muscadet.engines.pycatshoo.ordering``, which has to follow a threshold through the
         # memory that holds it -- a deadband is exactly a mode reading one
         # discrete output and clamping the availability of another.
         self.mode_signals = {}
@@ -314,7 +314,7 @@ class ObjFlow(cod3s.PycComponent):
         # ``add_*_failure_mode`` methods; the automata muscadet derives itself
         # -- a discrete output's default ok/nok pair, a sensor's deadband, the
         # pair a failure mode builds -- pass ``derived=True`` and stay out.
-        # This is what ``muscadet.declare.component_spec`` reads back: an
+        # This is what ``muscadet.engines.pycatshoo.document.component_spec`` reads back: an
         # automaton cannot be reconstructed from ``automata_d``, whose entries
         # are built objects carrying no record of what asked for them, and
         # emitting a derived one beside the declaration that generates it would
@@ -325,7 +325,7 @@ class ObjFlow(cod3s.PycComponent):
         # The (mode, continuous output) pairs whose derating variable was
         # allocated through the public ``add_derating``, for a mode declared
         # OUTSIDE this component. Keyed by the pair, valued None: an ordered
-        # set. What ``muscadet.declare.component_spec`` writes into the
+        # set. What ``muscadet.engines.pycatshoo.document.component_spec`` writes into the
         # ``deratings`` section, since nothing else would recreate the
         # variable on a rebuild (#13). A mode declared ON the component
         # allocates through ``allocate_derating`` and stays out.
@@ -2097,7 +2097,7 @@ class ObjFlow(cod3s.PycComponent):
 
             # The equation refreshing this publication, and the start method
             # seeding it at instant 0, are BOTH registered at the pre-run step
-            # (R45), by ``muscadet.ordering``: their integer and their rank
+            # (R45), by ``muscadet.engines.pycatshoo.ordering``: their integer and their rank
             # come from a topological sort of the signal graph, which does not
             # exist while a component is still being declared. See
             # :meth:`register_measurement_equation`.
@@ -2173,7 +2173,7 @@ class ObjFlow(cod3s.PycComponent):
     def register_measurement_equation(self, system, order):
         """Register :meth:`compute_measurements` at the derived order (R45).
 
-        Called from :func:`muscadet.ordering.register_controller_equations` at
+        Called from :func:`muscadet.engines.pycatshoo.ordering.register_controller_equations` at
         the pre-run step, once every connection exists and the signal graph has
         been sorted. One registration covers every publication of the
         component, as ``compute_controls`` does on a controller.
@@ -2219,7 +2219,7 @@ class ObjFlow(cod3s.PycComponent):
         leave a mode that kills an instrument a no-op for exactly one instant.
 
         **Registered at the pre-run step, in the signal order**, by
-        :func:`muscadet.ordering.register_controller_seeds`, and that is what
+        :func:`muscadet.engines.pycatshoo.ordering.register_controller_seeds`, and that is what
         makes a mixed chain settle whole. PyCATSHOO calls start methods in
         registration order; registered where the instrument is declared, this
         one ran before every controller whatever the graph said, so a shipped
@@ -2356,7 +2356,7 @@ class ObjFlow(cod3s.PycComponent):
 
         Returns
         -------
-        muscadet.rules.RuleMode or None
+        muscadet.engines.pycatshoo.rule_mode.RuleMode or None
             None when the set carries no guard at all: its default rule needs
             no automaton, and a model that declares none never gains one.
         """
@@ -2504,7 +2504,7 @@ class ObjFlow(cod3s.PycComponent):
     # ``super().evaluate_production()`` and every other override point behave
     # exactly as they did when the bodies sat in this file.
     #
-    # ``muscadet.ordering`` looks ``compute_capability``, ``compute_demand`` and
+    # ``muscadet.engines.pycatshoo.ordering`` looks ``compute_capability``, ``compute_demand`` and
     # ``compute_production`` up BY NAME, which is the reason the bindings must
     # keep those names.
 
@@ -2806,7 +2806,7 @@ class ObjFlow(cod3s.PycComponent):
             another declaration -- a discrete output's default ok/nok pair, a
             sensor's deadband, the pair a failure mode builds -- so that it is
             kept out of :attr:`declared_automata` and therefore out of the spec
-            :func:`muscadet.declare.component_spec` reads back. Emitting it
+            :func:`muscadet.engines.pycatshoo.document.component_spec` reads back. Emitting it
             there would build it twice, once from the declaration that
             generates it and once from the copy.
 
@@ -2827,7 +2827,7 @@ class ObjFlow(cod3s.PycComponent):
         # What the caller declared, captured HERE because the occurrence laws
         # are consumed below, and recorded at the end of the method beside the
         # other bookkeeping, so that an automaton refused halfway leaves no
-        # record of itself. Kept for ``muscadet.declare.component_spec``, which
+        # record of itself. Kept for ``muscadet.engines.pycatshoo.document.component_spec``, which
         # cannot recover it from the built automaton.
         declaration = (
             None
@@ -2860,7 +2860,7 @@ class ObjFlow(cod3s.PycComponent):
         # A law the CALLER supplies is consumed the same way, and that is not a
         # theoretical concern: a declaration held in data -- a spec built once
         # and used to raise two systems, which is what
-        # :func:`muscadet.declare.build_component` and the COD3S Platform
+        # :func:`muscadet.engines.pycatshoo.document.build_component` and the COD3S Platform
         # importer both do -- is emptied by its first use and refused on its
         # second with the same "Missing attribute 'cls'". The copy below is
         # what keeps a declaration reusable; the underlying rewrite lives in
@@ -2999,7 +2999,7 @@ class ObjFlow(cod3s.PycComponent):
             self.declared_automata[name] = declaration
 
         # What this mode reads and what it writes, for the loop analysis of
-        # ``muscadet.ordering``. A boolean condition reads nothing.
+        # ``muscadet.engines.pycatshoo.ordering``. A boolean condition reads nothing.
         self.mode_signals[name] = {
             "conditions": [
                 cond for cond in (cond_occ_12, cond_occ_21) if isinstance(cond, str)
@@ -3054,7 +3054,7 @@ class ObjFlow(cod3s.PycComponent):
         (R18): see :meth:`add_atm2states`, which this funnels through.
         """
 
-        # What the caller declared, for ``muscadet.declare.component_spec``:
+        # What the caller declared, for ``muscadet.engines.pycatshoo.document.component_spec``:
         # the built automaton carries the RATES but not the mode that asked for
         # them, so a spec read back from ``automata_d`` would rebuild a bare
         # automaton and lose the two parameter variables downstream indicators
@@ -3200,7 +3200,7 @@ def build(system, spec):
 
     The builder the ``pycatshoo`` engine registers for the ``flow`` kind
     (:mod:`muscadet.engines.pycatshoo.components`). ``spec`` is the document
-    :func:`muscadet.declare.build_component` checked: ``cls`` names the live
+    :func:`muscadet.engines.pycatshoo.document.build_component` checked: ``cls`` names the live
     class to build, ``ObjFlow`` unless the document names another live class
     of the model, ``params`` is the declaration of that class, and the
     sections are added on top of what the class declared.
@@ -3364,7 +3364,7 @@ def build(system, spec):
 def component_spec(comp):
     """Read a live flow component back into a declaration.
 
-    See :func:`muscadet.declare.flow_component_spec`, which this serves.
+    See :func:`muscadet.engines.pycatshoo.document.flow_component_spec`, which this serves.
     """
     import math
 
@@ -3376,10 +3376,10 @@ def component_spec(comp):
         _as_data,
         _checked_declaration,
         _checked_document,
-        _declaration_fields,
         _declared_object_spec,
-        _prod_cond_spec,
     )
+
+    from .document import _declaration_fields, _prod_cond_spec
 
     from .transfer import TRANSFER_CLASSES
 

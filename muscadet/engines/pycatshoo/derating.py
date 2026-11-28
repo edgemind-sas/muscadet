@@ -80,7 +80,7 @@ def add_derating(comp, mode_name, flow_name):
     ``deratings`` entry of an export. Such a mode lives in a component of its
     own and can only target a variable that already exists, so the allocation
     is part of THIS component's declaration: it is recorded in
-    ``comp.declared_deratings``, written by ``muscadet.declare.component_spec``
+    ``comp.declared_deratings``, written by ``muscadet.engines.pycatshoo.document.component_spec``
     into a ``deratings`` section and replayed by ``build_component`` before
     the modes (#13). Unrecorded, a system read back into a declaration rebuilt
     the component without the variable and the mode was refused at

@@ -4,7 +4,7 @@ A run package is a COD3S Platform model export and, beside it, the study that
 says which modes, events and indicators the run carries. Until now the system
 declaration of such a package was READ BACK from a live system: the export was
 materialised on the engine (:func:`muscadet.importers.cod3s_platform.apply_to_system`),
-the study was applied on the live objects, and :func:`muscadet.declare.system_spec`
+the study was applied on the live objects, and :func:`muscadet.engines.pycatshoo.document.system_spec`
 dumped the result. That road needs an engine to produce a document whose whole
 point is to be handed to ANY engine.
 
@@ -176,7 +176,7 @@ def _condition_spec(side: _Side, cond: Any, created_out: set) -> List[List[dict]
     """A declared condition, in the form the document carries.
 
     Mirrors :meth:`muscadet.ObjFlow.apply_prod_cond` followed by
-    :func:`muscadet.declare._prod_cond_spec`: an operand is resolved onto the
+    :func:`muscadet.engines.pycatshoo.document._prod_cond_spec`: an operand is resolved onto the
     side it names (inputs first when it names none), a boolean read of a
     continuous flow becomes the comparison it is, and the operand is written
     back with its port.
@@ -751,7 +751,7 @@ def context_declaration(
     """The system declaration of a parsed export, with no engine object built.
 
     The pure counterpart of :func:`~muscadet.importers.cod3s_platform.apply_to_system`
-    followed by :func:`muscadet.declare.system_spec`: same parse context in,
+    followed by :func:`muscadet.engines.pycatshoo.document.system_spec`: same parse context in,
     same document out.
     """
     gate_specs = [c for c in ctx.components if c.gate_kind is not None]

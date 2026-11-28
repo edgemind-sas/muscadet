@@ -150,7 +150,7 @@ def component_order(system):
     if cached is not None and cached[0] == len(components):
         return cached[1]
 
-    # Imported here: ``muscadet.ordering`` imports the flow modules, which
+    # Imported here: ``muscadet.engines.pycatshoo.ordering`` imports the flow modules, which
     # import this one.
     from .ordering import engine_name_index
 

@@ -55,6 +55,7 @@ def test_the_package_imports_where_the_engine_is_absent():
         import muscadet.engines.pycatshoo.session  # noqa: F401
         import muscadet.engines.pycatshoo.study  # noqa: F401
         import muscadet.engines.pycatshoo.system  # noqa: F401
+        import muscadet.engines.pycatshoo.document  # noqa: F401
         import muscadet.engines.pycatshoo.components as components
 
         print(sorted(components.COMPONENT_BUILDERS), "Pycatshoo" in sys.modules)

@@ -24,7 +24,7 @@ import pytest
 
 import muscadet
 from muscadet.kb.continuous import SourceContinuous  # noqa: F401
-from muscadet.ordering import ContinuousFlowCycleError
+from muscadet.engines.pycatshoo.ordering import ContinuousFlowCycleError
 
 Q = 50.0
 QH2 = 2.0

@@ -8,7 +8,7 @@ is kept because a refusal names the first comparison it meets.
 import cod3s
 
 import muscadet
-from muscadet.ordering import (
+from muscadet.engines.pycatshoo.ordering import (
     carrier_drives,
     carrier_gates_production,
     condition_carriers,

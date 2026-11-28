@@ -66,13 +66,15 @@ def test_muscadet_imports_without_the_engine():
             import inspect
 
             assert muscadet.ENGINE_AVAILABLE is False
-            # The flow component is a declaration: it loads, and so do the
-            # discrete libraries written on it. The continuous one still
-            # reads the flow classes of the engine at import.
+            # The flow component is a declaration: it loads, and so does
+            # every library written on it.
             import muscadet.kb.rbd
             import muscadet.kb.electric
             import muscadet.kb.hydraulic
             import muscadet.kb.datacenter
+            import muscadet.kb.continuous
+            import muscadet.declared_classes
+            import muscadet.rules
 
             assert muscadet.ObjFlow.__module__ == "muscadet.obj"
             assert "System" not in dir(muscadet)
@@ -80,6 +82,60 @@ def test_muscadet_imports_without_the_engine():
             assert "Pycatshoo" not in sys.modules
             assert muscadet.__version__
             assert muscadet.registered_engines() is not None
+            """))
+
+
+def test_the_body_of_muscadet_loads_no_live_module():
+    """What drives PyCATSHOO lives in its translator, and stays unloaded."""
+    _assert_ok(_run_without_engine("""
+            import muscadet
+            import muscadet.declare
+            import muscadet.engine
+            import muscadet.package_declaration
+            import muscadet.kb.continuous
+
+            live = {
+                "live_system", "ordering", "flow_component", "flow",
+                "flow_continuous", "capacity", "controller", "document",
+            }
+            loaded = {
+                name.rsplit(".", 1)[-1]
+                for name in sys.modules
+                if name.startswith("muscadet.engines.pycatshoo.")
+            }
+            assert not loaded & live, sorted(loaded & live)
+            for gone in ("system", "ordering", "initial_state", "mode_signals"):
+                try:
+                    __import__(f"muscadet.{gone}")
+                except ModuleNotFoundError:
+                    continue
+                raise SystemExit(f"muscadet.{gone} is still a module of the body")
+            """))
+
+
+def test_a_continuous_library_class_writes_its_document_without_the_engine():
+    _assert_ok(_run_without_engine("""
+            import muscadet.kb.continuous as continuous
+
+            document = continuous.CapacityContinuous("Tank").declaration()
+
+            assert document["source_cls"] == "CapacityContinuous"
+            assert document["capacities"]
+            assert continuous.SourceContinuous("Src").declaration()["flows"]
+            assert "Pycatshoo" not in sys.modules
+            """))
+
+
+def test_what_reads_a_live_system_is_named_from_the_declaration_module():
+    """``muscadet.declare`` keeps the names, and loads no engine to hold them."""
+    _assert_ok(_run_without_engine("""
+            import muscadet.declare as declare
+
+            assert "build_system" not in vars(declare)
+            assert declare.build_system.__module__ == "muscadet.engines.pycatshoo.document"
+            assert declare.system_spec.__module__ == "muscadet.engines.pycatshoo.document"
+            assert not hasattr(declare, "no_such_name")
+            assert "Pycatshoo" not in sys.modules
             """))
 
 

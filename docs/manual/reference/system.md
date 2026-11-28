@@ -1,3 +1,3 @@
 # System
 
-::: muscadet.system.System
+::: muscadet.engines.pycatshoo.live_system.System

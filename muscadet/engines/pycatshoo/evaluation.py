@@ -2,7 +2,7 @@
 
 The algorithm a continuous component runs at every integration step, as
 functions over a component rather than as methods on it -- the shape the
-sibling units of this release already use (``muscadet.ordering``,
+sibling units of this release already use (``muscadet.engines.pycatshoo.ordering``,
 ``muscadet.capacity``). ``ObjFlow`` binds each of them as a method of the same
 name, so ``comp.compute_demand()`` and every override point it carries are
 exactly what they were.
@@ -58,7 +58,7 @@ what an output DELIVERS without being applied to what it claims.
 :func:`release_unused_supply` is what catches both, at the point where the scale
 is finally known -- see Scope Boundaries.
 
-``muscadet.ordering`` looks the two equation methods up BY NAME and registers
+``muscadet.engines.pycatshoo.ordering`` looks the two equation methods up BY NAME and registers
 them with an order derived from the connection graph, so nothing here and
 nothing in a model ever writes an equation order down.
 
@@ -217,7 +217,7 @@ def compute_demand(comp):
     """
     PDMP equation: what this component asks its producers for.
 
-    Named after ``muscadet.ordering.DEMAND_EQUATION_METHOD``: the ordering
+    Named after ``muscadet.engines.pycatshoo.ordering.DEMAND_EQUATION_METHOD``: the ordering
     module looks this method up BY NAME on every node of the continuous-flow
     graph and registers it with a graph-derived order on the **reverse**
     sweep, so a consumer publishes its demand before the component feeding
@@ -603,7 +603,7 @@ def recorded_demand_scale(comp, set_key, rule):
     the case against it is hygiene and cost, not correctness.
 
     **What a real run does.** The bands are ordered demand before production
-    (see :mod:`muscadet.ordering`), one of each per component per instant, so
+    (see :mod:`muscadet.engines.pycatshoo.ordering`), one of each per component per instant, so
     the reading is always present and always current. Measured on the model of
     ``tests/test_rule_set_production_scale_001.py``: 1 428 reads, none missing,
     including at ``isimu_start`` and across a guard flipping mid-run.
@@ -622,7 +622,7 @@ def recorded_demand_scale(comp, set_key, rule):
     guard, not the out-of-step story: it covers a call made before any
     evaluation has run, and a record whose rule is not the one being sized.
     That second case is cheap insurance rather than an observed failure --
-    :meth:`~muscadet.rules.RuleMode.active_rule` returns the same object
+    :meth:`~muscadet.engines.pycatshoo.rule_mode.RuleMode.active_rule` returns the same object
     throughout, and the mode an automaton sits in is frozen for the duration
     of an integration step, so no run has been seen to produce one.
 
@@ -947,7 +947,7 @@ def compute_production(comp):
     """
     PDMP equation: what this component produces at this integration step.
 
-    Named after ``muscadet.ordering.PRODUCTION_EQUATION_METHOD``: the
+    Named after ``muscadet.engines.pycatshoo.ordering.PRODUCTION_EQUATION_METHOD``: the
     ordering module looks this method up BY NAME on every node of the
     continuous-flow graph and registers it with a graph-derived order, so
     nothing here -- and nothing in a model -- ever writes an order down
@@ -2044,7 +2044,7 @@ def get_output_request(comp, flow, rate):
 
     Reuses the bound :meth:`get_output_demand` already read this evaluation
     rather than asking the flow again. The two readings cannot differ:
-    ``muscadet.ordering.register_equation_order`` allocates the WHOLE demand
+    ``muscadet.engines.pycatshoo.ordering.register_equation_order`` allocates the WHOLE demand
     band below the WHOLE production band, and a demand variable is written
     by nothing but :meth:`apply_demand` -- so every demand in the system is
     settled before the first production equation runs.

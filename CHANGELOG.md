@@ -4,6 +4,57 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
+## 6.0.12 (2026-11-28)
+
+Maintenance release of the 6.0 line: the 6.12.0 change, without the
+pure-consumer change of 6.1.0.
+
+- The live system lives in the PyCATSHOO translator, with what reads it:
+  `muscadet.engines.pycatshoo.live_system` (the class `System`), `.ordering`
+  (the equation order and its cycle refusals), `.initial_state`,
+  `.mode_signals`, `.rule_mode` (`RuleMode`) and `.variables`
+  (`get_pyc_type`). The modules `muscadet.system`, `muscadet.ordering`,
+  `muscadet.initial_state` and `muscadet.mode_signals` are gone.
+- A model does not change. `muscadet.System` is the same class, and so is
+  every name exported at the package root (`muscadet.ContinuousFlowCycleError`,
+  `muscadet.InitialFixpointError`, `muscadet.ModelChangedAfterPrerunError`,
+  ...). `muscadet.ordering`, `muscadet.system`, `muscadet.initial_state` and
+  `muscadet.mode_signals` still resolve as attributes of the package.
+- An import written on the path of a module that moved changes:
+  `from muscadet.ordering import X` becomes
+  `from muscadet.engines.pycatshoo.ordering import X`, and likewise for
+  `muscadet.system` (now `live_system`), `muscadet.initial_state`,
+  `muscadet.mode_signals`, `muscadet.rules.RuleMode` (now `rule_mode`) and
+  `muscadet.common.get_pyc_type` (now `variables`).
+- `muscadet.declare` keeps the document and every check of it. What reads a
+  live component or system back into a document, and what builds one from a
+  document (`system_spec`, `component_spec`, `build_system`,
+  `build_component` and the per-kind readers and builders), lives in
+  `muscadet.engines.pycatshoo.document`. The public names stay reachable from
+  `muscadet.declare` and from the package root, resolved on demand; the
+  private helpers of these functions moved with them. A function replaced on
+  `muscadet.declare` (a test patching `declare.build_component`) is no longer
+  the one `build_system` calls: it is replaced on the translator module.
+- No module of the body of muscadet imports an engine or a translator when
+  it is loaded. Where PyCATSHOO is present the package root binds its
+  execution layer at import, as before; where it is absent, importing
+  muscadet loads the registration of its translator and nothing else. Five
+  modules still reach a translator where a name is asked for (the root,
+  `declare`, `engine`, the platform importer, and the conduction law of
+  `kb.continuous`), named in a guard that refuses any other.
+- Where PyCATSHOO is absent, `muscadet.build_system`, `system_spec`,
+  `component_spec`, `build_component` and `InitialFixpointError` resolve on
+  demand and are no longer listed by `dir(muscadet)`.
+- `muscadet.kb.continuous` loads where PyCATSHOO is absent, and its classes
+  write their document there. The allocation keys it forwards are written in
+  the library, held equal to the fields of the live continuous output by a
+  test of the translator. An exchange declared by its conduction triple still
+  builds a transfer object of the translator.
+- `muscadet.declared_classes` holds the lookup of a declaration class by the
+  name a model writes (`declared_component_class`), which the live system
+  carried.
+- The systems the suite declares read back as the same document as on 6.0.11.
+
 ## 6.0.11 (2026-11-28)
 
 Maintenance release of the 6.0 line: the 6.11.0 change, without the

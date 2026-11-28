@@ -11,7 +11,10 @@ Importing this package never fails for want of an engine.
   components of :mod:`muscadet.engines.pycatshoo`) drives PyCATSHOO. Where
   the engine is installed it is loaded at import, as it always was, so every
   live class is registered and resolves by its ``cls`` name. Where it is not,
-  reaching one of its names raises an ``ImportError`` naming PyCATSHOO.
+  nothing of it is loaded: reaching a name that drives the engine raises an
+  ``ImportError`` naming PyCATSHOO, and the few that do not
+  (``build_system``, ``system_spec``, ``component_spec``, ``build_component``,
+  ``InitialFixpointError``) resolve on demand.
 """
 
 import importlib
@@ -64,21 +67,17 @@ from .ctrl_grammar import (
     CtrlRepublish,
 )
 from .declare import (
-    build_component,
-    build_system,
     check_spec,
     check_system_spec,
     component_build_order,
     COMPONENT_REFERENCE_KEYS,
     component_references,
-    component_spec,
     ComponentSpecError,
     declared_events,
     declared_occurrence_state,
     GENERATED_INDICATORS,
     generated_indicators,
     GENERATED_INDICATORS_DEFAULT,
-    system_spec,
     SystemSpecError,
 )
 from .engine import (
@@ -108,7 +107,6 @@ from .engine import (
     UnknownEngineError,
     unregister_engine,
 )
-from .initial_state import InitialFixpointError
 from .controller import ObjCtrl
 from .logic_gate import ObjLogicGate
 from .obj import ObjFlow
@@ -129,6 +127,10 @@ from .version import __version__
 
 #: Engine-bound public names, each with the submodule that defines it.
 _ENGINE_EXPORTS = {
+    "build_component": "engines.pycatshoo.document",
+    "build_system": "engines.pycatshoo.document",
+    "component_spec": "engines.pycatshoo.document",
+    "system_spec": "engines.pycatshoo.document",
     "Capacity": "engines.pycatshoo.capacity",
     "CapacityFlow": "engines.pycatshoo.capacity",
     "MeasurementIn": "engines.pycatshoo.capacity",
@@ -149,14 +151,15 @@ _ENGINE_EXPORTS = {
     "MixtureDraw": "engines.pycatshoo.mixture",
     "MixtureGroupError": "engines.pycatshoo.mixture",
     "MixtureIn": "engines.pycatshoo.mixture",
-    "CommandedRateLoopError": "ordering",
-    "CommandedRateSelfLoopError": "ordering",
-    "ContinuousFlowCycleError": "ordering",
-    "ControllerSignalCycleError": "ordering",
-    "RateComparisonLoopError": "ordering",
-    "RateObservationLoopError": "ordering",
-    "ModelChangedAfterPrerunError": "system",
-    "System": "system",
+    "InitialFixpointError": "engines.pycatshoo.initial_state",
+    "CommandedRateLoopError": "engines.pycatshoo.ordering",
+    "CommandedRateSelfLoopError": "engines.pycatshoo.ordering",
+    "ContinuousFlowCycleError": "engines.pycatshoo.ordering",
+    "ControllerSignalCycleError": "engines.pycatshoo.ordering",
+    "RateComparisonLoopError": "engines.pycatshoo.ordering",
+    "RateObservationLoopError": "engines.pycatshoo.ordering",
+    "ModelChangedAfterPrerunError": "engines.pycatshoo.live_system",
+    "System": "engines.pycatshoo.live_system",
     "ConductiveTransfer": "engines.pycatshoo.transfer",
     "Transfer": "engines.pycatshoo.transfer",
     "TransferPair": "engines.pycatshoo.transfer",
@@ -164,15 +167,17 @@ _ENGINE_EXPORTS = {
     "resolve_operand": "engines.pycatshoo.transfer",
 }
 
-#: The execution submodules, reachable as attributes of the package.
-#: ``obj_ctrl`` now holds only the names of the controller grammar and is
+#: The execution submodules, reachable as attributes of the package under
+#: the name they had when they lived in its body, each with where it lives
+#: now. ``obj_ctrl`` holds only the names of the controller grammar and is
 #: kept here for that reach.
-_ENGINE_SUBMODULES = (
-    "mode_signals",
-    "obj_ctrl",
-    "ordering",
-    "system",
-)
+_ENGINE_SUBMODULES = {
+    "initial_state": "engines.pycatshoo.initial_state",
+    "mode_signals": "engines.pycatshoo.mode_signals",
+    "obj_ctrl": "obj_ctrl",
+    "ordering": "engines.pycatshoo.ordering",
+    "system": "engines.pycatshoo.live_system",
+}
 
 
 def _engine_import(module, name):
@@ -199,7 +204,8 @@ def __getattr__(name):
 
     **The execution layer**, where PyCATSHOO is not installed: a name of
     ``_ENGINE_EXPORTS`` or an execution submodule. It raises an ``ImportError``
-    naming PyCATSHOO. Where the engine is installed these names are bound at
+    naming PyCATSHOO when the module that defines it drives the engine, and
+    resolves otherwise. Where the engine is installed these names are bound at
     import by :func:`_load_execution_layer` and never reach this function.
 
     **``muscadet.conformance``**, bound on first use, and only then.
@@ -236,7 +242,7 @@ def __getattr__(name):
     if name in _ENGINE_EXPORTS:
         value = getattr(_engine_import(_ENGINE_EXPORTS[name], name), name)
     elif name in _ENGINE_SUBMODULES:
-        value = _engine_import(name, name)
+        value = _engine_import(_ENGINE_SUBMODULES[name], name)
     else:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
@@ -245,8 +251,9 @@ def __getattr__(name):
 
 
 def __dir__():
-    # Only what is bound: without the engine the execution names are not
-    # listed, so a tool walking ``dir()`` does not trip on them. Ask
+    # Only what is bound: without the engine the names of the execution layer
+    # are not listed, those that would resolve included, so a tool walking
+    # ``dir()`` does not trip on them. Ask
     # ``ENGINE_AVAILABLE`` rather than ``hasattr`` to detect the engine.
     return sorted(globals())
 
@@ -256,7 +263,9 @@ def _load_execution_layer():
     from cod3s.pycatshoo import is_missing_engine
 
     try:
-        for name in (*_ENGINE_SUBMODULES, *sorted(_ENGINE_EXPORTS)):
+        # The live system first: where the engine is missing, the load stops
+        # on it and no other module of the translator is imported.
+        for name in ("System", *sorted(_ENGINE_SUBMODULES), *sorted(_ENGINE_EXPORTS)):
             if name not in globals():
                 __getattr__(name)
     except ImportError as error:

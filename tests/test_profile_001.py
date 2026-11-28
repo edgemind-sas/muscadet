@@ -57,7 +57,7 @@ import pytest
 import muscadet
 from muscadet.engines.pycatshoo.flow_continuous import NOMINAL_RATE
 from muscadet.kb.continuous import SourceSinusoidalContinuous  # noqa: F401
-from muscadet.ordering import compute_equation_order
+from muscadet.engines.pycatshoo.ordering import compute_equation_order
 from muscadet.profile import NOMINAL_FACTOR
 
 #: Horizon the interactive session runs to.

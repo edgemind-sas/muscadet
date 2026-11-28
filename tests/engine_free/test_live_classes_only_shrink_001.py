@@ -13,7 +13,8 @@ engine or a translator, on the same rule.
 Read statically, and through the package: a class is live when one of its
 bases is written ``cod3s.X``, or carries the name of a class already found
 live anywhere in muscadet. A base imported under another name escapes it,
-which muscadet does nowhere.
+and so does an import function called under another name, which muscadet
+does nowhere.
 """
 
 import ast
@@ -25,7 +26,6 @@ PACKAGE = pathlib.Path(__file__).resolve().parents[2] / "muscadet"
 #: leaves with.
 STILL_LIVE = {
     "rules.py": "rule declarations, on the declarative base cod3s still carries",
-    "system.py": "the system",
 }
 
 #: The translators: where a live class belongs.
@@ -106,7 +106,9 @@ def _modules_with_a_live_class():
 def test_the_guard_sees_the_live_classes_it_is_about():
     """Never satisfied for want of anything to read."""
     assert {"FlowIn", "Capacity", "System"} <= _engine_exports()
-    assert "System" in _modules_with_a_live_class()["system.py"]
+    assert "RuleSet" in _modules_with_a_live_class()["rules.py"]
+    assert not (PACKAGE / "system.py").exists()
+    assert (PACKAGE / TRANSLATORS / "pycatshoo" / "live_system.py").exists()
 
     def is_live(source):
         tree = ast.parse(source)
@@ -157,15 +159,15 @@ def test_the_gate_and_the_controller_are_declarations():
     assert "ObjLogicGate" not in live.get("obj_logic.py", [])
 
 
-#: The modules outside the translators that still import an engine, or a
-#: translator. The system is live until it is declared in turn, and what
-#: reads it with it. The list only shrinks.
+#: The modules outside the translators that still reach one. None imports a
+#: translator at the top of the module: each resolves a name where it is asked
+#: for. The list only shrinks.
 STILL_IMPORTING_AN_ENGINE = {
     "__init__.py": "the engine-bound names of the package root, bound by name",
-    "common.py": "the type of a PyCATSHOO variable, read where one is created",
-    "declare.py": "reading a live component back into a declaration",
-    "ordering.py": "the equation order, read on the live system",
-    "system.py": "the system",
+    "declare.py": "what reads or builds a live system, resolved on demand",
+    "engine.py": "the declaration of a live system handed to an engine",
+    "importers/cod3s_platform.py": "a live system built from an export",
+    "kb/continuous.py": "the conduction law of an exchange, a translator object",
 }
 
 
@@ -179,35 +181,137 @@ def _is_an_engine(name):
     )
 
 
+def _assigned_keys(module, name):
+    """The string keys or elements of the literal ``name`` is assigned in ``module``."""
+    for node in ast.walk(ast.parse((PACKAGE / module).read_text())):
+        if isinstance(node, ast.Assign) and any(
+            getattr(target, "id", None) == name for target in node.targets
+        ):
+            items = getattr(node.value, "keys", None) or node.value.elts
+            return {item.value for item in items}
+    raise AssertionError(f"muscadet/{module} no longer carries {name}")
+
+
+def _names_resolved_in_a_translator():
+    """The names of the root, and of ``declare``, a translator defines."""
+    submodules = {
+        key
+        for key, where in _submodule_paths().items()
+        if where.startswith(TRANSLATORS.rstrip("/") + ".")
+    }
+    return (
+        _engine_exports() | submodules,
+        _assigned_keys("declare.py", "_LIVE_NAMES"),
+    )
+
+
+def _submodule_paths():
+    tree = ast.parse((PACKAGE / "__init__.py").read_text())
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and any(
+            getattr(target, "id", None) == "_ENGINE_SUBMODULES"
+            for target in node.targets
+        ):
+            return {
+                key.value: value.value
+                for key, value in zip(node.value.keys, node.value.values)
+            }
+    raise AssertionError("muscadet/__init__.py no longer carries _ENGINE_SUBMODULES")
+
+
+def _reaches_a_translator(tree, root_names, declare_names):
+    """Whether a module imports an engine, or reads a name a translator defines.
+
+    A name is read through the package root (``muscadet.System``, ``from
+    muscadet import System``, ``from . import ordering``) or through
+    ``muscadet.declare`` (``declare.system_spec``, ``from .declare import
+    build_system``): both resolve it in a translator.
+    """
+    for node in ast.walk(tree):
+        names = []
+        if isinstance(node, ast.Import):
+            names = [alias.name for alias in node.names]
+        elif isinstance(node, ast.ImportFrom):
+            base = ("." * node.level) + (node.module or "")
+            names = [base] + [
+                f"{base}.{alias.name}".replace("..", ".") for alias in node.names
+            ]
+            imported = {alias.name for alias in node.names}
+            if base in ("muscadet", ".", "..") and imported & root_names:
+                return True
+            if base.lstrip(".").split(".")[-1] == "declare" and imported & declare_names:
+                return True
+        elif isinstance(node, ast.Call) and getattr(
+            node.func, "attr", getattr(node.func, "id", "")
+        ) in ("import_module", "__import__"):
+            return True  # an import by name is read as one
+        elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            if node.value.id == "muscadet" and node.attr in root_names:
+                return True
+            if node.value.id == "declare" and node.attr in declare_names:
+                return True
+        if any(_is_an_engine(name) for name in names):
+            return True
+    return False
+
+
 def _modules_importing_an_engine():
+    root_names, declare_names = _names_resolved_in_a_translator()
     found = set()
     for path in sorted(PACKAGE.rglob("*.py")):
         module = str(path.relative_to(PACKAGE))
         if module.startswith(TRANSLATORS):
             continue
-        for node in ast.walk(ast.parse(path.read_text())):
+        if _reaches_a_translator(
+            ast.parse(path.read_text()), root_names, declare_names
+        ):
+            found.add(module)
+    return found
+
+
+def test_the_guard_reads_a_name_resolved_in_a_translator():
+    root_names, declare_names = _names_resolved_in_a_translator()
+    assert {"System", "ordering", "build_system"} <= root_names
+    assert "obj_ctrl" not in root_names
+    assert {"system_spec", "build_component"} <= declare_names
+
+    def reaches(source):
+        return _reaches_a_translator(ast.parse(source), root_names, declare_names)
+
+    assert reaches("from . import ordering")
+    assert reaches("from muscadet import System")
+    assert reaches("import muscadet\nmuscadet.FlowContinuousOut")
+    assert reaches("from .declare import build_system")
+    assert reaches("from . import declare\ndeclare.system_spec")
+    assert reaches("import importlib\nimportlib.import_module('Pycatshoo')")
+    assert reaches("def f():\n    import Pycatshoo")
+    assert not reaches("from .declare import check_system_spec")
+    assert not reaches("import muscadet\nmuscadet.ObjFlow")
+
+
+def test_no_module_of_the_body_imports_a_translator_at_its_top():
+    """Reached where a name is asked for, never when the module is loaded."""
+    for path in sorted(PACKAGE.rglob("*.py")):
+        module = str(path.relative_to(PACKAGE))
+        if module.startswith(TRANSLATORS):
+            continue
+        for node in ast.parse(path.read_text()).body:
             names = []
             if isinstance(node, ast.Import):
                 names = [alias.name for alias in node.names]
             elif isinstance(node, ast.ImportFrom):
                 base = ("." * node.level) + (node.module or "")
-                names = [base] + [
-                    f"{base}.{alias.name}".replace("..", ".") for alias in node.names
-                ]
-            elif isinstance(node, ast.Call) and getattr(
-                node.func, "attr", getattr(node.func, "id", "")
-            ) in ("import_module", "__import__"):
-                names = ["Pycatshoo"]  # an import by name is read as one
-            if any(_is_an_engine(name) for name in names):
-                found.add(module)
-    return found
+                names = [base] + [f"{base}.{alias.name}" for alias in node.names]
+            assert not any(_is_an_engine(name) for name in names), (
+                f"muscadet/{module} imports {names} when it is loaded"
+            )
 
 
 def test_no_module_outside_the_translators_imports_an_engine():
     unexpected = sorted(_modules_importing_an_engine() - set(STILL_IMPORTING_AN_ENGINE))
     assert not unexpected, (
-        f"these modules import an engine or a translator: {unexpected}. An "
-        "engine is imported under muscadet/engines/ and nowhere else"
+        f"these modules reach an engine or a translator: {unexpected}. An "
+        "engine is driven under muscadet/engines/ and nowhere else"
     )
 
 

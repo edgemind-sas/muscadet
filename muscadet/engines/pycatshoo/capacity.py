@@ -2555,10 +2555,10 @@ class MeasurementOut(cod3s.ObjCOD3S):
     rate is algebraic: a comparison against a rate is a function of that rate at
     this very instant. Wire such a comparison back to the component producing
     the rate and the two regimes select each other within one instant, which is
-    the chatter of R30. :func:`muscadet.ordering.find_rate_comparison_loops`
+    the chatter of R30. :func:`muscadet.engines.pycatshoo.ordering.find_rate_comparison_loops`
     catches that shape when the rate arrives over a continuous INPUT and does
     not walk measurement links;
-    :func:`muscadet.ordering.find_rate_observation_loops` is the second path
+    :func:`muscadet.engines.pycatshoo.ordering.find_rate_observation_loops` is the second path
     that does walk them (R43), and it follows a republication: this channel
     carries the mark of whatever its ``source`` reads, so a rate republished
     here and thresholded back onto its own producer is refused at the first run,

@@ -45,7 +45,7 @@ What an engine receives is the SYSTEM DECLARATION
 Never the live system. An engine handed the live object would read PyCATSHOO
 components back out of it, and the seam would quietly become "share the
 reference engine's objects" instead of "share a document". The declaration is
-:func:`muscadet.declare.system_spec`, checked on the way out so a malformed
+:func:`muscadet.engines.pycatshoo.document.system_spec`, checked on the way out so a malformed
 document is muscadet's fault at muscadet's door rather than an obscure failure
 inside a third-party engine.
 
@@ -107,7 +107,7 @@ from typing import Any, Callable, Dict, Optional, Tuple
 
 import pydantic
 
-from .declare import check_system_spec, declared_events, system_spec
+from .declare import check_system_spec, declared_events
 
 #: The name PyCATSHOO is registered under, and the engine a LIVE system already
 #: is: selecting it on a live ``muscadet.System``, or selecting nothing, runs
@@ -493,6 +493,10 @@ def system_declaration(system) -> dict:
     here, by muscadet, rather than half-consumed by a third-party engine that
     then reports something about its own internals.
     """
+    # Reading a live system is its engine translator's: resolved here, where
+    # one is handed over, so that this module loads without any.
+    from .declare import system_spec
+
     spec = system_spec(system)
     check_system_spec(spec)
     return spec

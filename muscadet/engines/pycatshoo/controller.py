@@ -23,7 +23,9 @@ from .capacity import (
     MeasurementIn,
     MeasurementOut,
 )
-from muscadet.common import copy_declaration, fresh_instant_occ_law, get_pyc_type
+from muscadet.common import copy_declaration, fresh_instant_occ_law
+
+from .variables import get_pyc_type
 from muscadet.ctrl_grammar import (
     AGGREGATION_CROSSING_CAP,
     AGGREGATION_KINK_POLICIES,
@@ -62,7 +64,7 @@ from muscadet.ctrl_grammar import (
     crossing_count,
     crossing_pairs,
 )
-from muscadet.initial_state import RANK_INPUT, register_initial_evaluation
+from .initial_state import RANK_INPUT, register_initial_evaluation
 from muscadet.rules import comparator
 
 #: The declaration kind this module builds.
@@ -921,7 +923,7 @@ class ObjCtrl(cod3s.PycComponent):
         self.compile_emit(name)
 
         # An output declared AFTER the pre-run step will never be reached by
-        # :func:`muscadet.ordering.register_controller_seeds`, that step being
+        # :func:`muscadet.engines.pycatshoo.ordering.register_controller_seeds`, that step being
         # one-shot, so it seeds itself here or not at all. A BOOLEAN output may
         # legitimately arrive then -- a purely discrete system keeps growing
         # between runs, exactly as it did in 1.x -- and it lands at the end of
@@ -1543,7 +1545,7 @@ class ObjCtrl(cod3s.PycComponent):
         republished reading would settle before the instrument publishing it,
         which is the shape a visible sensor driving a regulation has, and is
         therefore the shape a model writes.
-        :func:`muscadet.ordering.register_controller_seeds` calls this in the
+        :func:`muscadet.engines.pycatshoo.ordering.register_controller_seeds` calls this in the
         topological order of the signal graph instead: one derivation used
         twice, the order a chain settles in at instant 0 being the order it
         settles in at every instant after. That graph holds the ``ObjFlow``
@@ -1582,7 +1584,7 @@ class ObjCtrl(cod3s.PycComponent):
     def register_control_equation(self, system: typing.Any, order: int) -> None:
         """Register :meth:`compute_controls` at the derived order (R45).
 
-        Called from :func:`muscadet.ordering.register_controller_equations` at
+        Called from :func:`muscadet.engines.pycatshoo.ordering.register_controller_equations` at
         the pre-run step, once every connection exists and the signal graph has
         been sorted. One registration covers every republication of the
         component, as ``compute_measurements`` does on an ``ObjFlow``.
