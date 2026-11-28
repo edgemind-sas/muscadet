@@ -71,7 +71,7 @@ import cod3s
 import pytest
 
 import muscadet
-from cod3s_pycatshoo.controller import ObjCtrl as EngineCtrl
+from muscadet.engines.pycatshoo.controller import ObjCtrl as EngineCtrl
 
 # Imported for their side effect: a component class resolves by name.
 from muscadet.kb.continuous import (  # noqa: F401

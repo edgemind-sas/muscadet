@@ -1666,15 +1666,19 @@ def _engine_distribution_advice(error):
 
     if isinstance(error, ComponentBuilderMissingError):
         return (
-            "Upgrade the engine distribution (cod3s-pycatshoo) to a release "
-            "that builds this kind of component."
+            "Check what registered under that name: muscadet's own translator "
+            "(muscadet.engines.pycatshoo) builds this kind of component."
         )
     if discovery_failure(REFERENCE_ENGINE) is not None:
         return (
-            "The engine distribution (cod3s-pycatshoo) is installed: what has "
-            "to be repaired is what kept it from registering."
+            "muscadet carries the translator (muscadet.engines.pycatshoo): "
+            "what has to be repaired is what kept it from registering."
         )
-    return "Install the engine distribution beside muscadet (cod3s-pycatshoo)."
+    return (
+        "muscadet advertises its translator (muscadet.engines.pycatshoo) "
+        "through its own entry point: reinstall muscadet if its installed "
+        "metadata predates it."
+    )
 
 
 def logic_gate_component_spec(comp):

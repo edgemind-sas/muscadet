@@ -448,6 +448,19 @@ class TestAnEngineArrivesByEntryPoint:
         with pytest.raises(muscadet.UnknownEngineError, match="registered nothing"):
             muscadet.get_engine("silent")
 
+    def test_of_two_distributions_muscadets_own_translator_is_loaded(self, monkeypatch):
+        """Whatever order the installed metadata is read in."""
+        own = importlib.metadata.EntryPoint(
+            name="pycatshoo",
+            value="muscadet.engines.pycatshoo.engine:register",
+            group=muscadet.ENGINE_ENTRY_POINT_GROUP,
+        )
+        self._advertise(
+            monkeypatch, self._entry("pycatshoo", "a_foreign_pycatshoo_hook"), own
+        )
+        assert muscadet.registered_engines() == ("pycatshoo",)
+        assert "own translator" in muscadet.get_engine("pycatshoo").description
+
     def test_one_broken_plugin_does_not_hide_another_engine(self, monkeypatch):
         """The failure is kept, and told to whoever asks for the broken one."""
         self._advertise(
@@ -468,6 +481,12 @@ class TestAnEngineArrivesByEntryPoint:
         monkeypatch.setattr(importlib.metadata, "entry_points", explode)
         muscadet.reset_engines()
         assert muscadet.registered_engines() == ()
+
+
+def a_foreign_pycatshoo_hook():
+    muscadet.register_engine(
+        "pycatshoo", simulate=lambda spec, *args, **kwargs: None, description="foreign"
+    )
 
 
 def a_hook_that_registers_nothing():

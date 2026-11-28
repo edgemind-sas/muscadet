@@ -637,7 +637,7 @@ That was not true while PyCATSHOO kept a construction path of its own: the docum
 - **The document is the model, not the run.** The same system run free-cycling and run stopping at feared events exports the same declaration, so the diff is about the model and never about how it was launched.
 - **A model no document describes does not run.** An `allocation_fun`, a `Profile` whose factor is a function, a `Transfer` with no mapping form, a condition built on a PyCATSHOO variable, a `trans_name_prefix_fun`: the declaration refuses each of them by field and by component, and that refusal stops the run before any engine is reached, on a live system as on the seam. Such a model used to run on PyCATSHOO all the same, on a path with no document, so one engine ran something no other engine could be handed. Emitting the document costs 35 ms for a 300-component system, against a campaign counted in seconds.
 
-A caller that holds a document rather than a system runs it on PyCATSHOO the way it runs it on any engine, by name. PyCATSHOO is a registered engine: installing the [`cod3s-pycatshoo`](https://github.com/edgemind-sas/cod3s-pycatshoo) adapter is what registers it, and muscadet imports nothing of it.
+A caller that holds a document rather than a system runs it on PyCATSHOO the way it runs it on any engine, by name. PyCATSHOO is a registered engine: muscadet's own translator (`muscadet.engines.pycatshoo`) registers it where the PyCATSHOO library can be loaded, and nothing else in muscadet imports an engine.
 
 ```python
 muscadet.simulate_declaration_on("pycatshoo", document, params, targets=["TOP_EVENT"])
@@ -2242,7 +2242,7 @@ A model carries two natures of thing. An `ObjFlow` transports a **conserved quan
 
 Until 4.0.0 the library had a word for the first nature only, so an instrument had to be written as an `ObjFlow` that transports nothing: discrete flows pressed into carrying a signal, a production condition standing in for a threshold, and a hidden two-state automaton standing in for the memory of a band. `muscadet.ObjCtrl` is the second word. It is a **peer** of `ObjFlow` and not a subclass: the controller the engine builds mounts its variables and message boxes by hand as a logic gate does, and holds no flow collection at all. A controller is therefore not a node of the continuous flow graph, and none of its links is ever an edge of it.
 
-A controller is declared by muscadet and built by the engine. `muscadet.ObjCtrl` is the declaration and loads without an engine. `system.add_component(cls="ObjCtrl", ...)` writes the `controller` component document, and the engine distribution builds it ([`cod3s-pycatshoo`](https://github.com/edgemind-sas/cod3s-pycatshoo) 0.3.0 or later). Without it, adding a controller is refused by name. A class a model derives from `muscadet.ObjCtrl` to fix its interfaces is a declaration too, found by its name. A class that changes how a controller behaves derives from the engine's controller class instead.
+A controller is declared by muscadet and built by the engine. `muscadet.ObjCtrl` is the declaration and loads without an engine. `system.add_component(cls="ObjCtrl", ...)` writes the `controller` component document, and muscadet's PyCATSHOO translator builds it (`muscadet.engines.pycatshoo`). Without it, adding a controller is refused by name. A class a model derives from `muscadet.ObjCtrl` to fix its interfaces is a declaration too, found by its name. A class that changes how a controller behaves derives from the engine's controller class instead.
 
 `SensorContinuous` is unchanged on its surface and now says what it means in this vocabulary: its band and its republication are the same grammar nodes a controller compiles. A model using one has nothing to change.
 
@@ -3053,8 +3053,8 @@ specification and `tests/fixtures/` for sample inputs.
 `ObjLogicGate` reads named source variables and exports its boolean `result`,
 without an automaton. muscadet declares the gate and the engine builds it:
 `muscadet.ObjLogicGate` is the declaration, and a system holding a gate needs
-the engine distribution installed
-([`cod3s-pycatshoo`](https://github.com/edgemind-sas/cod3s-pycatshoo)).
+an engine that builds one: muscadet's PyCATSHOO translator does
+(`muscadet.engines.pycatshoo`), where the PyCATSHOO library can be loaded.
 Without it, adding a gate is refused by name. `system_spec()` retains its `cond` and `out_elements`;
 `build_system()` resolves source dependencies before constructing each gate.
 The declaration uses `kind="logic_gate"` and `logic_kind="or"`, `"and"` or `"k"`

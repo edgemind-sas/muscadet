@@ -254,7 +254,7 @@ class ObjCtrl:
                 "and nothing else: the engine builds the controller and would "
                 "ignore the rest. A class that changes how a controller "
                 "behaves derives from the controller class of the engine "
-                "distribution (cod3s_pycatshoo.controller.ObjCtrl)."
+                "translator (muscadet.engines.pycatshoo.controller.ObjCtrl)."
             )
 
     def __init__(self, name, label=None, description=None, metadata=None, **kwargs):

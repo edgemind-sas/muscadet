@@ -63,6 +63,12 @@ dependencies = [
     "graphviz==0.20.1",
 ]
 
+# muscadet's own translators, advertised the way a third-party engine is: the
+# NAME of the entry point is the engine's name, its value a zero-argument hook
+# that registers it. The hook refuses where the engine cannot be loaded.
+[project.entry-points."muscadet.engines"]
+pycatshoo = "muscadet.engines.pycatshoo.engine:register"
+
 [project.urls]
 Homepage = "https://github.com/edgemind-sas/muscadet"
 Repository = "https://github.com/edgemind-sas/muscadet"
@@ -84,12 +90,6 @@ exclude = [
 
 [tool.uv]
 dev-dependencies = [
-    # The PyCATSHOO engine distribution. muscadet declares a logic gate and
-    # that distribution builds it, so the suite needs it installed. Written as
-    # a direct reference and NOT under [tool.uv.sources]: uv applies the
-    # sources a git dependency declares, so a source written here would reach
-    # every project that installs muscadet and collide with its own pin.
-    "cod3s-pycatshoo @ git+https://github.com/edgemind-sas/cod3s-pycatshoo.git@0.3.0",
     "autopep8",
     "black",
     "flake8",
