@@ -679,7 +679,7 @@ system.generated_indicators = False                                # or said lat
 
 ```python
 system.generated_indicators = True
-muscadet.declare.system_spec(system)["generated_indicators"]   # True, in the exported document
+muscadet.system_spec(system)["generated_indicators"]   # True, in the exported document
 ```
 
 ### The initial state, and what counts as an occurrence

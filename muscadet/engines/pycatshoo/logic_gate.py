@@ -15,7 +15,7 @@ from cod3s.pycatshoo.common import prepare_attr_tree
 from cod3s.specs.conditions import sanitize_cond_format
 from muscadet.common import copy_declaration, resolve_gate_logic
 from muscadet.declare import ComponentSpecError
-from muscadet.initial_state import RANK_OUTPUT, register_initial_evaluation
+from .initial_state import RANK_OUTPUT, register_initial_evaluation
 
 #: The declaration kind this module builds.
 KIND = "logic_gate"

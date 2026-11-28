@@ -165,7 +165,7 @@ on one input (R40), declares that reduction's kinks (R41), compiles its outputs
 from the closed grammar (R42) and exposes that grammar's numbers to whoever
 tunes, observes or breaks them (R44). This module declares all of it and runs
 none of it. The order the controllers run in among themselves is derived by
-:mod:`muscadet.ordering`, in a band of its own above the measurements (R45):
+:mod:`muscadet.engines.pycatshoo.ordering`, in a band of its own above the measurements (R45):
 the equation a controller registers takes its integer from a topological sort
 of the signal graph, at the pre-run step, so a chain of controllers settles in
 ONE evaluation whatever order the components were declared in.

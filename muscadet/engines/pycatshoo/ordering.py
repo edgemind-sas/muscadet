@@ -245,10 +245,10 @@ import typing
 # Reused rather than reimplemented: reading a production condition's aligned
 # comparison matrix has exactly one correct handling of a missing entry, and two
 # copies of it would be two chances to disagree about what an empty matrix means.
-from muscadet.engines.pycatshoo.capability import register_capability_variables
-from muscadet.engines.pycatshoo.evaluation import rule_named_flows
-from muscadet.engines.pycatshoo.flow import _prod_cond_matrix_entry
-from muscadet.engines.pycatshoo.flow_continuous import (
+from .capability import register_capability_variables
+from .evaluation import rule_named_flows
+from .flow import _prod_cond_matrix_entry
+from .flow_continuous import (
     FlowContinuous,
     rate_observation_box,
 )

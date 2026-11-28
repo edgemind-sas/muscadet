@@ -40,27 +40,19 @@ import muscadet
 DEFAULT_FLOW = "q"
 
 
-def _allocation_keys():
-    """The allocation parameters a continuous output declares (R16, R17).
-
-    Derived from :class:`muscadet.FlowContinuousOut` rather than repeated
-    here, so a fifth allocation field added to the flow is forwarded by every
-    component below without a second edit. The prefix is the whole contract:
-    ``allocated`` -- the split the last production sweep computed -- is
-    runtime state rather than a declaration, and does not carry it.
-    """
-    return tuple(
-        sorted(
-            name
-            for name in muscadet.FlowContinuousOut.model_fields
-            if name.startswith("allocation")
-        )
-    )
-
-
 #: Allocation parameters a continuous output accepts (R16, R17), forwarded
-#: verbatim so a caller declares a policy without subclassing.
-ALLOCATION_KEYS = _allocation_keys()
+#: verbatim so a caller declares a policy without subclassing. The prefix is
+#: the whole contract: ``allocated``, the split the last production sweep
+#: computed, is runtime state rather than a declaration, and does not carry
+#: it. Written here rather than read off the live class of an engine, so that
+#: this library loads where none is installed: the PyCATSHOO translator's
+#: tests hold the list equal to the fields its continuous output declares.
+ALLOCATION_KEYS = (
+    "allocation",
+    "allocation_fun",
+    "allocation_priorities",
+    "allocation_shares",
+)
 
 
 def flow_declarations(spec, default_name=None, **defaults):
@@ -1150,7 +1142,7 @@ class SensorContinuous(ContinuousComponent):
             # emitting them into one would build them twice. This band is
             # recreated by ``activate`` / ``release``, which are declaration
             # keys of THIS class and which
-            # ``muscadet.declare.component_spec`` does not keep: it expands a
+            # ``muscadet.engines.pycatshoo.document.component_spec`` does not keep: it expands a
             # component onto ObjFlow. Marked derived, the band would be
             # dropped from the spec and the sensor read back would chatter
             # around a single setpoint instead of holding its band.

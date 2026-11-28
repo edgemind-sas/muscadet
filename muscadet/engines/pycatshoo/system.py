@@ -41,13 +41,13 @@ def build_system(spec: dict, system: Any = None) -> Any:
         An empty system to fill. Created from the document's ``name`` when not
         given.
     """
-    from muscadet import declare
-    from muscadet.system import System
+    from . import document
+    from .live_system import System
 
     if system is None:
         system = System(name=spec.get("name") or "system")
     try:
-        return declare.build_system(spec, system=system)
+        return document.build_system(spec, system=system)
     except BaseException:
         drop_system(system)
         raise

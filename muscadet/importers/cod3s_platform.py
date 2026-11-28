@@ -2701,7 +2701,7 @@ def _check_discharge_is_reachable(
 
     A discharge is reachable when a held flow leaves the component by one of
     the two routes the production sweep honours, which are the routes
-    ``muscadet.ordering.commanded_discharge_outputs`` enumerates:
+    ``muscadet.engines.pycatshoo.ordering.commanded_discharge_outputs`` enumerates:
 
     * the flow is also a continuous OUTPUT of the class, so the identity
       transfer (R31) carries it across -- this is every ``side="out"`` volume

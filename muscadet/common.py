@@ -94,19 +94,6 @@ def entity_label(kind, info, quote=False):
     return f"{kind} {name!r}" if quote else f"{kind} {name}"
 
 
-def get_pyc_type(var_type):
-    import Pycatshoo as pyc
-
-    if var_type == "bool":
-        return (bool, pyc.TVarType.t_bool)
-    elif var_type == "int":
-        return (int, pyc.TVarType.t_integer)
-    elif var_type == "float":
-        return (float, pyc.TVarType.t_double)
-    else:
-        raise ValueError(f"Type {var_type} not supported by PyCATSHOO")
-
-
 def resolve_gate_logic(kind, k):
     """Return ``(inner_logic, outer_logic)`` for a logic gate's unit-clause conds.
 

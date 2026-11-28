@@ -27,12 +27,14 @@ or old models using compatibility aliases.
 - `muscadet/capacity.py`, `muscadet/rules.py`, `muscadet/transfer.py`,
   `muscadet/mixture.py`: storage, transformations, transfer pairs, and grouped
   mixture draws.
-- `muscadet/ordering.py`: graph reconstruction, algebraic-cycle diagnostics,
+- `muscadet/engines/pycatshoo/ordering.py`: graph reconstruction, algebraic-cycle diagnostics,
   loop detection, and unique PDMP equation ordering.
-- `muscadet/system.py`: system lifecycle, shared pre-run preparation, PDMP
+- `muscadet/engines/pycatshoo/live_system.py`: system lifecycle, shared pre-run preparation, PDMP
   manager ownership, model freezing, and connection helpers.
-- `muscadet/declare.py`: canonical data declaration/build/read-back path. Its
+- `muscadet/declare.py`: the declaration document and its checks. Its
   declaration section order is semantic, not cosmetic.
+- `muscadet/engines/pycatshoo/document.py`: the build and read-back path of
+  a live system, reachable by name from `muscadet.declare`.
 - `muscadet/importers/cod3s_platform.py`: a deliberately split parse/apply
   bridge for Platform exports. Parsing should remain engine-free.
 - `muscadet/obj_ctrl.py`: controller grammar and runtime.

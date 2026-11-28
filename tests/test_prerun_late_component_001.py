@@ -40,7 +40,7 @@ import cod3s
 import pytest
 
 import muscadet
-from muscadet.system import ModelChangedAfterPrerunError
+from muscadet.engines.pycatshoo.live_system import ModelChangedAfterPrerunError
 
 #: A date the interactive session can always step to, so the solver integrates.
 LATE_CLOCK = 5.0
