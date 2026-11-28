@@ -66,7 +66,16 @@ def test_muscadet_imports_without_the_engine():
             import inspect
 
             assert muscadet.ENGINE_AVAILABLE is False
-            assert "ObjFlow" not in dir(muscadet)
+            # The flow component is a declaration: it loads, and so do the
+            # discrete libraries written on it. The continuous one still
+            # reads the flow classes of the engine at import.
+            import muscadet.kb.rbd
+            import muscadet.kb.electric
+            import muscadet.kb.hydraulic
+            import muscadet.kb.datacenter
+
+            assert muscadet.ObjFlow.__module__ == "muscadet.obj"
+            assert "System" not in dir(muscadet)
             inspect.getmembers(muscadet)
             assert "Pycatshoo" not in sys.modules
             assert muscadet.__version__
@@ -107,7 +116,7 @@ def test_a_platform_export_is_parsed_without_the_engine():
 
 @pytest.mark.parametrize(
     "access",
-    ["muscadet.ObjFlow", "muscadet.System", "muscadet.flow", "muscadet.Capacity"],
+    ["muscadet.System", "muscadet.FlowIn", "muscadet.Capacity"],
 )
 def test_an_execution_name_names_the_missing_engine(access):
     _assert_ok(_run_without_engine(f"""

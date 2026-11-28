@@ -221,11 +221,12 @@ def test_no_component_is_subclassed(the_system):
 
     The original expresses the stack by subclassing a flow object and writing
     `compute_iflow`; here the same reaction is two coefficient maps. Read off
-    the runtime type rather than a declaration: what matters is that the object
-    IS the shipped class and not a descendant of it.
+    the built component rather than a declaration: what matters is that it was
+    declared by the shipped class, and that the engine built a plain component.
     """
     for name, expected in H2_CLASSES.items():
-        assert type(the_system.comp[name]).__name__ == expected
+        assert the_system.comp[name].class_name_bkd == expected
+        assert type(the_system.comp[name]).__name__ == "ObjFlow"
 
 
 # ----------------------------------------------------------------------

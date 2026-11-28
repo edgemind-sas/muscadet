@@ -76,8 +76,8 @@ from .flow_continuous import (
     FlowContinuousIn,
     FlowContinuousOut,
 )
-from .profile import NOMINAL_FACTOR
-from .rules import (
+from muscadet.profile import NOMINAL_FACTOR
+from muscadet.rules import (
     UNCONSTRAINED_SCALE,
     rule_consumption,
     rule_production,

@@ -87,7 +87,10 @@ def obs():
 
 def declaration_of(obs, name, **kwargs):
     """The controller declaration a sensor renders its parameters as."""
-    return obs["system"].comp[name].controller_declaration(kwargs)
+    # Read on the declaration class: the built component is a plain ObjFlow,
+    # and what a sensor renders is a matter of its declaration alone.
+    assert obs["system"].comp[name].class_name_bkd == "SensorContinuous"
+    return SensorContinuous(name, partial_init=True).controller_declaration(kwargs)
 
 
 # What a sensor IS, in the controller's own vocabulary

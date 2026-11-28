@@ -207,7 +207,7 @@ from .flow import (
     prod_cond_holds,
     prod_cond_readers,
 )
-from .profile import (
+from muscadet.profile import (
     INPUT_PROFILE_VAR_FMT,
     NOMINAL_FACTOR,
     PROFILE_VAR_FMT,

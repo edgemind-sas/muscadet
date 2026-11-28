@@ -21,7 +21,7 @@ import pytest
 
 import muscadet
 from muscadet.kb.continuous import SourceContinuous  # noqa: F401
-from muscadet.mixture import MixtureGroupError
+from muscadet.engines.pycatshoo.mixture import MixtureGroupError
 
 AIR0 = 90.0
 H20 = 10.0

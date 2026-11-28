@@ -155,7 +155,11 @@ class TestParseFlowType:
 
 class TestRuntimeDispatch:
     def test_classic_builds_flowout(self, cleanup_system):
-        from muscadet.flow import FlowOut, FlowOutOnTrigger, FlowOutTempo
+        from muscadet.engines.pycatshoo.flow import (
+            FlowOut,
+            FlowOutOnTrigger,
+            FlowOutTempo,
+        )
 
         system = system_from_export(
             _payload(
@@ -169,7 +173,7 @@ class TestRuntimeDispatch:
         assert not isinstance(flow, (FlowOutTempo, FlowOutOnTrigger))
 
     def test_tempo_builds_flowouttempo(self, cleanup_system):
-        from muscadet.flow import FlowOutTempo
+        from muscadet.engines.pycatshoo.flow import FlowOutTempo
 
         system = system_from_export(
             _payload(
@@ -190,7 +194,7 @@ class TestRuntimeDispatch:
         assert flow.init_enable is True
 
     def test_on_trigger_builds_flowoutontrigger(self, cleanup_system):
-        from muscadet.flow import FlowOutOnTrigger
+        from muscadet.engines.pycatshoo.flow import FlowOutOnTrigger
 
         system = system_from_export(
             _payload(

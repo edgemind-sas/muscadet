@@ -132,7 +132,7 @@ variable values and must create or register nothing.
 import math
 
 from .flow_continuous import UNBOUNDED, FlowContinuousIn, FlowContinuousOut
-from .rules import rule_consumption, rule_scale
+from muscadet.rules import rule_consumption, rule_scale
 
 
 def register_capability_variables(system, comp):

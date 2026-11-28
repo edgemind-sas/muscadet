@@ -6,7 +6,7 @@ that is *not* full asks for exactly what passes through it -- so its inflow can
 never exceed its outflow and a tank between a source and a consumer can never
 fill.
 
-The claim is declared, as :attr:`muscadet.capacity.Capacity.fill_rate`, and it is
+The claim is declared, as :attr:`muscadet.engines.pycatshoo.capacity.Capacity.fill_rate`, and it is
 **added** to the demand crossing the capacity rather than replacing it: a
 transforming component still maps its output demand onto its inputs through the
 active rule's coefficients (R34), and the volume asks for its fill rate on top.
@@ -713,7 +713,7 @@ def test_the_running_mode_still_transits_what_it_consumes(the_run):
 def test_a_negative_fill_rate_is_refused():
     """A claim is a rate asked for: there is no negative amount to ask for."""
     with pytest.raises(ValueError, match="fill rate"):
-        muscadet.capacity.Capacity(
+        muscadet.engines.pycatshoo.capacity.Capacity(
             name="cuve", flows=["q"], capacity=10.0, fill_rate=-1.0
         )
 

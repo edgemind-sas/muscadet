@@ -153,7 +153,7 @@ def test_the_base_class_is_not_reachable_from_the_mapping_form():
 
     Offering it would advertise a serialised form that cannot be serialised.
     """
-    assert "Transfer" not in muscadet.transfer.TRANSFER_CLASSES
+    assert "Transfer" not in muscadet.engines.pycatshoo.transfer.TRANSFER_CLASSES
 
 
 def test_an_object_passes_through_build_unchanged():

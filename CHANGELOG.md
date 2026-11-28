@@ -4,6 +4,48 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
+## 6.0.11 (2026-11-28)
+
+Maintenance release of the 6.0 line: the 6.11.0 change, without the
+pure-consumer change of 6.1.0.
+
+- `muscadet.ObjFlow` is now a declaration (`muscadet.obj`), and loads without
+  an engine. A class of a model derives it and writes its flows in
+  `add_flows` exactly as before: `system.add_component(cls="ItsName")` writes
+  the document of the class and has the engine build a plain component. The
+  shipped libraries (`muscadet.kb`, `LogicOr`, `LogicAnd`) are declarations
+  too, and the discrete ones import where PyCATSHOO is absent.
+- The live flow component lives in the PyCATSHOO translator, with what it is
+  made of: `muscadet.engines.pycatshoo.flow_component` (the class),
+  `.flow`, `.flow_continuous`, `.capacity`, `.mixture`, `.transfer`,
+  `.evaluation`, `.capability` and `.derating`. The modules `muscadet.obj`
+  (as a live class), `muscadet.flow`, `muscadet.flow_continuous`,
+  `muscadet.capacity`, `muscadet.mixture`, `muscadet.transfer`,
+  `muscadet.evaluation`, `muscadet.capability` and `muscadet.derating` are
+  gone. The names exported at the package root (`muscadet.FlowIn`,
+  `muscadet.Capacity`, ...) are unchanged.
+- A model does not change, and neither does what it declares: the 633 systems
+  the suite declares read back as the same document as on 6.10.0. A component
+  built from a class of the model answers to that class: it reads back under
+  its name, and a connection authorisation naming the class matches it.
+- A class that changes how a component behaves (an equation method of its
+  own, an override of the evaluation, a variable it creates) derives from
+  `muscadet.engines.pycatshoo.flow_component.ObjFlow`. Written on
+  `muscadet.ObjFlow`, it is refused where it is defined (`TypeError`, naming
+  the member) when the member is one of the live class, and by name
+  (`AttributeError`) when it reads the live component while declaring.
+- A component a class refuses to declare no longer leaves an empty component
+  of that name in the system.
+- A timed output declared through `add_flow_out_tempo` with a law given as a
+  mapping reads back with the law under its class name
+  (`DelayOccDistribution`), as it always did through `add_flow`. The law and
+  what it does are unchanged.
+- A document naming a class of the library under `cls`, with its `params`, is
+  expanded onto `ObjFlow` before the engine sees it.
+- A name muscadet translates itself is never handed to another distribution
+  advertising it, not even where muscadet's own translator failed to
+  register.
+
 ## 6.0.10 (2026-11-28)
 
 Maintenance release of the 6.0 line: the 6.10.0 change, without the

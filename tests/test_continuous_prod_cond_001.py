@@ -36,6 +36,7 @@ import pydantic
 import pytest
 
 import muscadet
+from muscadet.engines.pycatshoo.flow_component import ObjFlow as LiveObjFlow
 from muscadet import declare, ordering
 
 #: Horizon the interactive session runs to.
@@ -148,7 +149,7 @@ class CpcInhibited(muscadet.ObjFlow):
         )
 
 
-class CpcRamp(muscadet.ObjFlow):
+class CpcRamp(LiveObjFlow):
     """A continuous output that ramps: ``level`` = ``init`` + t.
 
     The ramp comes from an INTEGRATED level, which is what gives the solver
@@ -242,7 +243,7 @@ class CpcRelay(muscadet.ObjFlow):
         )
 
 
-class CpcMethodBound(muscadet.ObjFlow):
+class CpcMethodBound(LiveObjFlow):
     """Declares its output with objects bound to the component itself.
 
     Both forms are documented by ``add_flow_continuous_out`` and both are what

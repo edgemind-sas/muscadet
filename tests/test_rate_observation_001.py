@@ -22,6 +22,7 @@ import cod3s
 import pytest
 
 import muscadet
+from muscadet.engines.pycatshoo.flow_component import ObjFlow as LiveObjFlow
 from muscadet import ordering
 
 #: The observed source's declared rate, and the two demands contending for it.
@@ -54,10 +55,10 @@ RO_RATE_DEFAULT = -1.0
 RO_HORIZON = 10.0
 
 
-class RateObsSource(muscadet.ObjFlow):
+class RateObsSource(LiveObjFlow):
     """A continuous source holding its declared rate, counting what it is handed back.
 
-    ``released`` is what :func:`muscadet.evaluation.release_unused_supply` gave
+    ``released`` is what :func:`muscadet.engines.pycatshoo.evaluation.release_unused_supply` gave
     back to it. It is what makes the restriction of the second scenario a
     measured fact rather than an inference from a number that happens to be
     small.

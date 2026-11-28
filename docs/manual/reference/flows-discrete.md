@@ -1,3 +1,3 @@
 # Discrete flows
 
-::: muscadet.flow
+::: muscadet.engines.pycatshoo.flow

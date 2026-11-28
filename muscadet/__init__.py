@@ -3,13 +3,15 @@
 Importing this package never fails for want of an engine.
 
 - The DECLARATIVE part (:mod:`muscadet.declare`, :mod:`muscadet.engine`,
-  :mod:`muscadet.importers`, :mod:`muscadet.profile`, the controller grammar)
-  loads on a machine where PyCATSHOO is not installed.
-- The EXECUTION part (``ObjFlow``, ``System``, the flow and capacity classes)
-  drives PyCATSHOO. Where the engine is installed it is loaded at import, as
-  it always was, so every component class is registered and resolves by its
-  ``cls`` name. Where it is not, reaching one of its names raises an
-  ``ImportError`` naming PyCATSHOO.
+  :mod:`muscadet.importers`, :mod:`muscadet.profile`, the controller grammar,
+  and the component declarations ``ObjFlow``, ``ObjCtrl``, ``ObjLogicGate``
+  with the discrete libraries written on them) loads on a machine where
+  PyCATSHOO is not installed.
+- The EXECUTION part (``System``, the flow and capacity classes, the live
+  components of :mod:`muscadet.engines.pycatshoo`) drives PyCATSHOO. Where
+  the engine is installed it is loaded at import, as it always was, so every
+  live class is registered and resolves by its ``cls`` name. Where it is not,
+  reaching one of its names raises an ``ImportError`` naming PyCATSHOO.
 """
 
 import importlib
@@ -109,6 +111,8 @@ from .engine import (
 from .initial_state import InitialFixpointError
 from .controller import ObjCtrl
 from .logic_gate import ObjLogicGate
+from .obj import ObjFlow
+from .obj_logic import LogicAnd, LogicOr
 from .profile import (
     build_profile,
     PiecewiseLinearProfile,
@@ -125,29 +129,26 @@ from .version import __version__
 
 #: Engine-bound public names, each with the submodule that defines it.
 _ENGINE_EXPORTS = {
-    "Capacity": "capacity",
-    "CapacityFlow": "capacity",
-    "MeasurementIn": "capacity",
-    "MeasurementOut": "capacity",
-    "UnboundedRateError": "evaluation",
-    "FlowDiscrete": "flow",
-    "FlowDiscreteIn": "flow",
-    "FlowDiscreteOut": "flow",
-    "FlowDiscreteOutOnTrigger": "flow",
-    "FlowDiscreteOutTempo": "flow",
-    "FlowIn": "flow",
-    "FlowOut": "flow",
-    "FlowOutOnTrigger": "flow",
-    "FlowOutTempo": "flow",
-    "FlowContinuous": "flow_continuous",
-    "FlowContinuousIn": "flow_continuous",
-    "FlowContinuousOut": "flow_continuous",
-    "MixtureDraw": "mixture",
-    "MixtureGroupError": "mixture",
-    "MixtureIn": "mixture",
-    "ObjFlow": "obj",
-    "LogicAnd": "obj_logic",
-    "LogicOr": "obj_logic",
+    "Capacity": "engines.pycatshoo.capacity",
+    "CapacityFlow": "engines.pycatshoo.capacity",
+    "MeasurementIn": "engines.pycatshoo.capacity",
+    "MeasurementOut": "engines.pycatshoo.capacity",
+    "UnboundedRateError": "engines.pycatshoo.evaluation",
+    "FlowDiscrete": "engines.pycatshoo.flow",
+    "FlowDiscreteIn": "engines.pycatshoo.flow",
+    "FlowDiscreteOut": "engines.pycatshoo.flow",
+    "FlowDiscreteOutOnTrigger": "engines.pycatshoo.flow",
+    "FlowDiscreteOutTempo": "engines.pycatshoo.flow",
+    "FlowIn": "engines.pycatshoo.flow",
+    "FlowOut": "engines.pycatshoo.flow",
+    "FlowOutOnTrigger": "engines.pycatshoo.flow",
+    "FlowOutTempo": "engines.pycatshoo.flow",
+    "FlowContinuous": "engines.pycatshoo.flow_continuous",
+    "FlowContinuousIn": "engines.pycatshoo.flow_continuous",
+    "FlowContinuousOut": "engines.pycatshoo.flow_continuous",
+    "MixtureDraw": "engines.pycatshoo.mixture",
+    "MixtureGroupError": "engines.pycatshoo.mixture",
+    "MixtureIn": "engines.pycatshoo.mixture",
     "CommandedRateLoopError": "ordering",
     "CommandedRateSelfLoopError": "ordering",
     "ContinuousFlowCycleError": "ordering",
@@ -156,31 +157,21 @@ _ENGINE_EXPORTS = {
     "RateObservationLoopError": "ordering",
     "ModelChangedAfterPrerunError": "system",
     "System": "system",
-    "ConductiveTransfer": "transfer",
-    "Transfer": "transfer",
-    "TransferPair": "transfer",
-    "build_transfer": "transfer",
-    "resolve_operand": "transfer",
+    "ConductiveTransfer": "engines.pycatshoo.transfer",
+    "Transfer": "engines.pycatshoo.transfer",
+    "TransferPair": "engines.pycatshoo.transfer",
+    "build_transfer": "engines.pycatshoo.transfer",
+    "resolve_operand": "engines.pycatshoo.transfer",
 }
 
 #: The execution submodules, reachable as attributes of the package.
 #: ``obj_ctrl`` now holds only the names of the controller grammar and is
 #: kept here for that reach.
 _ENGINE_SUBMODULES = (
-    "capability",
-    "derating",
     "mode_signals",
-    "capacity",
-    "evaluation",
-    "flow",
-    "flow_continuous",
-    "mixture",
-    "obj",
     "obj_ctrl",
-    "obj_logic",
     "ordering",
     "system",
-    "transfer",
 )
 
 

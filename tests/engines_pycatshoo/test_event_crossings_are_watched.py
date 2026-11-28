@@ -29,6 +29,7 @@ off its indicators, on the two readings of the same event.
 import types
 
 import muscadet
+from muscadet.engines.pycatshoo.flow_component import ObjFlow as LiveObjFlow
 import Pycatshoo as pyc
 
 from muscadet.engines.pycatshoo import study as study_side
@@ -40,7 +41,7 @@ THRESHOLD = 0.5
 HORIZON = 3.0
 
 
-class _Oscillator(muscadet.ObjFlow):
+class _Oscillator(LiveObjFlow):
     """``level`` follows sin(t): above the threshold for a while, then back under it."""
 
     def __init__(self, name, **kwargs):

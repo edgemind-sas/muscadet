@@ -20,7 +20,7 @@ import cod3s
 import pytest
 
 import muscadet
-from muscadet.capacity import BOUND_TOLERANCE
+from muscadet.engines.pycatshoo.capacity import BOUND_TOLERANCE
 from muscadet.kb.continuous import (  # noqa: F401
     CapacityContinuous,
     ConsumerContinuous,

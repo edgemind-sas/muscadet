@@ -22,7 +22,7 @@ import pytest
 
 import muscadet
 from muscadet.kb.continuous import SourceContinuous  # noqa: F401
-from muscadet.mixture import MixtureGroupError
+from muscadet.engines.pycatshoo.mixture import MixtureGroupError
 
 Q = 50.0
 QH2 = 2.0

@@ -34,6 +34,7 @@ import cod3s
 import pytest
 
 import muscadet
+from muscadet.engines.pycatshoo.flow_component import ObjFlow as LiveObjFlow
 
 #: A date the interactive session can always step to, so the equations run.
 CST_CLOCK = 5.0
@@ -86,7 +87,7 @@ class CstTank(muscadet.ObjFlow):
         )
 
 
-class CstProbe(muscadet.ObjFlow):
+class CstProbe(LiveObjFlow):
     """Reads both constituents, which is what forms a temperature."""
 
     def add_flows(self, **kwargs):

@@ -4,7 +4,11 @@ import warnings
 
 import cod3s
 
-from .capacity import MEASUREMENT_LEVEL, MEASUREMENT_RATE, MEASUREMENT_RATIO
+from muscadet.engines.pycatshoo.capacity import (
+    MEASUREMENT_LEVEL,
+    MEASUREMENT_RATE,
+    MEASUREMENT_RATIO,
+)
 from .declare import (
     GENERATED_INDICATORS_DEFAULT,
     checked_generated_indicators,
@@ -18,16 +22,21 @@ from .engine import (
     run_targets,
     simulate_on,
 )
-from .flow_continuous import (
+from muscadet.engines.pycatshoo.flow_continuous import (
     RATE_OBSERVATION_IN_SUFFIX,
     RATE_OBSERVATION_OUT_SUFFIX,
     FlowContinuous,
 )
 from .initial_state import initial_fixpoint_refusal, register_initial_settle
-from .mixture import MixtureGroupError, resolve_mixture_groups  # noqa: F401
+from muscadet.engines.pycatshoo.mixture import (
+    MixtureGroupError,
+    resolve_mixture_groups,
+)  # noqa: F401
 from .mode_signals import publish_mode_signals
 from .controller import ObjCtrl as ControllerDeclaration
 from .logic_gate import ObjLogicGate as LogicGateDeclaration
+from .obj import ObjFlow as FlowDeclaration
+from .engines.pycatshoo import flow_component as _live_flow_component  # noqa: F401
 from .obj_logic import LogicAnd, LogicOr
 from .ordering import (
     CAPACITY_ORDER_BASE,
@@ -50,7 +59,7 @@ DECLARED_COMPONENT_CLASSES = {
 #: The declarations a model may derive a class of its own from, found by the
 #: name of that class. A gate has no such use: its whole declaration is its
 #: arguments.
-DERIVABLE_DECLARATIONS = (ControllerDeclaration,)
+DERIVABLE_DECLARATIONS = (ControllerDeclaration, FlowDeclaration)
 
 
 def declared_component_class(name):
@@ -353,7 +362,14 @@ class System(cod3s.PycSystem):
 
         declared = declared_component_class(comp_specs.get("cls"))
         if declared is not None:
-            return self._add_declared_component(declared, comp_specs)
+            comp = self._add_declared_component(declared, comp_specs)
+            if comp is not None and issubclass(declared, FlowDeclaration):
+                # Read back, and matched by a connection authorisation, under
+                # the class the model wrote.
+                comp.declared_source_cls = declared.__name__
+                if self.component_has_continuous_flow(comp):
+                    self.get_or_create_pdmp_manager()
+            return comp
 
         comp = super().add_component(**comp_specs)
 
@@ -379,7 +395,17 @@ class System(cod3s.PycSystem):
             for key, value in comp_specs.items()
             if key not in ("cls", "logger")
         }
-        return build_component(self, declared(**params).declaration())
+        document = declared(**params).declaration()
+        try:
+            return build_component(self, document)
+        except Exception:
+            # A refusal met while the engine was building leaves what it had
+            # built so far in the system, as a refused class always did. It
+            # answers to the class the model wrote.
+            left = self.comp.get(name)
+            if left is not None and issubclass(declared, FlowDeclaration):
+                left.declared_source_cls = declared.__name__
+            raise
 
     # ------------------------------------------------------------------
     # PDMP registration helpers
