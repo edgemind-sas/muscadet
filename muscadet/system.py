@@ -395,6 +395,16 @@ class System(cod3s.PycSystem):
             for key, value in comp_specs.items()
             if key not in ("cls", "logger")
         }
+        if params.get("partial_init") and issubclass(declared, FlowDeclaration):
+            raise TypeError(
+                f"Component {name}: partial_init builds a component its caller "
+                f"then declares by hand, and {declared.__name__} is a "
+                "declaration (muscadet.ObjFlow): the engine builds a plain "
+                "component, on which add_flows declares nothing. Add a plain "
+                'component (cls="ObjFlow", partial_init=True) and declare on '
+                "it, or derive the class from the live class of the engine "
+                "translator (muscadet.engines.pycatshoo.flow_component.ObjFlow)."
+            )
         document = declared(**params).declaration()
         try:
             return build_component(self, document)

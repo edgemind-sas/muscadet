@@ -102,3 +102,46 @@ def test_a_document_naming_a_declaration_class_is_expanded(the_system):
     assert _without_identity(muscadet.component_spec(comp)) == _without_identity(
         muscadet.component_spec(the_system.comp["Declared"])
     )
+
+
+SHARED_PROFILE = muscadet.SinusoidalProfile(amplitude=0.0, offset=1.0)
+
+
+class FlowComponentShared(muscadet.ObjFlow):
+    def add_flows(self, **kwargs):
+        super().add_flows(**kwargs)
+        self.add_flow_continuous_out(name="q", profile=SHARED_PROFILE)
+        self.add_flow_out(name="ok", var_prod_default=True)
+
+    def set_flows(self, **kwargs):
+        super().set_flows(**kwargs)
+        self.add_exp_failure_mode("stuck", failure_rate=0.1, repair_rate=0.5)
+        self.add_atm2states("memory", cond_occ_12=False, cond_occ_21=False)
+
+
+def test_a_keyword_door_hands_over_what_the_class_handed_it(the_system):
+    """A shared profile stays shared: the engine takes it as the class gave it."""
+    comp = the_system.add_component(name="Shared", cls="FlowComponentShared")
+
+    assert comp.flows_out["q"].profile is SHARED_PROFILE
+    # Declared after the failure mode, built after it.
+    assert list(comp.declared_failure_modes) == ["stuck"]
+    assert list(comp.declared_automata) == ["memory"]
+
+
+def test_a_two_step_build_of_a_declaration_class_is_refused_by_name(the_system):
+    with pytest.raises(TypeError, match="partial_init") as refusal:
+        the_system.add_component(
+            name="Late", cls="FlowComponentDeclared", partial_init=True
+        )
+
+    assert "FlowComponentDeclared" in str(refusal.value)
+    assert "Late" not in the_system.comp
+
+
+def test_a_document_cannot_slip_a_constructor_key_among_the_class_params(the_system):
+    with pytest.raises(muscadet.ComponentSpecError, match="label"):
+        muscadet.build_component(
+            the_system,
+            {"name": "X", "cls": "FlowComponentDeclared", "params": {"label": "x"}},
+        )

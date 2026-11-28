@@ -24,7 +24,7 @@ pure-consumer change of 6.1.0.
   `muscadet.evaluation`, `muscadet.capability` and `muscadet.derating` are
   gone. The names exported at the package root (`muscadet.FlowIn`,
   `muscadet.Capacity`, ...) are unchanged.
-- A model does not change, and neither does what it declares: the 633 systems
+- A model does not change, and neither does what it declares: the 634 systems
   the suite declares read back as the same document as on 6.10.0. A component
   built from a class of the model answers to that class: it reads back under
   its name, and a connection authorisation naming the class matches it.
@@ -34,12 +34,19 @@ pure-consumer change of 6.1.0.
   `muscadet.ObjFlow`, it is refused where it is defined (`TypeError`, naming
   the member) when the member is one of the live class, and by name
   (`AttributeError`) when it reads the live component while declaring.
-- A component a class refuses to declare no longer leaves an empty component
-  of that name in the system.
-- A timed output declared through `add_flow_out_tempo` with a law given as a
-  mapping reads back with the law under its class name
-  (`DelayOccDistribution`), as it always did through `add_flow`. The law and
-  what it does are unchanged.
+- A component a class refuses while it declares no longer leaves an empty
+  component of that name in the system. A refusal the engine meets while it
+  builds still leaves what it had built, as before.
+- A class of a model is built as it was when it was live: a keyword door
+  (`add_flow_out`, `add_flow_continuous_out`, ...) hands its arguments over
+  as the class gave them, shared objects included, and what a class declares
+  once its flows are set is built in the order the class wrote it.
+- A class that hands the component one of its own methods (an allocation
+  function, a profile built on a method) is refused, naming the argument: the
+  engine builds another object. It derives from the live class.
+- `system.add_component(cls="ADeclarationClass", partial_init=True)` is
+  refused by name. A two-step build is written on a plain component
+  (`cls="ObjFlow"`) or on a class derived from the live one.
 - A document naming a class of the library under `cls`, with its `params`, is
   expanded onto `ObjFlow` before the engine sees it.
 - A name muscadet translates itself is never handed to another distribution

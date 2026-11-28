@@ -161,6 +161,22 @@ LIVE_ONLY_MEMBERS = frozenset(
 )
 
 
+class Recorded(dict):
+    """One entry a class of a model declared, as the document carries it.
+
+    A plain mapping to every reader. It remembers two things a document has
+    no place for, so that the engine builds a class of a model exactly as it
+    did when that class was live: the ``door`` the entry was declared through
+    (a keyword door such as ``add_flow_out`` hands its arguments over as they
+    are, where the mapping door normalises a copy of them), and the ``order``
+    it was declared in. A copy of the document loses both and is built as any
+    document is.
+    """
+
+    door = None
+    order = 0
+
+
 class ObjFlow:
     """A flow component: what it carries, written as a declaration.
 
@@ -211,6 +227,7 @@ class ObjFlow:
         self.metadata = copy_declaration(metadata or {})
         self.has_default_out_automata = bool(create_default_out_automata)
         self._sections = {section: [] for section in SECTIONS + POST_SECTIONS}
+        self._recorded = 0
 
         if not partial_init:
             kwargs.update(metadata=self.metadata)
@@ -304,10 +321,24 @@ class ObjFlow:
     # Declarations
     # ------------------------------------------------------------------
 
-    def _record(self, section, entry):
-        self._sections[section].append(entry)
+    def _record(self, section, entry, door=None):
+        bound = _bound_to(self, entry)
+        if bound:
+            raise TypeError(
+                f"{type(self).__name__} declares {bound} as a method of its "
+                "own. It is a declaration (muscadet.ObjFlow): the engine "
+                "builds another object, which that method would never see. A "
+                "class that hands the component one of its methods derives "
+                "from the live class of the engine translator "
+                "(muscadet.engines.pycatshoo.flow_component.ObjFlow)."
+            )
+        recorded = Recorded(entry)
+        recorded.door = door
+        recorded.order = self._recorded
+        self._recorded += 1
+        self._sections[section].append(recorded)
 
-    def add_flow(self, flow_specs):
+    def add_flow(self, flow_specs, door=None):
         """Declare one flow from its mapping, ``cls`` naming its class."""
         if "cls" not in flow_specs:
             raise ValueError(
@@ -318,31 +349,45 @@ class ObjFlow:
         if entry.get("name") in self._flows(inputs):
             side = "Input" if inputs else "Output"
             raise ValueError(f"{side} flow {entry.get('name')} already exists")
-        self._record("flows", entry)
+        self._record("flows", entry, door=door)
 
     def add_flow_in(self, **params):
         """Declare a discrete input flow."""
-        self.add_flow(dict(params, cls=FLOW_METHODS["add_flow_in"]))
+        self.add_flow(dict(params, cls=FLOW_METHODS["add_flow_in"]), door="add_flow_in")
 
     def add_flow_out(self, **params):
         """Declare a discrete output flow."""
-        self.add_flow(dict(params, cls=FLOW_METHODS["add_flow_out"]))
+        self.add_flow(
+            dict(params, cls=FLOW_METHODS["add_flow_out"]), door="add_flow_out"
+        )
 
     def add_flow_out_tempo(self, **params):
         """Declare a timed discrete output flow."""
-        self.add_flow(dict(params, cls=FLOW_METHODS["add_flow_out_tempo"]))
+        self.add_flow(
+            dict(params, cls=FLOW_METHODS["add_flow_out_tempo"]),
+            door="add_flow_out_tempo",
+        )
 
     def add_flow_out_on_trigger(self, **params):
         """Declare a discrete output flow raised by a trigger."""
-        self.add_flow(dict(params, cls=FLOW_METHODS["add_flow_out_on_trigger"]))
+        self.add_flow(
+            dict(params, cls=FLOW_METHODS["add_flow_out_on_trigger"]),
+            door="add_flow_out_on_trigger",
+        )
 
     def add_flow_continuous_in(self, **params):
         """Declare a continuous input flow."""
-        self.add_flow(dict(params, cls=FLOW_METHODS["add_flow_continuous_in"]))
+        self.add_flow(
+            dict(params, cls=FLOW_METHODS["add_flow_continuous_in"]),
+            door="add_flow_continuous_in",
+        )
 
     def add_flow_continuous_out(self, **params):
         """Declare a continuous output flow."""
-        self.add_flow(dict(params, cls=FLOW_METHODS["add_flow_continuous_out"]))
+        self.add_flow(
+            dict(params, cls=FLOW_METHODS["add_flow_continuous_out"]),
+            door="add_flow_continuous_out",
+        )
 
     def add_capacity(
         self,
@@ -505,3 +550,20 @@ def _positional(method, names, name, args, params):
         raise TypeError(f"{method}() got an unexpected keyword argument {unknown[0]!r}")
     entry.update(params)
     return entry
+
+
+def _bound_to(declaration, value, where=""):
+    """Where ``value`` holds a method bound to ``declaration``, or ``""``."""
+    if getattr(value, "__self__", None) is declaration and callable(value):
+        return where or "a value"
+    if isinstance(value, dict):
+        items = value.items()
+    elif isinstance(value, (list, tuple, set)):
+        items = ((None, item) for item in value)
+    else:
+        return ""
+    for key, item in items:
+        found = _bound_to(declaration, item, where if key is None else str(key))
+        if found:
+            return found
+    return ""

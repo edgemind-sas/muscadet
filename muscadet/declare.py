@@ -1500,6 +1500,14 @@ def _build_declared_flow_component(system, name, spec, clsname, params):
 
 def _expanded_onto_objflow(spec, name, declared, params):
     """The document of ``spec``, with the declaration of its class written out."""
+    reserved = sorted(set(params) & (set(CONSTRUCTOR_KEYS) | {"partial_init"}))
+    if reserved:
+        raise ComponentSpecError(
+            f"Component {name}: 'params' carries {', '.join(reserved)}, which "
+            f"the document states beside it and not among the declaration "
+            f"keys of {declared.__name__}"
+        )
+
     described = declared(
         name=name,
         label=spec.get("label"),

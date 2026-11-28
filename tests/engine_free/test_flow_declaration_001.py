@@ -101,3 +101,33 @@ def test_the_shipped_library_is_made_of_declarations():
     assert issubclass(muscadet.kb.rbd.Source, muscadet.ObjFlow)
     assert muscadet.kb.rbd.Source("S").declaration()["flows"]
     assert issubclass(muscadet.LogicOr, muscadet.ObjFlow)
+
+
+def test_a_method_of_the_declaration_handed_to_the_component_is_refused():
+    class FlowDeclaration001Splitter(muscadet.ObjFlow):
+        def add_flows(self, **kwargs):
+            super().add_flows(**kwargs)
+            self.add_flow_continuous_out(name="q", allocation_fun=self.split)
+
+        def split(self, *args):
+            return {}
+
+    with pytest.raises(TypeError) as refusal:
+        FlowDeclaration001Splitter("S")
+
+    assert "allocation_fun" in str(refusal.value)
+    assert "muscadet.engines.pycatshoo.flow_component.ObjFlow" in str(refusal.value)
+
+
+def test_an_entry_remembers_the_door_and_the_order_it_was_declared_in():
+    component = muscadet.ObjFlow("C", partial_init=True)
+    component.add_flow_in(name="a")
+    component.add_flow({"cls": "FlowOut", "name": "b"})
+    component.add_exp_failure_mode("stuck")
+    component.add_atm2states("memory")
+
+    document = component.declaration()
+    assert [entry.door for entry in document["flows"]] == ["add_flow_in", None]
+    assert document["failure_modes"][0].order < document["automata"][0].order
+    # A plain mapping to every reader.
+    assert document["flows"][0] == {"name": "a", "cls": "FlowIn"}
