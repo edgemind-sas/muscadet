@@ -4,6 +4,55 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
+## 6.11.0 (2026-11-28)
+
+- `muscadet.ObjFlow` is now a declaration (`muscadet.obj`), and loads without
+  an engine. A class of a model derives it and writes its flows in
+  `add_flows` exactly as before: `system.add_component(cls="ItsName")` writes
+  the document of the class and has the engine build a plain component. The
+  shipped libraries (`muscadet.kb`, `LogicOr`, `LogicAnd`) are declarations
+  too, and the discrete ones import where PyCATSHOO is absent.
+- The live flow component lives in the PyCATSHOO translator, with what it is
+  made of: `muscadet.engines.pycatshoo.flow_component` (the class),
+  `.flow`, `.flow_continuous`, `.capacity`, `.mixture`, `.transfer`,
+  `.evaluation`, `.capability` and `.derating`. The modules `muscadet.obj`
+  (as a live class), `muscadet.flow`, `muscadet.flow_continuous`,
+  `muscadet.capacity`, `muscadet.mixture`, `muscadet.transfer`,
+  `muscadet.evaluation`, `muscadet.capability` and `muscadet.derating` are
+  gone. The names exported at the package root (`muscadet.FlowIn`,
+  `muscadet.Capacity`, ...) are unchanged.
+- A model does not change, and neither does what it declares: the 634 systems
+  the suite declares read back as the same document as on 6.10.0. A component
+  built from a class of the model answers to that class: it reads back under
+  its name, and a connection authorisation naming the class matches it.
+- A class that changes how a component behaves (an equation method of its
+  own, an override of the evaluation, a variable it creates) derives from
+  `muscadet.engines.pycatshoo.flow_component.ObjFlow`. Written on
+  `muscadet.ObjFlow`, it is refused where it is defined (`TypeError`, naming
+  the member) when the member is one of the live class, and by name
+  (`AttributeError`) when it reads the live component while declaring.
+- A component a class refuses while it declares no longer leaves an empty
+  component of that name in the system. A refusal the engine meets while it
+  builds still leaves what it had built, as before.
+- A class of a model is built as it was when it was live: a keyword door
+  (`add_flow_out`, `add_flow_continuous_out`, ...) hands its arguments over
+  as the class gave them, shared objects included, and what a class declares
+  once its flows are set is built in the order the class wrote it.
+- A class that hands the component one of its own methods (an allocation
+  function, a profile built on a method) is refused, naming the argument: the
+  engine builds another object. It derives from the live class.
+- `system.add_component(cls="ADeclarationClass", partial_init=True)` is
+  refused by name. A two-step build is written on a plain component
+  (`cls="ObjFlow"`) or on a class derived from the live one.
+- A document naming a class of the library under `cls`, with its `params`, is
+  expanded onto `ObjFlow` before the engine sees it.
+- A name muscadet translates itself is never handed to another distribution
+  advertising it, not even where muscadet's own translator failed to
+  register.
+- The 6.10.0 entry said that importing muscadet loads no engine. It loads
+  none where PyCATSHOO is absent, and its execution layer where it is
+  present, as before.
+
 ## 6.10.0 (2026-11-28)
 
 - The PyCATSHOO translator lives in muscadet, as `muscadet.engines.pycatshoo`.

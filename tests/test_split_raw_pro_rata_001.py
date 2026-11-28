@@ -30,7 +30,11 @@ import cod3s
 import pytest
 
 import muscadet
-from muscadet.flow_continuous import allocate, split_priority, split_shares
+from muscadet.engines.pycatshoo.flow_continuous import (
+    allocate,
+    split_priority,
+    split_shares,
+)
 
 #: What the shared source delivers.
 RPR_SUPPLY = 5.0

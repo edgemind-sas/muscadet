@@ -52,6 +52,9 @@ def test_the_package_imports_where_the_engine_is_absent():
     probe = _BLOCK_THE_ENGINE + textwrap.dedent("""
         import muscadet.engines.pycatshoo  # noqa: F401
         import muscadet.engines.pycatshoo.engine  # noqa: F401
+        import muscadet.engines.pycatshoo.session  # noqa: F401
+        import muscadet.engines.pycatshoo.study  # noqa: F401
+        import muscadet.engines.pycatshoo.system  # noqa: F401
         import muscadet.engines.pycatshoo.components as components
 
         print(sorted(components.COMPONENT_BUILDERS), "Pycatshoo" in sys.modules)
@@ -59,7 +62,7 @@ def test_the_package_imports_where_the_engine_is_absent():
     done = subprocess.run(
         [sys.executable, "-c", probe], capture_output=True, text=True, check=True
     )
-    assert done.stdout.strip() == "['controller', 'logic_gate'] False"
+    assert done.stdout.strip() == "['controller', 'flow', 'logic_gate'] False"
 
 
 def test_registration_is_refused_where_the_native_library_is_missing():

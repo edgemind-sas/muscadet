@@ -30,8 +30,8 @@ import cod3s
 import pytest
 
 import muscadet
-from muscadet import flow_continuous
-from muscadet.flow_continuous import (
+from muscadet.engines.pycatshoo import flow_continuous
+from muscadet.engines.pycatshoo.flow_continuous import (
     UNBOUNDED,
     allocate,
     split_priority,

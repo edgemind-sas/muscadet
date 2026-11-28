@@ -38,7 +38,7 @@ import cod3s
 import pytest
 
 import muscadet
-from muscadet.derating import solver_owned_endpoints
+from muscadet.engines.pycatshoo.derating import solver_owned_endpoints
 from muscadet.kb.continuous import (  # noqa: F401
     CapacityContinuous,
     ConsumerContinuous,
@@ -852,7 +852,9 @@ def test_each_nature_refuses_the_readings_it_does_not_carry():
 
 def test_a_volume_has_no_share_of_itself():
     """There is no ``{c}_ratio`` alias, so there is no total to read either."""
-    assert muscadet.capacity.ratio_alias("room", "h2") == "room_ratio_h2"
+    assert (
+        muscadet.engines.pycatshoo.capacity.ratio_alias("room", "h2") == "room_ratio_h2"
+    )
 
     level = muscadet.MeasurementIn(name="room", flows=["h2"])
     with pytest.raises(ValueError, match="name the constituent"):
@@ -879,9 +881,9 @@ def test_a_channel_reading_one_number_publishes_no_constituent():
 
 def test_the_share_of_a_null_total_is_zero():
     """The convention, at the one function that states it."""
-    assert muscadet.capacity.share_of(0.0, 0.0) == 0.0
-    assert muscadet.capacity.share_of(3.0, 0.0) == 0.0
-    assert muscadet.capacity.share_of(1.0, 4.0) == pytest.approx(0.25)
+    assert muscadet.engines.pycatshoo.capacity.share_of(0.0, 0.0) == 0.0
+    assert muscadet.engines.pycatshoo.capacity.share_of(3.0, 0.0) == 0.0
+    assert muscadet.engines.pycatshoo.capacity.share_of(1.0, 4.0) == pytest.approx(0.25)
 
 
 def test_delete():

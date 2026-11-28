@@ -34,7 +34,7 @@ Three draws are deliberately NOT capped, and each has a scenario here:
 The **over-demand** half was open when this module was written and is now closed
 by R-20: the demand is bounded by the scale the rule's other inputs can sustain,
 read from the capability those suppliers publish
-(:mod:`muscadet.capability`). The two rivals are split 0.0909 / 0.909 instead of
+(:mod:`muscadet.engines.pycatshoo.capability`). The two rivals are split 0.0909 / 0.909 instead of
 0.5 / 0.5, at the first evaluation, under a modest downstream demand and under
 an unbounded one alike.
 
@@ -733,7 +733,7 @@ def test_the_supply_only_gives_up_what_is_taken(the_run):
     The shared source now gives up its WHOLE rate, where before R-20 it gave up
     less: both rivals ask for what they can use, so everything allocated is
     taken and there is nothing left over to release. That is the common path of
-    :func:`~muscadet.evaluation.release_unused_supply` becoming a no-op -- on
+    :func:`~muscadet.engines.pycatshoo.evaluation.release_unused_supply` becoming a no-op -- on
     this contested flow. It still fires on ``A``, which the next test measures.
     """
     for label in ("rivals_modest", "rivals_unbounded"):
@@ -762,7 +762,7 @@ def test_the_fair_split_is_reached_and_the_shared_capability_residue_measured(th
     were absent. The two claims therefore still sum above what exists, which is
     why the supply is scarce at all and why U1 receives 0.0909 rather than the
     0.1 it could use. What is left over is exactly what
-    :func:`~muscadet.evaluation.release_unused_supply` goes on catching: U1
+    :func:`~muscadet.engines.pycatshoo.evaluation.release_unused_supply` goes on catching: U1
     draws only 0.909 of the 1.0 of ``A`` allocated to it.
     """
     for label in ("rivals_modest", "rivals_unbounded"):

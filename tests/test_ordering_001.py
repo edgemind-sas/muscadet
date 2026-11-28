@@ -27,6 +27,7 @@ import Pycatshoo as pyc
 import pytest
 
 import muscadet
+from muscadet.engines.pycatshoo.flow_component import ObjFlow as LiveObjFlow
 from muscadet import ordering
 
 #: Recording of every stub equation call, in the order the engine made them.
@@ -60,7 +61,7 @@ def simu_params():
 # ----------------------------------------------------------------------
 
 
-class Node(muscadet.ObjFlow):
+class Node(LiveObjFlow):
     """Continuous pass-through: one input and one output named ``q``.
 
     Declares no equation order of any kind -- that is the point of R8.

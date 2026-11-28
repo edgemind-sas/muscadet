@@ -29,6 +29,7 @@ import cod3s
 import pytest
 
 import muscadet
+from muscadet.engines.pycatshoo.flow_component import ObjFlow as LiveObjFlow
 from muscadet.kb.continuous import SourceContinuous  # noqa: F401
 
 # A tank fed and drained at the same rate, so its volume is constant and the
@@ -91,7 +92,7 @@ class AdvTank(muscadet.ObjFlow):
         )
 
 
-class AdvOutletMeter(muscadet.ObjFlow):
+class AdvOutletMeter(LiveObjFlow):
     """The outflow's enthalpy, metered at the MIXTURE temperature.
 
     The half a rule cannot state. Both terms of ``q x H/V`` move, so the rate

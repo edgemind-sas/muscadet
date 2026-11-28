@@ -45,7 +45,7 @@ import cod3s
 import pytest
 
 import muscadet
-from muscadet.flow_continuous import NOMINAL_RATE
+from muscadet.engines.pycatshoo.flow_continuous import NOMINAL_RATE
 
 #: Horizon the interactive session runs to.
 HORIZON = 3.5

@@ -438,7 +438,19 @@ def discover_engines(force: bool = False) -> Tuple[str, ...]:
         _advertised_engines(),
         key=lambda entry: not str(entry.value).startswith(OWN_TRANSLATORS_PREFIX),
     )
+    own_names = {
+        entry.name
+        for entry in advertised
+        if str(entry.value).startswith(OWN_TRANSLATORS_PREFIX)
+    }
     for entry in advertised:
+        if entry.name in own_names and not str(entry.value).startswith(
+            OWN_TRANSLATORS_PREFIX
+        ):
+            # A name muscadet translates itself is never handed to another
+            # distribution, not even where its own translator failed to
+            # register: the failure kept is the one that explains the absence.
+            continue
         if entry.name in _ENGINES:
             # An engine that already registered itself, by import or by an
             # earlier pass. Its own registration wins over re-running a hook.

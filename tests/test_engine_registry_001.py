@@ -461,6 +461,20 @@ class TestAnEngineArrivesByEntryPoint:
         assert muscadet.registered_engines() == ("pycatshoo",)
         assert "own translator" in muscadet.get_engine("pycatshoo").description
 
+    def test_a_failed_own_translator_is_not_replaced_by_another_distribution(
+        self, monkeypatch
+    ):
+        own = importlib.metadata.EntryPoint(
+            name="pycatshoo",
+            value="muscadet.engines.pycatshoo.engine:no_such_hook",
+            group=muscadet.ENGINE_ENTRY_POINT_GROUP,
+        )
+        self._advertise(
+            monkeypatch, self._entry("pycatshoo", "a_foreign_pycatshoo_hook"), own
+        )
+        assert muscadet.registered_engines() == ()
+        assert "no_such_hook" in muscadet.discovery_failure("pycatshoo")
+
     def test_one_broken_plugin_does_not_hide_another_engine(self, monkeypatch):
         """The failure is kept, and told to whoever asks for the broken one."""
         self._advertise(

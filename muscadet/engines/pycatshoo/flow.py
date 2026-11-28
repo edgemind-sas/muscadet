@@ -5,8 +5,8 @@ import Pycatshoo as pyc
 import pydantic
 from colored import attr, fg
 
-from .common import fresh_instant_occ_law, get_pyc_type
-from .initial_state import (
+from muscadet.common import fresh_instant_occ_law, get_pyc_type
+from muscadet.initial_state import (
     RANK_CONDITION,
     RANK_INPUT,
     RANK_OUTPUT,
@@ -172,7 +172,7 @@ def cond_readers(condition, negate_matrix=None, compare_matrix=None):
     # this module is the flow layer and only this one function needs the rules
     # unit -- for its comparison vocabulary, so a guard (R21) and a production
     # condition (R22) compare a quantity the same way.
-    from .rules import comparator as get_comparator
+    from muscadet.rules import comparator as get_comparator
 
     negate_matrix = negate_matrix or []
     compare_matrix = compare_matrix or []
@@ -269,7 +269,7 @@ def add_cond_threshold_automata(
     if not compare_matrix:
         return []
 
-    from .rules import comparator as get_comparator
+    from muscadet.rules import comparator as get_comparator
 
     system = comp.system()
     automata = []

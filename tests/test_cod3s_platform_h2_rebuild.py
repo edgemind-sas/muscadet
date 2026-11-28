@@ -337,7 +337,7 @@ def derating_shape(comp):
 def structure_of(system):
     return {
         name: {
-            "cls": type(comp).__name__,
+            "cls": comp.class_name_bkd,
             "flows": flow_shape(comp),
             "capacities": capacity_shape(comp),
             "rules": rule_shape(comp),
@@ -380,8 +380,9 @@ def test_the_same_components_are_declared(both):
 def test_no_component_is_the_shipped_class(both):
     """The one difference that is assumed: a data declaration is an ObjFlow.
 
-    The reference is four shipped classes; the rebuild is four generic
-    components carrying the same declaration. Asserted rather than glossed
+    The reference is written with four shipped classes, which declare; the
+    rebuild is four generic components carrying the same declaration. Read off
+    the class the component answers to, the engine building both as ObjFlow. Asserted rather than glossed
     over, so the equivalence claimed below is read for what it is.
     """
     reference, rebuilt = both

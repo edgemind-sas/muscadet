@@ -44,6 +44,7 @@ import cod3s
 import pytest
 
 import muscadet
+from muscadet.engines.pycatshoo.flow_component import ObjFlow as LiveObjFlow
 
 # Counter-flow exchanger (Shah & Sekulic, effectiveness-NTU)
 # =========================================================
@@ -104,7 +105,7 @@ class LitDrain(muscadet.ObjFlow):
         self.add_flow_continuous_in(name=kwargs["flow"], var_demand_default=math.inf)
 
 
-class LitExchanger(muscadet.ObjFlow):
+class LitExchanger(LiveObjFlow):
     """Two enthalpy streams, and a pair moving the duty between them.
 
     The equation forms both temperatures itself, from the raw enthalpy rates

@@ -32,6 +32,7 @@ import cod3s
 import pytest
 
 import muscadet
+from muscadet.engines.pycatshoo.flow_component import ObjFlow as LiveObjFlow
 from muscadet import rules
 
 #: Horizon the interactive session runs to, so every mode has settled.
@@ -163,7 +164,7 @@ class GuardDrain(muscadet.ObjFlow):
         self.add_flow_continuous_in(name="X", var_demand_default=DRAIN_DEMAND)
 
 
-class Ramp(muscadet.ObjFlow):
+class Ramp(LiveObjFlow):
     """A continuous output that ramps: ``F1`` = ``init`` + t.
 
     The ramp comes from an INTEGRATED level, which is what gives the solver

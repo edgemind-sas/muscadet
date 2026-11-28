@@ -1,3 +1,3 @@
 # Transfer pairs
 
-::: muscadet.transfer
+::: muscadet.engines.pycatshoo.transfer

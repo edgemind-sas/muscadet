@@ -1,3 +1,3 @@
 # Mixtures
 
-::: muscadet.mixture
+::: muscadet.engines.pycatshoo.mixture

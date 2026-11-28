@@ -109,7 +109,7 @@ def test_a_removed_facade_is_refused_by_name(the_system, removed, replacement):
             cls=removed, fm_name="gone", targets=["MsnA"], failure_effects={"f": 0}
         )
 
-    assert not hasattr(muscadet.obj, removed)
+    assert not hasattr(muscadet.engines.pycatshoo.flow_component, removed)
 
 
 def test_delete(the_system):

@@ -29,7 +29,7 @@ import pytest
 
 import muscadet
 from muscadet.kb.continuous import SourceContinuous  # noqa: F401
-from muscadet.mixture import MixtureGroupError
+from muscadet.engines.pycatshoo.mixture import MixtureGroupError
 
 VOLUME = 100.0
 FAN = 100.0
@@ -355,7 +355,7 @@ def test_weights_keep_the_occupied_volume_whatever_breathes(fan, leak):
 
 def test_the_breathing_variables_are_solver_owned():
     """A mode may not clamp them: the capacity equation rewrites them."""
-    from muscadet.derating import solver_owned_endpoints
+    from muscadet.engines.pycatshoo.derating import solver_owned_endpoints
 
     system = build("OpenOwned", SEEP)
     try:

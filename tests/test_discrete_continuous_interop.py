@@ -29,6 +29,7 @@ import cod3s
 import pytest
 
 import muscadet
+from muscadet.engines.pycatshoo.flow_component import ObjFlow as LiveObjFlow
 
 #: Horizon the interactive session runs to.
 HORIZON = 10.0
@@ -164,7 +165,7 @@ class IopSwitch(muscadet.ObjFlow):
         self.add_flow_out(name="cmd", var_prod_default=kwargs.get("on", True))
 
 
-class IopRamp(muscadet.ObjFlow):
+class IopRamp(LiveObjFlow):
     """A continuous output that ramps: ``level`` = ``init`` + t.
 
     The ramp comes from an INTEGRATED level, which is what gives the solver

@@ -1,5 +1,5 @@
 # Capacities and measurements
 
-::: muscadet.capacity
+::: muscadet.engines.pycatshoo.capacity
 
 ::: muscadet.combine_policies
