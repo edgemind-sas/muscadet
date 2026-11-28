@@ -1,43 +1,49 @@
+"""The PyCATSHOO system of a muscadet model: the live class."""
+
 import copy
 import re
 import warnings
-
 import cod3s
 
-from muscadet.engines.pycatshoo.capacity import (
-    MEASUREMENT_LEVEL,
-    MEASUREMENT_RATE,
-    MEASUREMENT_RATIO,
-)
-from .declare import (
+from muscadet.declare import (
     GENERATED_INDICATORS_DEFAULT,
     checked_generated_indicators,
     declared_occurrence_state,
     removed_mode_class_message,
 )
-from .engine import (
+from muscadet.declared_classes import (  # noqa: F401
+    DECLARED_COMPONENT_CLASSES,
+    DERIVABLE_DECLARATIONS,
+    FlowDeclaration,
+    declared_component_class,
+)
+from muscadet.engine import (
     is_reference_engine,
     isimu_start_on,
-    system_declaration,
     run_targets,
     simulate_on,
+    system_declaration,
 )
-from muscadet.engines.pycatshoo.flow_continuous import (
+from muscadet.obj_logic import LogicAnd, LogicOr  # noqa: F401
+from muscadet.profile import register_noise_seed
+
+from . import flow_component as _live_flow_component  # noqa: F401
+from .capacity import (
+    MEASUREMENT_LEVEL,
+    MEASUREMENT_RATE,
+    MEASUREMENT_RATIO,
+)
+from .flow_continuous import (
     RATE_OBSERVATION_IN_SUFFIX,
     RATE_OBSERVATION_OUT_SUFFIX,
     FlowContinuous,
 )
 from .initial_state import initial_fixpoint_refusal, register_initial_settle
-from muscadet.engines.pycatshoo.mixture import (
+from .mixture import (  # noqa: F401
     MixtureGroupError,
     resolve_mixture_groups,
-)  # noqa: F401
+)
 from .mode_signals import publish_mode_signals
-from .controller import ObjCtrl as ControllerDeclaration
-from .logic_gate import ObjLogicGate as LogicGateDeclaration
-from .obj import ObjFlow as FlowDeclaration
-from .engines.pycatshoo import flow_component as _live_flow_component  # noqa: F401
-from .obj_logic import LogicAnd, LogicOr
 from .ordering import (
     CAPACITY_ORDER_BASE,
     EquationRegistration,
@@ -45,46 +51,6 @@ from .ordering import (
     component_is_continuous,
     register_equation_order,
 )
-from .profile import register_noise_seed
-
-#: The component classes that are DECLARATIONS, by the ``cls`` name a model
-#: writes. A system adding one of them hands its declaration to
-#: :func:`muscadet.declare.build_component`, which reaches the engine's
-#: component builder, instead of searching a live class by that name.
-DECLARED_COMPONENT_CLASSES = {
-    "ObjLogicGate": LogicGateDeclaration,
-    "ObjCtrl": ControllerDeclaration,
-}
-
-#: The declarations a model may derive a class of its own from, found by the
-#: name of that class. A gate has no such use: its whole declaration is its
-#: arguments.
-DERIVABLE_DECLARATIONS = (ControllerDeclaration, FlowDeclaration)
-
-
-def declared_component_class(name):
-    """The declaration class a model writes as ``cls=name``, or ``None``.
-
-    One of :data:`DECLARED_COMPONENT_CLASSES`, or a class a model derived from
-    one of :data:`DERIVABLE_DECLARATIONS`: such a class fixes part of the
-    declaration in its constructor and is found by its name, as a class of the
-    model always was. It is looked up before the live classes, and a model
-    keeps the names of its classes distinct: of two carrying the same name,
-    which one is returned is not specified.
-    """
-    declared = DECLARED_COMPONENT_CLASSES.get(name)
-    if declared is not None or not isinstance(name, str):
-        return declared
-
-    found = None
-    pending = list(DERIVABLE_DECLARATIONS)
-    while pending:
-        for derived in pending.pop().__subclasses__():
-            if derived.__name__ == name:
-                found = derived
-            pending.append(derived)
-    return found
-
 
 #: Name of the single PDMP manager a muscadet system owns. Every continuous
 #: declaration registers on *this* manager, which is what makes PyCATSHOO
@@ -243,11 +209,11 @@ class System(cod3s.PycSystem):
 
     Equation ordering (R8, R30)
     ---------------------------
-    The order is never declared by a model author: :mod:`muscadet.ordering`
+    The order is never declared by a model author: :mod:`muscadet.engines.pycatshoo.ordering`
     reads the topology back from the engine, sorts it, and hands every equation
     a distinct integer. Those integers are banded -- the demand sweep from 0,
     the production sweep straight after, and the capacity equations from
-    :data:`~muscadet.ordering.CAPACITY_ORDER_BASE`, so they integrate last.
+    :data:`~muscadet.engines.pycatshoo.ordering.CAPACITY_ORDER_BASE`, so they integrate last.
     ``_capacity_equation_order_next`` below is what makes the capacity unit's
     provisional counter draw from that top band instead of from 0.
 
@@ -284,7 +250,7 @@ class System(cod3s.PycSystem):
         (:data:`muscadet.declare.GENERATED_INDICATORS`): whether an engine
         reading this system's declaration emits the indicator set it GENERATES,
         one per observable variable, beside the ones the system declares
-        itself. :func:`muscadet.declare.system_spec` writes it into every
+        itself. :func:`muscadet.engines.pycatshoo.document.system_spec` writes it into every
         document, so it travels to whichever engine runs the model.
 
         **This override exists because a keyword is otherwise lost in
@@ -342,7 +308,7 @@ class System(cod3s.PycSystem):
     def component_has_continuous_flow(comp):
         """True when ``comp`` declares at least one continuous flow.
 
-        Delegates to :func:`muscadet.ordering.component_is_continuous` so that
+        Delegates to :func:`muscadet.engines.pycatshoo.ordering.component_is_continuous` so that
         "this component is continuous" has ONE definition: a component could
         otherwise count as continuous for the PDMP manager created here and as
         discrete for the equation graph, or the reverse.
@@ -381,10 +347,10 @@ class System(cod3s.PycSystem):
     def _add_declared_component(self, declared, comp_specs):
         """Add a component whose class is a declaration.
 
-        The class describes; :func:`muscadet.declare.build_component` checks
+        The class describes; :func:`muscadet.engines.pycatshoo.document.build_component` checks
         the description and has the component built.
         """
-        from .declare import build_component
+        from .document import build_component
 
         name = comp_specs.get("name")
         if name in self.comp:
@@ -469,7 +435,7 @@ class System(cod3s.PycSystem):
     def equation_registrations(self):
         """Every PDMP equation registered on this system, in registration order.
 
-        A list of :class:`~muscadet.ordering.EquationRegistration`. Cleared by
+        A list of :class:`~muscadet.engines.pycatshoo.ordering.EquationRegistration`. Cleared by
         :meth:`deleteSys`, like everything else bound to the engine system.
         """
         if not hasattr(self, "_equation_registrations"):
@@ -605,7 +571,7 @@ class System(cod3s.PycSystem):
 
         A pre-run that RAISED did not run: the flag is set once
         :meth:`prerun_step` has returned, never before it is called. A model
-        error is raised by :func:`muscadet.ordering.compute_equation_order`,
+        error is raised by :func:`muscadet.engines.pycatshoo.ordering.compute_equation_order`,
         which derives the whole order before a single equation is registered,
         so a refused step leaves the manager exactly as it found it and the
         next entry point re-derives from scratch and reports the same error
@@ -652,7 +618,7 @@ class System(cod3s.PycSystem):
     def equation_order(self):
         """The order derived at the pre-run step, or None before it ran.
 
-        A :class:`~muscadet.ordering.EquationOrder`: the graph it was derived
+        A :class:`~muscadet.engines.pycatshoo.ordering.EquationOrder`: the graph it was derived
         from, the two sweep sequences, and what each equation was registered
         with. This is the inspection surface -- the derived order is asserted
         directly rather than inferred from simulation output.
@@ -673,7 +639,7 @@ class System(cod3s.PycSystem):
 
         Raises
         ------
-        muscadet.ordering.ContinuousFlowCycleError
+        muscadet.engines.pycatshoo.ordering.ContinuousFlowCycleError
             When the continuous-flow graph is cyclic (R30). Measurement links
             and the discrete control flows built on them are not continuous
             flows and never take part in the check.
@@ -926,7 +892,7 @@ class System(cod3s.PycSystem):
 
         The pre-run step runs whatever the engine, and that is deliberate: what
         it derives is muscadet's semantics, not PyCATSHOO's, down to the cycle
-        refusals of :mod:`muscadet.ordering`. Skipping it for a foreign engine
+        refusals of :mod:`muscadet.engines.pycatshoo.ordering`. Skipping it for a foreign engine
         would let that engine receive a declaration muscadet itself refuses to
         run, which is the divergence the whole seam exists to prevent.
         """

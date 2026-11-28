@@ -283,7 +283,7 @@ def test_a_republication_cannot_read_a_service_input(obs):
 
 def test_the_service_edge_is_no_link_of_the_signal_graph(obs):
     """An observation adds no edge to the order of the controllers."""
-    from muscadet.ordering import controller_signal_links
+    from muscadet.engines.pycatshoo.ordering import controller_signal_links
 
     _, links = controller_signal_links(obs["system"])
 

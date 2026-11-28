@@ -178,7 +178,7 @@ def the_system():
 
 @pytest.fixture(scope="module")
 def the_order(the_system):
-    from muscadet.ordering import compute_equation_order
+    from muscadet.engines.pycatshoo.ordering import compute_equation_order
 
     return compute_equation_order(the_system)
 

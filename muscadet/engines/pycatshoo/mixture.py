@@ -432,9 +432,9 @@ def resolve_mixture_groups(system):
         or when a fed volume drawn as a mixture keeps ``fill_rate=0``.
         Each message names the group, the component and the flows in cause.
     """
-    # Deferred: muscadet.ordering imports the evaluation and capability units,
+    # Deferred: muscadet.engines.pycatshoo.ordering imports the evaluation and capability units,
     # and this module is reached from muscadet.obj, which they must stay free of.
-    from muscadet.ordering import build_continuous_flow_graph, engine_name_index
+    from .ordering import build_continuous_flow_graph, engine_name_index
 
     components = getattr(system, "comp", None) or {}
 

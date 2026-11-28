@@ -1,6 +1,6 @@
 """What a cod3s mode declared OUTSIDE a component reads and writes on it.
 
-``ObjFlow.mode_signals`` is what :mod:`muscadet.ordering` consults to answer
+``ObjFlow.mode_signals`` is what :mod:`muscadet.engines.pycatshoo.ordering` consults to answer
 "can this component's production depend on that discrete input?"
 (``gates_production_on``) and "does a signal arriving here leave again?"
 (``tainted_output_states``). A mode declared ON the component writes its entry

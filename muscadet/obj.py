@@ -467,7 +467,7 @@ class ObjFlow:
     # ------------------------------------------------------------------
 
     def declaration(self):
-        """The component as a declaration, for :func:`muscadet.declare.build_component`."""
+        """The component as a declaration, for :func:`muscadet.engines.pycatshoo.document.build_component`."""
         spec = {"name": self._name, "cls": CLS}
         if type(self) is not ObjFlow:
             spec["source_cls"] = type(self).__name__

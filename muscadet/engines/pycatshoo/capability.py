@@ -115,7 +115,7 @@ Torn cycles
 A capacity-broken loop (R-14) has an edge dropped from the ordering, so the
 receiving component runs BEFORE its supplier in this sweep too. That edge
 carries no information here, which is what makes the tear exact rather than
-merely tolerable: both ways :func:`muscadet.ordering.capacity_breaks_inbound`
+merely tolerable: both ways :func:`muscadet.engines.pycatshoo.ordering.capacity_breaks_inbound`
 can hold put a volume between what arrives and what leaves, and this module asks
 the volume rather than the connection -- an input capacity answers
 ``serve_limit`` and a fully buffered output answers ``serve_limit`` too. The
@@ -150,7 +150,7 @@ def register_capability_variables(system, comp):
     Called from the pre-run step rather than when the flow is declared, and
     deliberately: registering at declaration time would create a PDMP manager
     for any system carrying a continuous flow, whether or not it ever runs,
-    where :func:`muscadet.ordering.register_equation_order` creates one only for
+    where :func:`muscadet.engines.pycatshoo.ordering.register_equation_order` creates one only for
     a system that actually has a graph to order.
 
     Parameters
@@ -177,7 +177,7 @@ def compute_capability(comp):
     """
     PDMP equation: what this component could deliver if asked without bound.
 
-    Named after ``muscadet.ordering.CAPABILITY_EQUATION_METHOD``: the ordering
+    Named after ``muscadet.engines.pycatshoo.ordering.CAPABILITY_EQUATION_METHOD``: the ordering
     module looks this method up BY NAME on every node of the continuous-flow
     graph and registers it in the **first** band, on the same topological
     order the production sweep uses -- so a producer publishes its capability

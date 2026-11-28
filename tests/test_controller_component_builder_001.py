@@ -271,7 +271,7 @@ def test_a_class_of_the_model_refuses_what_a_controller_refuses():
 
 
 def test_a_name_no_class_carries_is_left_to_the_live_classes():
-    from muscadet.system import declared_component_class
+    from muscadet.declared_classes import declared_component_class
 
     assert declared_component_class("ObjCtrl") is muscadet.ObjCtrl
     assert declared_component_class("ObjLogicGate") is muscadet.ObjLogicGate

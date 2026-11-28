@@ -1199,7 +1199,7 @@ class FlowContinuousOut(FlowContinuous):
     #: A PRIVATE attribute and not a field, deliberately. A cache is not a
     #: declaration: as a field it would enter ``model_fields``, hence the
     #: accepted set of ``check_declaration_keys`` -- so a modeller could declare
-    #: it -- and it would be walked by ``muscadet.declare.component_spec``,
+    #: it -- and it would be walked by ``muscadet.engines.pycatshoo.document.component_spec``,
     #: where a list of closures is exactly what "something no mapping can carry"
     #: means. Private, it cannot be declared and cannot be dumped.
     _prod_cond_readers: typing.Any = pydantic.PrivateAttr(default=None)
@@ -1431,7 +1431,7 @@ class FlowContinuousOut(FlowContinuous):
         output side has two declarations claiming ``q_rate_out``. Left alone the
         engine refuses the second ``addMessageBox`` -- naming a box the modeller
         never asked for -- and, worse, ``q_rate_out`` would then resolve through
-        :func:`muscadet.ordering.continuous_data_channel` as the data channel of
+        :func:`muscadet.engines.pycatshoo.ordering.continuous_data_channel` as the data channel of
         the flow ``q_rate``: an observation link would enter the continuous flow
         graph as a transport edge, and the acyclicity check would refuse a loop
         the model does not close. Refused here, where the two names are visible

@@ -145,3 +145,15 @@ def test_a_document_cannot_slip_a_constructor_key_among_the_class_params(the_sys
             the_system,
             {"name": "X", "cls": "FlowComponentDeclared", "params": {"label": "x"}},
         )
+
+
+def test_the_continuous_library_names_every_allocation_field_of_the_live_output():
+    """The library writes the list down, to load where no engine is installed."""
+    import muscadet.kb.continuous as continuous
+    from muscadet.engines.pycatshoo.flow_continuous import FlowContinuousOut
+
+    declared = sorted(
+        name for name in FlowContinuousOut.model_fields if name.startswith("allocation")
+    )
+
+    assert list(continuous.ALLOCATION_KEYS) == declared

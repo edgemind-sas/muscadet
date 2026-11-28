@@ -55,7 +55,7 @@ from muscadet.kb.continuous import (  # noqa: F401
     ConsumerContinuous,
     SourceContinuous,
 )
-from muscadet.ordering import CommandedRateLoopError
+from muscadet.engines.pycatshoo.ordering import CommandedRateLoopError
 
 #: The rate a commanded output delivers while it is told to run.
 CRL_RATE = 10.0

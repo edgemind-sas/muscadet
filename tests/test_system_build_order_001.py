@@ -34,6 +34,7 @@ import random
 import pytest
 
 import muscadet.declare as declare
+import muscadet.engines.pycatshoo.document as live_document
 from muscadet.declare import (
     COMPONENT_REFERENCE_KEYS,
     SystemSpecError,
@@ -501,7 +502,7 @@ def raising(error, on="A"):
 
 
 def test_an_unseen_reference_is_named_with_the_constant_to_extend(monkeypatch):
-    monkeypatch.setattr(declare, "build_component", raising(KeyError("B")))
+    monkeypatch.setattr(live_document, "build_component", raising(KeyError("B")))
 
     with pytest.raises(SystemSpecError) as refusal:
         build_system(two_components(), system=FakeSystem())
@@ -519,7 +520,7 @@ def test_a_key_error_on_something_else_is_left_alone(monkeypatch):
     Rewriting that one would replace a true message by a false diagnosis, so
     the guard is narrow: the key has to name a component of this document.
     """
-    monkeypatch.setattr(declare, "build_component", raising(KeyError("no_such_flow")))
+    monkeypatch.setattr(live_document, "build_component", raising(KeyError("no_such_flow")))
 
     with pytest.raises(KeyError, match="no_such_flow"):
         build_system(two_components(), system=FakeSystem())
@@ -532,7 +533,7 @@ def test_a_key_error_naming_an_ALREADY_built_component_is_left_alone(monkeypatch
     else entirely, and reading it as a build-order defect would send whoever
     debugs it to the one place the problem is not.
     """
-    monkeypatch.setattr(declare, "build_component", raising(KeyError("B")))
+    monkeypatch.setattr(live_document, "build_component", raising(KeyError("B")))
 
     with pytest.raises(KeyError, match="B"):
         build_system(two_components(), system=FakeSystem(holds=["B"]))

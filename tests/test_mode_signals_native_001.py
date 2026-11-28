@@ -21,7 +21,7 @@ import cod3s
 import pytest
 
 import muscadet
-from muscadet.mode_signals import condition_reads, publish_mode_signals
+from muscadet.engines.pycatshoo.mode_signals import condition_reads, publish_mode_signals
 
 
 class MsnTarget(muscadet.ObjFlow):

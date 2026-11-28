@@ -53,6 +53,14 @@
   replaces it. A kind handed to the engine is tested through the translator
   (`tests/engines_pycatshoo/`); a test that needs a live class of that kind
   derives it from the translator's own class
+- The translator has two halves. What registers it and reads a document
+  (`engine.py`, `study.py`, `session.py`, `system.py`, `components.py`,
+  `document.py`) loads where the engine is absent, so that listing the
+  installed engines needs none: these modules import a live module inside the
+  function that uses it. What drives the engine (`live_system.py`,
+  `ordering.py`, the flow, capacity and controller classes) imports it at the
+  top. The small modules both halves read (`initial_state.py`,
+  `mode_signals.py`, `rule_mode.py`, `variables.py`) follow the first rule
 - The engine-free part of the suite is `tests/engine_free/`, and it runs on
   request with `uv run pytest --no-engine`, in a process where PyCATSHOO is
   made unimportable. A test goes there when it reads documents and builds
