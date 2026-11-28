@@ -163,6 +163,23 @@ class Target(muscadet.ObjFlow):
 ```
 The `Target` component is just like a `Block` component without output.
 
+### A class of a model declares, the engine builds
+
+`muscadet.ObjFlow` is a declaration. A class derived from it writes what a component carries in `add_flows`, and what is declared once the flows are set (an automaton, a failure mode, a derating) in `set_flows`, after `super().set_flows(**kwargs)`. Nothing is built there and no engine is loaded: the discrete libraries (`muscadet.kb.rbd`, `electric`, `hydraulic`, `datacenter`) import on a machine without PyCATSHOO.
+
+`system.add_component(cls="ItsName", ...)` writes the document of the class and hands it to the engine, which builds a plain component. That component answers to the class the model wrote: it reads back under its name (`source_cls`), and a connection authorisation naming that class matches it. The object `add_component` returns is the live one, with the variables, the automata and the methods it always had.
+
+A class that changes how a component behaves is not a declaration: an equation method of its own, an override of the evaluation, a variable it creates. It derives from the live class of the PyCATSHOO translator, and is found by its name as before:
+
+```python
+from muscadet.engines.pycatshoo.flow_component import ObjFlow as LiveObjFlow
+
+class Ramp(LiveObjFlow):
+    def compute_production(self): ...
+```
+
+Written on `muscadet.ObjFlow`, such a class is refused where it is defined, naming the member, instead of being built as a plain component that would ignore it. A component a class refuses to declare leaves nothing in the system.
+
 ### First RBD
 
 Now our generic components ready, we are going to model the following RBD :
@@ -723,7 +740,7 @@ Concretely:
   self.add_flow(dict(cls="FlowDiscreteOut", name="is_ok", var_prod_default=True))  # canonical
   ```
 
-- Both name sets are importable from the package root and from `muscadet.flow`:
+- Both name sets are importable from the package root, and live in the PyCATSHOO translator (`muscadet.engines.pycatshoo.flow`):
 
   ```python
   import muscadet

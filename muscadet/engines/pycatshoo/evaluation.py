@@ -76,8 +76,8 @@ from .flow_continuous import (
     FlowContinuousIn,
     FlowContinuousOut,
 )
-from .profile import NOMINAL_FACTOR
-from .rules import (
+from muscadet.profile import NOMINAL_FACTOR
+from muscadet.rules import (
     UNCONSTRAINED_SCALE,
     rule_consumption,
     rule_production,
@@ -1709,7 +1709,6 @@ def get_transferable_flows(comp):
         for name in comp.flows_continuous_in
         if name in flows_out and name not in named
     ]
-
 
 
 def sink_input_flows(comp):

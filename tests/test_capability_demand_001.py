@@ -51,7 +51,9 @@ import cod3s
 import pytest
 
 import muscadet
-from muscadet import capability, ordering
+from muscadet.engines.pycatshoo.flow_component import ObjFlow as LiveObjFlow
+from muscadet import ordering
+from muscadet.engines.pycatshoo import capability
 
 # Imported for their side effect: a component class resolves by name.
 from muscadet.kb.continuous import (  # noqa: F401
@@ -103,10 +105,10 @@ CD_LOOP_RATE = 2.0
 # ----------------------------------------------------------------------
 
 
-class CapSource(muscadet.ObjFlow):
+class CapSource(LiveObjFlow):
     """A producer holding its declared rates, recording what it is handed back.
 
-    ``released`` is what :func:`muscadet.evaluation.release_unused_supply` gave
+    ``released`` is what :func:`muscadet.engines.pycatshoo.evaluation.release_unused_supply` gave
     back to it, accumulated over every evaluation. It is the measurement the
     "no-op on the common path" assertions rest on: a release is a write on THIS
     component, so counting it here counts it where it happens.
@@ -455,7 +457,7 @@ def run_kinds_scenario(obs):
             system.comp["UNIT"].rule_sets["unit"].rules[0]
         ),
     }
-    obs["kinds_endpoints"] = muscadet.derating.solver_owned_endpoints(
+    obs["kinds_endpoints"] = muscadet.engines.pycatshoo.derating.solver_owned_endpoints(
         system.comp["SRC_A"]
     )
     obs["kinds_demand"] = {

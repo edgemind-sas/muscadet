@@ -434,7 +434,7 @@ def resolve_mixture_groups(system):
     """
     # Deferred: muscadet.ordering imports the evaluation and capability units,
     # and this module is reached from muscadet.obj, which they must stay free of.
-    from .ordering import build_continuous_flow_graph, engine_name_index
+    from muscadet.ordering import build_continuous_flow_graph, engine_name_index
 
     components = getattr(system, "comp", None) or {}
 

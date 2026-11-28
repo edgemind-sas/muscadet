@@ -211,7 +211,7 @@ def test_a_controller_a_model_adds_is_this_engines(by_this_engine):
     assert by_this_engine["module"] == "muscadet.engines.pycatshoo.controller"
     assert by_this_engine["interfaces"] == {
         "fill": "muscadet.engines.pycatshoo.controller",
-        "echo": "muscadet.capacity",
+        "echo": "muscadet.engines.pycatshoo.capacity",
     }
     assert muscadet.ObjCtrl.__module__ == "muscadet.controller"
 

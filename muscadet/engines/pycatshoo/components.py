@@ -23,8 +23,16 @@ def build_controller(system: Any, spec: dict) -> Any:
     return build(system, spec)
 
 
+def build_flow_component(system: Any, spec: dict) -> Any:
+    """Build a flow component from its declaration."""
+    from .flow_component import build
+
+    return build(system, spec)
+
+
 #: ``declaration kind -> (system, spec) -> component``.
 COMPONENT_BUILDERS = {
     "logic_gate": build_logic_gate,
     "controller": build_controller,
+    "flow": build_flow_component,
 }

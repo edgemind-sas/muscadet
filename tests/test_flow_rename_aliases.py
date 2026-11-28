@@ -33,7 +33,7 @@ import pydantic
 import pytest
 
 import muscadet
-import muscadet.flow as muscadet_flow
+import muscadet.engines.pycatshoo.flow as muscadet_flow
 
 CANONICAL_NAMES = [
     "FlowDiscreteIn",
@@ -121,7 +121,9 @@ def the_system():
 def test_both_name_sets_import_from_package_root_and_flow_module():
     for clsname in CANONICAL_NAMES + LEGACY_NAMES:
         assert hasattr(muscadet, clsname), f"{clsname} missing from package root"
-        assert hasattr(muscadet_flow, clsname), f"{clsname} missing from muscadet.flow"
+        assert hasattr(
+            muscadet_flow, clsname
+        ), f"{clsname} missing from muscadet.engines.pycatshoo.flow"
         assert getattr(muscadet, clsname) is getattr(muscadet_flow, clsname)
         # Real classes carrying their own name, never assignment aliases.
         assert getattr(muscadet, clsname).__name__ == clsname

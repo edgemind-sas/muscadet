@@ -19,7 +19,7 @@ import typing
 
 import cod3s
 import pydantic
-from muscadet.capacity import (
+from .capacity import (
     MeasurementIn,
     MeasurementOut,
 )

@@ -46,8 +46,8 @@ def build_profile_spy(monkeypatch):
     holds. The second call therefore sees an already-built object, or ``None``
     when nothing was declared.
     """
-    import muscadet.flow_continuous as flow_continuous
-    import muscadet.obj as obj
+    import muscadet.engines.pycatshoo.flow_continuous as flow_continuous
+    import muscadet.engines.pycatshoo.flow_component as obj
 
     seen: list = []
 
@@ -475,8 +475,8 @@ class TestContinuousRefusesDiscreteKeys:
 
 class TestRuntimeContinuousDispatch:
     def test_continuous_input_builds_flowcontinuousin(self, cleanup_system):
-        from muscadet.flow import FlowDiscreteIn
-        from muscadet.flow_continuous import FlowContinuousIn
+        from muscadet.engines.pycatshoo.flow import FlowDiscreteIn
+        from muscadet.engines.pycatshoo.flow_continuous import FlowContinuousIn
 
         system = system_from_export(
             _one(
@@ -498,8 +498,8 @@ class TestRuntimeContinuousDispatch:
         assert flow.var_demand_default == 4.0
 
     def test_continuous_output_builds_flowcontinuousout(self, cleanup_system):
-        from muscadet.flow import FlowDiscreteOut
-        from muscadet.flow_continuous import FlowContinuousOut
+        from muscadet.engines.pycatshoo.flow import FlowDiscreteOut
+        from muscadet.engines.pycatshoo.flow_continuous import FlowContinuousOut
 
         system = system_from_export(
             _one(
@@ -523,7 +523,7 @@ class TestRuntimeContinuousDispatch:
     def test_continuous_output_defaults_when_no_profile_declared(self, cleanup_system):
         # A port a recipe or a capacity will serve declares no profile: the
         # muscadet defaults must stand, untouched.
-        from muscadet.flow_continuous import FlowContinuousOut
+        from muscadet.engines.pycatshoo.flow_continuous import FlowContinuousOut
 
         system = system_from_export(
             _one(
@@ -543,8 +543,11 @@ class TestRuntimeContinuousDispatch:
         assert flow.allocation == "proportional"
 
     def test_mixed_families_on_one_component(self, cleanup_system):
-        from muscadet.flow import FlowIn, FlowOut
-        from muscadet.flow_continuous import FlowContinuousIn, FlowContinuousOut
+        from muscadet.engines.pycatshoo.flow import FlowIn, FlowOut
+        from muscadet.engines.pycatshoo.flow_continuous import (
+            FlowContinuousIn,
+            FlowContinuousOut,
+        )
 
         system = system_from_export(
             _payload(
@@ -1173,7 +1176,7 @@ class TestDiscreteOverrideOnAContinuousFlow:
 
 class TestDiscreteNonRegression:
     def test_discrete_kb_builds_the_same_system(self, cleanup_system):
-        from muscadet.flow import FlowIn, FlowOut, FlowOutTempo
+        from muscadet.engines.pycatshoo.flow import FlowIn, FlowOut, FlowOutTempo
 
         payload = _payload(
             {
@@ -2647,7 +2650,7 @@ class TestRuntimeCapacitiesRulesAndDeratings:
         assert comp.rule_sets["transform"].rules[0].cons == {"H2O": 2.0}
 
     def test_derating_variable_is_allocated_at_the_nominal_rate(self, cleanup_system):
-        from muscadet.flow_continuous import NOMINAL_RATE
+        from muscadet.engines.pycatshoo.flow_continuous import NOMINAL_RATE
 
         system = system_from_export(
             _derating_payload(

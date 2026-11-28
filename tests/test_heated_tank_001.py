@@ -94,6 +94,7 @@ import cod3s
 import pytest
 
 import muscadet
+from muscadet.engines.pycatshoo.flow_component import ObjFlow as LiveObjFlow
 from muscadet.kb.continuous import (  # noqa: F401
     CapacityContinuous,
     ConsumerContinuous,
@@ -252,7 +253,7 @@ class HTClock(muscadet.ObjFlow):
         super().add_flows(**kwargs)
 
 
-class HTConstituentProbe(muscadet.ObjFlow):
+class HTConstituentProbe(LiveObjFlow):
     """Observes named constituents of a volume rather than its total.
 
     Hand-written on purpose: the primitive

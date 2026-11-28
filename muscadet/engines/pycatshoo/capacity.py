@@ -124,7 +124,7 @@ import Pycatshoo as pyc
 import pydantic
 from colored import attr, fg
 
-from .combine_policies import (  # noqa: F401
+from muscadet.combine_policies import (  # noqa: F401
     COMBINE_FUNCTIONS,
     COMBINE_MAX,
     COMBINE_MEAN,
@@ -139,7 +139,7 @@ from .combine_policies import (  # noqa: F401
     combine_min,
     combine_sum,
 )
-from .common import entity_label, fresh_instant_occ_law
+from muscadet.common import entity_label, fresh_instant_occ_law
 from .flow import add_cond_threshold_automata, cond_readers, prod_cond_holds
 from .flow_continuous import (
     FlowContinuousOut,

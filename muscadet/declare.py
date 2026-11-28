@@ -1156,7 +1156,7 @@ def _declaration_fields(obj, where, skip=()):
     a mapping cannot carry, and a spec that quietly dropped it would rebuild a
     component splitting its supply by a different policy.
     """
-    from .transfer import TRANSFER_CLASSES, Transfer
+    from muscadet.engines.pycatshoo.transfer import TRANSFER_CLASSES, Transfer
 
     fields = {}
 
@@ -1449,122 +1449,74 @@ def build_component(system, spec):
             f"them"
         )
 
-    comp = system.add_component(
-        cls=clsname,
+    return _build_declared_flow_component(system, name, spec, clsname, params)
+
+
+def _build_declared_flow_component(system, name, spec, clsname, params):
+    """Have the engine build the flow component a document declares.
+
+    muscadet declares a flow component and builds none: the component comes
+    from the builder the engine registered for the kind. Where there is none,
+    the refusal names what is missing.
+
+    A document may name a class of the library, with the declaration keys of
+    that class under ``params``. A declaration class is expanded here, onto
+    ``ObjFlow``: what it declares comes first, the sections of the document on
+    top. A class that is not a declaration is a live class of the engine, and
+    the engine is handed its name.
+    """
+    from .engine import REFERENCE_ENGINE, EngineError, component_builder
+    from .system import declared_component_class
+
+    declared = declared_component_class(clsname) if clsname != "ObjFlow" else None
+    if declared is not None:
+        spec = _expanded_onto_objflow(spec, name, declared, params)
+
+    try:
+        builder = component_builder(REFERENCE_ENGINE, COMPONENT_KIND_FLOW)
+    except EngineError as error:
+        raise type(error)(
+            f"Component {name}: muscadet declares a flow component and the "
+            f"{REFERENCE_ENGINE!r} engine builds it, and {error}. "
+            f"{_engine_distribution_advice(error)}"
+        ) from error
+
+    try:
+        comp = builder(system, spec)
+    except Exception:
+        left = system.comp.get(name)
+        if left is not None and declared is not None:
+            left.declared_source_cls = declared.__name__
+        raise
+
+    # A component built from a class the document names reads back under that
+    # class, as it did when the class was live. A document that only CARRIES
+    # a ``source_cls`` is read back under the class the engine built: the
+    # provenance then says the build came from a document.
+    if declared is not None:
+        comp.declared_source_cls = declared.__name__
+    return comp
+
+
+def _expanded_onto_objflow(spec, name, declared, params):
+    """The document of ``spec``, with the declaration of its class written out."""
+    described = declared(
         name=name,
         label=spec.get("label"),
         description=spec.get("description"),
         metadata=spec.get("metadata", {}),
         create_default_out_automata=spec.get("create_default_out_automata", False),
-        partial_init=True,
-    )
+        **params,
+    ).declaration()
 
-    # ``cod3s.PycSystem.add_component`` WARNS on a name the system already
-    # holds and returns None, so every line below dereferenced None and the
-    # caller got ``'NoneType' object has no attribute 'metadata'`` -- a
-    # traceback naming neither the spec nor the name that collided. A duplicate
-    # instance name is the single most likely defect in a platform export or a
-    # generated study, which is the input this module exists for, so it is the
-    # one shape that has to name itself.
-    if comp is None:
-        raise ComponentSpecError(
-            f"Component {name}: the system already holds a component of that "
-            f"name. A spec builds a NEW component; give this one a distinct "
-            f"'name', or read the existing one back with component_spec"
-        )
-
-    # The named class's own declaration. ``partial_init`` skipped the
-    # constructor's call, so it is made here instead, which is what lets a
-    # shipped class serve as a template the spec then adds to. ``metadata`` is
-    # passed back the way ``ObjFlow.__init__`` passes it, since the continuous
-    # KB accepts it as a declaration key.
-    class_params = dict(params, metadata=comp.metadata)
-    comp.add_flows(**class_params)
-
-    for section, method_name in DECLARATION_SECTIONS:
-        entries = _entries(spec, section, name)
-
-        # Resolved only for a section the spec actually carries. Looked up for
-        # every section, an entry of :data:`DECLARATION_SECTIONS` that a given
-        # component class does not build -- the controller sections, which
-        # belong to a PEER of ``ObjFlow`` (R39) -- made EVERY build of EVERY
-        # component fail on a missing attribute, and the failure named a method
-        # rather than a section.
-        if not entries:
-            continue
-
-        method = getattr(comp, method_name, None)
-
-        if method is None:
-            raise ComponentSpecError(
-                f"Component {name}: section {section!r} is declared, but "
-                f"{clsname} has no {method_name}() to build it. A section a "
-                f"spec may carry and the component cannot build is a "
-                f"declaration silently lost"
-            )
-
-        for entry in entries:
-            # ``add_flow`` takes the whole mapping positionally, the others take
-            # it as keywords. A spec is data the caller keeps and may build
-            # twice, so nothing here may write through it -- and ``add_flow``
-            # needs no copy from us, ``postprocess_flow_specs`` opening with one
-            # of its own. Copying twice cost a walk per flow on every build.
-            if section == "flows":
-                method(entry)
-            else:
-                method(**copy_declaration(entry))
-
-    # The SAME arguments ``add_flows`` was given, exactly as
-    # ``ObjFlow.__init__`` hands them to both. A class may override
-    # ``set_flows`` and read its own declaration keys there:
-    # ``SensorContinuous`` builds its deadband automaton in that override,
-    # because the automaton reads state variables only ``set_flows`` creates.
-    # Called bare, the override finds no ``activate`` in its kwargs, returns
-    # early, and the sensor is built without the memory that holds its output
-    # inside the band -- a component that thresholds but chatters.
-    comp.set_flows(**class_params)
-
-    # Driven from :data:`POST_SET_FLOWS_SECTIONS` rather than written out twice,
-    # so the constant is what decides. Hardcoded, a third name added to it would
-    # be admitted by ``COMPONENT_KEYS``, accepted by ``check_spec`` and then
-    # silently ignored here -- the exact class of dead declaration this module
-    # refuses everywhere else. The ``else`` below is what makes that impossible.
-    #
-    # ``copy_declaration``, not ``copy.deepcopy``, and this is the section where
-    # the difference bites: an occurrence law legitimately holds the PyCATSHOO
-    # variable its rate lives in -- ``{"cls": "exp", "rate": <IVariable>}``,
-    # which is what ``add_exp_failure_mode`` writes so an indicator can name the
-    # rate -- and deep-copying that raises ``Pickling of "Pycatshoo.IVariable"
-    # instances is not enabled``. Sharing the leaves is also the correct
-    # semantics, not merely the one that runs: an engine handle is one variable.
-    for section in POST_SET_FLOWS_SECTIONS:
-        for entry in _entries(spec, section, name):
-            entry = copy_declaration(entry)
-            if section == "deratings":
-                # Through the public door, so the rebuilt component records the
-                # pair again and reads back into the declaration it came from.
-                try:
-                    comp.add_derating(entry["mode"], entry["flow"])
-                except ValueError as exc:
-                    raise ComponentSpecError(
-                        f"Component {name}: 'deratings' entry for mode "
-                        f"{entry['mode']!r} names flow {entry['flow']!r}: {exc}"
-                    ) from exc
-            elif section == "automata":
-                comp.add_atm2states(**entry)
-            elif section == "failure_modes":
-                method_name = _failure_mode_method(entry, name)
-                entry.pop("cls", None)
-                getattr(comp, method_name)(**entry)
-            else:
-                raise ComponentSpecError(
-                    f"Component {name}: section {section!r} is declared in "
-                    f"POST_SET_FLOWS_SECTIONS but build_component does not "
-                    f"build it. A section a spec may carry and nothing builds "
-                    f"is a declaration silently lost"
-                )
-
-    return comp
+    expanded = {key: value for key, value in spec.items() if key != "params"}
+    expanded["cls"] = "ObjFlow"
+    expanded[SOURCE_CLS_KEY] = described[SOURCE_CLS_KEY]
+    for section in [s for s, _ in DECLARATION_SECTIONS] + list(POST_SET_FLOWS_SECTIONS):
+        entries = list(described.get(section, [])) + list(spec.get(section) or [])
+        if entries:
+            expanded[section] = entries
+    return expanded
 
 
 LOGIC_GATE_KEYS = frozenset(
@@ -1815,176 +1767,7 @@ def flow_component_spec(comp):
     ComponentSpecError
         When a declaration holds something no mapping can carry.
     """
-    from .flow import FlowDiscreteOutTempo
-    from .transfer import TRANSFER_CLASSES
-
-    where = f"Component {comp.basename()}"
-
-    flows = []
-    for side, flow_dict in (("in", comp.flows_in), ("out", comp.flows_out)):
-        for flow_name, flow in flow_dict.items():
-            fields = _declaration_fields(flow, f"{where}, flow {flow_name} {side}")
-
-            # Generated timer state names are native plumbing, reconstructed
-            # from the flow name. Exporting them as custom names makes other
-            # engines reject an otherwise portable timed output.
-            if isinstance(flow, FlowDiscreteOutTempo):
-                for key, suffix in (
-                    ("state_enable_name", "enabled"),
-                    ("state_disable_name", "disabled"),
-                ):
-                    if fields.get(key) == f"{flow_name}_{suffix}":
-                        fields.pop(key)
-
-            # The production condition is stored resolved, so it is rebuilt
-            # rather than dumped, and the two matrices derived from it are
-            # dropped: ``postprocess_flow_specs`` recomputes them, and a stale
-            # copy beside a rebuilt condition is worse than none.
-            for field in PROD_COND_FIELDS:
-                fields.pop(field, None)
-            prod_cond = _prod_cond_spec(
-                comp,
-                getattr(flow, "var_prod_cond", None),
-                getattr(flow, "var_prod_cond_negate", None),
-                getattr(flow, "var_prod_cond_compare", None),
-            )
-            if prod_cond:
-                fields["var_prod_cond"] = prod_cond
-
-            # ``model_dump`` writes ``cls`` already, through the ObjCOD3S dump
-            # hook; setting it explicitly keeps the spec correct if that ever
-            # changes, and costs nothing.
-            fields["cls"] = type(flow).__name__
-            flows.append(fields)
-
-    def dump_all(objects, kind, skip=()):
-        out = []
-        for obj_name, obj in objects.items():
-            fields = _declaration_fields(obj, f"{where}, {kind} {obj_name}", skip=skip)
-            fields.pop("cls", None)
-            out.append(fields)
-        return out
-
-    # A discharge command is stored RESOLVED, exactly as a production condition
-    # is, so it is rebuilt rather than dumped and the two matrices derived from
-    # it are skipped: the rebuild recomputes them, and a stale copy beside a
-    # rebuilt condition is worse than none.
-    capacities = dump_all(comp.capacities, "capacity", skip=SERVE_COND_FIELDS)
-
-    for entry, capacity in zip(capacities, comp.capacities.values()):
-        serve_cond = _prod_cond_spec(
-            comp,
-            getattr(capacity, "serve_cond", None),
-            getattr(capacity, "serve_cond_negate", None),
-            getattr(capacity, "serve_cond_compare", None),
-        )
-
-        if serve_cond:
-            entry["serve_cond"] = serve_cond
-        else:
-            # Without a condition the mode says nothing, and writing it would
-            # change the bytes of every capacity spec ever stored -- the very
-            # argument the infinite ceiling is popped on, just below.
-            entry.pop("serve_cond_inner_mode", None)
-
-        # A discharge ceiling of ``inf`` says nothing either, and writing it
-        # would put the JSON literal ``Infinity`` into EVERY capacity spec,
-        # including those of models declared before the field existed (R48).
-        # ``fill_rate`` is the counter-example and stays: its default is 0.0,
-        # so an infinite one is something a modeller wrote.
-        if entry.get("serve_rate") == math.inf:
-            entry.pop("serve_rate")
-
-        # A closed volume says nothing about the atmosphere, and writing a null
-        # would change the bytes of every capacity spec ever stored (R53).
-        if entry.get("makeup_flow") is None:
-            entry.pop("makeup_flow", None)
-
-    # A machine's on/off command is stored RESOLVED too (R52), and handled as
-    # the discharge command is just above, for the same two reasons.
-    mixtures = dump_all(comp.mixtures, "mixture group", skip=RUN_COND_FIELDS)
-
-    for entry, group in zip(mixtures, comp.mixtures.values()):
-        run_cond = _prod_cond_spec(
-            comp, group.run_cond, group.run_cond_negate, group.run_cond_compare
-        )
-
-        if run_cond:
-            entry["run_cond"] = run_cond
-        else:
-            entry.pop("run_cond_inner_mode", None)
-
-    transfers = []
-    for pair_name, pair in comp.transfers.items():
-        transfers.append(
-            {
-                "name": pair.name,
-                "flows": list(pair.flows),
-                "equation": _declared_object_spec(
-                    pair.equation,
-                    TRANSFER_CLASSES,
-                    f"{where}, transfer {pair_name}",
-                ),
-            }
-        )
-
-    spec = _as_data(
-        {
-            "name": comp.basename(),
-            "cls": "ObjFlow",
-            SOURCE_CLS_KEY: type(comp).__name__,
-            "flows": flows,
-            "capacities": capacities,
-            "measurements_in": dump_all(comp.measurements_in, "measurement in"),
-            "measurements_out": dump_all(comp.measurements_out, "measurement out"),
-            "rules": dump_all(comp.rule_sets, "rule set"),
-            "transfers": transfers,
-            "mixtures": mixtures,
-        }
-    )
-
-    # The deratings allocated for a mode declared OUTSIDE the component (#13),
-    # bar those a mode declared ON it allocates as well: that mode recreates
-    # its own variable. Written only when one is left, so the spec of every
-    # component that carries none stays byte-identical to what it was before
-    # the section.
-    deratings = [
-        {"mode": mode_name, "flow": flow_name}
-        for mode_name, flow_name in comp.declared_deratings
-        if (mode_name, flow_name) not in comp.mode_owned_deratings
-    ]
-    if deratings:
-        spec["deratings"] = deratings
-
-    # Declared verbatim rather than dumped, so they get their own gate -- see
-    # :func:`_checked_declaration`.
-    for section, declared, kind in (
-        ("automata", comp.declared_automata, "automaton"),
-        ("failure_modes", comp.declared_failure_modes, "failure mode"),
-    ):
-        spec[section] = [
-            _checked_declaration(entry, f"{where}, {kind} {entry_name}")
-            for entry_name, entry in declared.items()
-        ]
-
-    # The constructor's own declaration. Written only when it says something:
-    # ``label`` defaults to the name and ``description`` to the label, so
-    # emitting them unconditionally would fill every spec with its own name
-    # twice. ``create_default_out_automata`` is the one that is BEHAVIOUR
-    # rather than decoration -- dropped, the rebuilt component had no ok/nok
-    # pair on its discrete outputs and any indicator naming one was silently
-    # gone -- and ``metadata`` is where a platform export attaches what it
-    # knows about an instance.
-    if comp.label != comp.basename():
-        spec["label"] = comp.label
-    if comp.description != comp.label:
-        spec["description"] = comp.description
-    if comp.metadata:
-        spec["metadata"] = _checked_declaration(comp.metadata, f"{where}, metadata")
-    if getattr(comp, "has_default_out_automata", False):
-        spec["create_default_out_automata"] = True
-
-    return _checked_document(spec, f"component {comp.basename()}")
+    return comp.component_spec()
 
 
 def _descends_from_cod3s(cls, family):
@@ -2719,7 +2502,7 @@ def controller_component_spec(comp):
     ComponentSpecError
         When a declaration holds something no mapping can carry.
     """
-    from .capacity import MeasurementOut
+    from muscadet.engines.pycatshoo.capacity import MeasurementOut
 
     where = f"Controller {comp.basename()}"
 

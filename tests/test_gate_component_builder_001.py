@@ -13,6 +13,7 @@ import pytest
 from muscadet.engines.pycatshoo.logic_gate import ObjLogicGate as AdapterGate
 
 import muscadet
+from muscadet.engines.pycatshoo.components import COMPONENT_BUILDERS as LIVE_BUILDERS
 from muscadet import declare
 
 COND = [[{"obj": "Source", "attr": "feed_fed_out", "value": True}]]
@@ -140,7 +141,7 @@ def test_a_registered_builder_receives_the_checked_declaration():
     muscadet.register_engine(
         name="pycatshoo",
         simulate=lambda spec: None,
-        component_builders={"logic_gate": builder},
+        component_builders={**LIVE_BUILDERS, "logic_gate": builder},
     )
     system = _system_with_a_source("engine_gate")
     try:
@@ -172,7 +173,7 @@ def test_a_second_gate_of_the_same_name_is_refused_as_any_component():
     muscadet.register_engine(
         name="pycatshoo",
         simulate=lambda spec: None,
-        component_builders={"logic_gate": GateBuilder()},
+        component_builders={**LIVE_BUILDERS, "logic_gate": GateBuilder()},
     )
     system = _system_with_a_source("twice")
     try:
@@ -188,7 +189,7 @@ def test_a_malformed_gate_is_refused_before_any_builder_sees_it():
     muscadet.register_engine(
         name="pycatshoo",
         simulate=lambda spec: None,
-        component_builders={"logic_gate": builder},
+        component_builders={**LIVE_BUILDERS, "logic_gate": builder},
     )
     system = _system_with_a_source("malformed")
     try:

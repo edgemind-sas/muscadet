@@ -1,3 +1,3 @@
 # Continuous flows
 
-::: muscadet.flow_continuous
+::: muscadet.engines.pycatshoo.flow_continuous

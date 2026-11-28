@@ -17,6 +17,7 @@ import Pycatshoo as pyc
 import pytest
 
 import muscadet
+from muscadet.engines.pycatshoo.flow_component import ObjFlow as LiveObjFlow
 
 FILL_RATE_T1 = 2.0
 FILL_RATE_T2 = 3.0
@@ -39,7 +40,7 @@ class DiscreteSnk(muscadet.ObjFlow):
         self.add_flow_in(name="x", logic="or")
 
 
-class TankOut(muscadet.ObjFlow):
+class TankOut(LiveObjFlow):
     """Continuous producer holding a level integrated by the PDMP solver.
 
     The level variable is *declared* here, but deliberately **not** registered:
