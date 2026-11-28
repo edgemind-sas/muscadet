@@ -34,36 +34,102 @@ TRANSLATORS = "engines/"
 ENGINE_ROOTS = {"cod3s", "Pyc", "pyc", "Pycatshoo"}
 
 
+def _from_a_translator(tree):
+    """The names a module binds to something a translator defines."""
+    names = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and "engines" in (node.module or "").split(
+            "."
+        ):
+            names |= {alias.asname or alias.name for alias in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module is None:
+            names |= {a.asname or a.name for a in node.names if a.name == "engines"}
+        elif isinstance(node, ast.Import):
+            names |= {
+                alias.asname or alias.name.split(".")[0]
+                for alias in node.names
+                if "engines" in alias.name.split(".") and alias.asname
+            }
+    return names
+
+
 def _classes():
+    """Every class outside the translators: module, name, bases, live bases."""
+    exports = _engine_exports()
     for path in sorted(PACKAGE.rglob("*.py")):
         module = str(path.relative_to(PACKAGE))
         if module.startswith(TRANSLATORS):
             continue
-        for node in ast.walk(ast.parse(path.read_text())):
+        tree = ast.parse(path.read_text())
+        translated = _from_a_translator(tree)
+        for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef):
-                yield module, node.name, [ast.unparse(base) for base in node.bases]
+                bases = [ast.unparse(base) for base in node.bases]
+                engine_bound = any(
+                    base.split(".")[0] in ENGINE_ROOTS
+                    or base.split(".")[0] in translated
+                    or "engines" in base.split(".")
+                    or (base.startswith("muscadet.") and base.split(".")[-1] in exports)
+                    for base in bases
+                )
+                yield module, node.name, bases, engine_bound
+
+
+def _engine_exports():
+    """The names the package root resolves to an engine-bound class."""
+    tree = ast.parse((PACKAGE / "__init__.py").read_text())
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assign) and any(
+            getattr(target, "id", None) == "_ENGINE_EXPORTS" for target in node.targets
+        ):
+            return {key.value for key in node.value.keys}
+    raise AssertionError("muscadet/__init__.py no longer carries _ENGINE_EXPORTS")
 
 
 def _modules_with_a_live_class():
     classes = list(_classes())
-    live = set()
+    live = {name for _, name, _, engine_bound in classes if engine_bound}
     grown = True
     while grown:
         grown = False
-        for _, name, bases in classes:
-            if name in live:
-                continue
-            if any(
-                base.split(".")[0] in ENGINE_ROOTS or base.split(".")[-1] in live
-                for base in bases
-            ):
+        for _, name, bases, _ in classes:
+            if name not in live and any(base.split(".")[-1] in live for base in bases):
                 live.add(name)
                 grown = True
     found = {}
-    for module, name, _ in classes:
+    for module, name, _, _ in classes:
         if name in live:
             found.setdefault(module, []).append(name)
     return found
+
+
+def test_the_guard_sees_the_live_classes_it_is_about():
+    """Never satisfied for want of anything to read."""
+    assert {"FlowIn", "Capacity", "System"} <= _engine_exports()
+    assert "System" in _modules_with_a_live_class()["system.py"]
+
+    def is_live(source):
+        tree = ast.parse(source)
+        translated = _from_a_translator(tree)
+        base = ast.unparse(tree.body[-1].bases[0])
+        return (
+            base.split(".")[0] in ENGINE_ROOTS
+            or base.split(".")[0] in translated
+            or "engines" in base.split(".")
+            or (
+                base.startswith("muscadet.")
+                and base.split(".")[-1] in _engine_exports()
+            )
+        )
+
+    assert is_live("class X(muscadet.FlowContinuousOut): pass")
+    assert is_live(
+        "from .engines.pycatshoo import flow_component\nclass X(flow_component.ObjFlow): pass"
+    )
+    assert is_live(
+        "from muscadet.engines.pycatshoo.flow_component import ObjFlow as L\nclass X(L): pass"
+    )
+    assert not is_live("import muscadet\nclass X(muscadet.ObjFlow): pass")
 
 
 def test_no_module_outside_the_list_carries_a_live_class():
@@ -95,11 +161,22 @@ def test_the_gate_and_the_controller_are_declarations():
 #: translator. The system is live until it is declared in turn, and what
 #: reads it with it. The list only shrinks.
 STILL_IMPORTING_AN_ENGINE = {
+    "__init__.py": "the engine-bound names of the package root, bound by name",
     "common.py": "the type of a PyCATSHOO variable, read where one is created",
     "declare.py": "reading a live component back into a declaration",
     "ordering.py": "the equation order, read on the live system",
     "system.py": "the system",
 }
+
+
+def _is_an_engine(name):
+    bare = name.lstrip(".")
+    return (
+        bare.split(".")[0] == "Pycatshoo"
+        or bare.startswith(("cod3s.pycatshoo", "cod3s.scripts"))
+        or bare == "engines"
+        or bare.startswith(("engines.", "muscadet.engines"))
+    )
 
 
 def _modules_importing_an_engine():
@@ -113,12 +190,15 @@ def _modules_importing_an_engine():
             if isinstance(node, ast.Import):
                 names = [alias.name for alias in node.names]
             elif isinstance(node, ast.ImportFrom):
-                names = [("." * node.level) + (node.module or "")]
-            if any(
-                name.split(".")[0] in ("Pycatshoo",)
-                or name.startswith(("muscadet.engines", ".engines", "..engines"))
-                for name in names
-            ):
+                base = ("." * node.level) + (node.module or "")
+                names = [base] + [
+                    f"{base}.{alias.name}".replace("..", ".") for alias in node.names
+                ]
+            elif isinstance(node, ast.Call) and getattr(
+                node.func, "attr", getattr(node.func, "id", "")
+            ) in ("import_module", "__import__"):
+                names = ["Pycatshoo"]  # an import by name is read as one
+            if any(_is_an_engine(name) for name in names):
                 found.add(module)
     return found
 

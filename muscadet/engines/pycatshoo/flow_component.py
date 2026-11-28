@@ -3282,8 +3282,20 @@ def build(system, spec):
             # twice, so nothing here may write through it -- and ``add_flow``
             # needs no copy from us, ``postprocess_flow_specs`` opening with one
             # of its own. Copying twice cost a walk per flow on every build.
-            if section == "flows":
+            #
+            # An entry a class of a model declared says which door it came
+            # through, and is handed over as that class handed it: a keyword
+            # door takes its arguments as they are, shared objects included.
+            door = getattr(entry, "door", None)
+            recorded = hasattr(entry, "order")
+            if section == "flows" and door is not None:
+                getattr(comp, door)(
+                    **{key: value for key, value in entry.items() if key != "cls"}
+                )
+            elif section == "flows":
                 method(entry)
+            elif recorded:
+                method(**entry)
             else:
                 method(**copy_declaration(entry))
 
@@ -3310,32 +3322,42 @@ def build(system, spec):
     # rate -- and deep-copying that raises ``Pickling of "Pycatshoo.IVariable"
     # instances is not enabled``. Sharing the leaves is also the correct
     # semantics, not merely the one that runs: an engine handle is one variable.
-    for section in POST_SET_FLOWS_SECTIONS:
-        for entry in _entries(spec, section, name):
-            entry = copy_declaration(entry)
-            if section == "deratings":
-                # Through the public door, so the rebuilt component records the
-                # pair again and reads back into the declaration it came from.
-                try:
-                    comp.add_derating(entry["mode"], entry["flow"])
-                except ValueError as exc:
-                    raise ComponentSpecError(
-                        f"Component {name}: 'deratings' entry for mode "
-                        f"{entry['mode']!r} names flow {entry['flow']!r}: {exc}"
-                    ) from exc
-            elif section == "automata":
-                comp.add_atm2states(**entry)
-            elif section == "failure_modes":
-                method_name = _failure_mode_method(entry, name)
-                entry.pop("cls", None)
-                getattr(comp, method_name)(**entry)
-            else:
+    post = [
+        (section, entry)
+        for section in POST_SET_FLOWS_SECTIONS
+        for entry in _entries(spec, section, name)
+    ]
+    # What a class of a model declared once its flows were set is replayed in
+    # the order the class wrote it: an automaton declared after a failure mode
+    # resolves its effects on the variables that mode created.
+    if post and all(hasattr(entry, "order") for _, entry in post):
+        post.sort(key=lambda item: item[1].order)
+
+    for section, entry in post:
+        entry = dict(entry) if hasattr(entry, "order") else copy_declaration(entry)
+        if section == "deratings":
+            # Through the public door, so the rebuilt component records the
+            # pair again and reads back into the declaration it came from.
+            try:
+                comp.add_derating(entry["mode"], entry["flow"])
+            except ValueError as exc:
                 raise ComponentSpecError(
-                    f"Component {name}: section {section!r} is declared in "
-                    f"POST_SET_FLOWS_SECTIONS but build_component does not "
-                    f"build it. A section a spec may carry and nothing builds "
-                    f"is a declaration silently lost"
-                )
+                    f"Component {name}: 'deratings' entry for mode "
+                    f"{entry['mode']!r} names flow {entry['flow']!r}: {exc}"
+                ) from exc
+        elif section == "automata":
+            comp.add_atm2states(**entry)
+        elif section == "failure_modes":
+            method_name = _failure_mode_method(entry, name)
+            entry.pop("cls", None)
+            getattr(comp, method_name)(**entry)
+        else:
+            raise ComponentSpecError(
+                f"Component {name}: section {section!r} is declared in "
+                f"POST_SET_FLOWS_SECTIONS but build_component does not "
+                f"build it. A section a spec may carry and nothing builds "
+                f"is a declaration silently lost"
+            )
 
     return comp
 
