@@ -16,11 +16,15 @@ pure-consumer change of 6.1.0.
   RAICHU released as `pyraichu.muscadet` in 0.140.0, with its module paths
   rewritten: `pyraichu.muscadet` becomes `muscadet.engines.raichu.model`, and
   `pyraichu.muscadet.declare`, `.engine`, `.plugin` and `.convert` keep their
-  names under `muscadet.engines.raichu`. A run on `engine="raichu"` is
-  unchanged.
-- Where a RAICHU release still ships a translator of its own, muscadet's is
-  the one that runs. Where `pyraichu` is not installed, asking for `raichu` is
-  refused by name and nothing else is affected.
+  names under `muscadet.engines.raichu`. Its registration also says how the
+  engine spells its variables and which module translates. A run on
+  `engine="raichu"` is unchanged.
+- With `pyraichu` 0.140.0 installed, muscadet's translator is the one that
+  runs, although that wheel still ships its own. With another release that
+  ships a translator, the wheel's keeps the run: a translator belongs to the
+  release it was written for. Where `pyraichu` is not installed, asking for
+  `raichu` is refused by name, and the refusal of any other unknown engine
+  mentions that the discovery of `raichu` failed.
 - muscadet carries the native RAICHU library of its flow components
   (`muscadet.engines.raichu.native_library.native_library`), the one RAICHU
   0.140.0 ships inside the engine under the name `muscadet`. The engine
@@ -32,6 +36,10 @@ pure-consumer change of 6.1.0.
   engine declares them (`register_engine(..., variable_names=...)`). RAICHU
   declares the quantity a capacity holds, a controller's boolean output and
   the demand of a continuous flow.
+- `muscadet.engine.engine_translator(name)`: the module an engine registered
+  as its translator (`register_engine(..., translator=...)`), for a caller
+  that drives the engine itself; `TranslatorMissingError` where the engine
+  exposes none.
 - `pytest --no-engine` also runs the tests of the RAICHU translator, which
   need no PyCATSHOO.
 
