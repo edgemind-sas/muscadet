@@ -104,8 +104,16 @@ ENGINE_MODULE = "Pycatshoo"
 #: cod3s, and nothing else of :data:`REQUIREMENTS`.
 ENGINE_FREE_REQUIREMENTS = ("cod3s",)
 
-#: The directory ``--no-engine`` collects, and the only one.
+#: The directory of the engine-free tests proper: muscadet with no engine at all.
 ENGINE_FREE_DIRECTORY = Path(__file__).parent / "tests" / "engine_free"
+
+#: The tests of the RAICHU translator. They need ``pyraichu`` (a dev dependency,
+#: so ``uv sync`` brings it) and no PyCATSHOO, which is why ``--no-engine``
+#: collects them too: that run is the one a machine without PyCATSHOO can make.
+RAICHU_DIRECTORY = Path(__file__).parent / "tests" / "engines_raichu"
+
+#: Everything ``--no-engine`` collects.
+NO_ENGINE_DIRECTORIES = (ENGINE_FREE_DIRECTORY, RAICHU_DIRECTORY)
 
 
 class _NoEngine(importlib.abc.MetaPathFinder):
@@ -186,7 +194,7 @@ def pytest_configure(config):
 
 
 def pytest_ignore_collect(collection_path, config):
-    """Under ``--no-engine``, collect ``tests/engine_free`` and nothing else.
+    """Under ``--no-engine``, collect what needs no PyCATSHOO and nothing else.
 
     Every other test module imports an engine-bound name at module level and
     would fail at collection, which is not a result. Ignoring them is the
@@ -195,16 +203,21 @@ def pytest_ignore_collect(collection_path, config):
     if not no_engine_requested(config):
         return None
     path = Path(collection_path).resolve()
-    inside = ENGINE_FREE_DIRECTORY in path.parents or path == ENGINE_FREE_DIRECTORY
-    leads_there = path in ENGINE_FREE_DIRECTORY.parents
-    return None if inside or leads_there else True
+    for directory in NO_ENGINE_DIRECTORIES:
+        inside = directory in path.parents or path == directory
+        leads_there = path in directory.parents
+        if inside or leads_there:
+            return None
+    return True
 
 
 def pytest_report_header(config):
     if no_engine_requested(config):
         return (
             f"muscadet: --no-engine, {ENGINE_MODULE} is unimportable in this "
-            f"process and only {ENGINE_FREE_DIRECTORY.name}/ is collected"
+            "process and only "
+            + ", ".join(f"{directory.name}/" for directory in NO_ENGINE_DIRECTORIES)
+            + " are collected"
         )
     return None
 

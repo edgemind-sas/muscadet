@@ -4,6 +4,42 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
+## 6.15.0 (2026-11-29)
+
+- muscadet carries the RAICHU translator, under `muscadet/engines/raichu/`,
+  and advertises it itself under the name `raichu`. It writes a model declared
+  in muscadet as a native RAICHU model; the engine stays RAICHU's, reached
+  through `pyraichu`, which muscadet does not depend on. The code is the one
+  RAICHU released as `pyraichu.muscadet` in 0.140.0, with its module paths
+  rewritten: `pyraichu.muscadet` becomes `muscadet.engines.raichu.model`, and
+  `pyraichu.muscadet.declare`, `.engine`, `.plugin` and `.convert` keep their
+  names under `muscadet.engines.raichu`. Its registration also says how the
+  engine spells its variables and which module translates. A run on
+  `engine="raichu"` is unchanged.
+- With `pyraichu` 0.140.0 installed, muscadet's translator is the one that
+  runs, although that wheel still ships its own. With another release that
+  ships a translator, the wheel's keeps the run: a translator belongs to the
+  release it was written for. Where `pyraichu` is not installed, asking for
+  `raichu` is refused by name, and the refusal of any other unknown engine
+  mentions that the discovery of `raichu` failed.
+- muscadet carries the native RAICHU library of its flow components
+  (`muscadet.engines.raichu.native_library.native_library`), the one RAICHU
+  0.140.0 ships inside the engine under the name `muscadet`. The engine
+  reserves that name and refuses a library that differs from its own, so
+  this copy is kept identical to it and changes nothing to a run: it is where
+  the library will be maintained once an engine stops shipping it.
+- `muscadet.engine.engine_variable_names(name, component)`: the variables of
+  a declared component an engine spells otherwise than muscadet does, as the
+  engine declares them (`register_engine(..., variable_names=...)`). RAICHU
+  declares the quantity a capacity holds, a controller's boolean output and
+  the demand of a continuous flow.
+- `muscadet.engine.engine_translator(name)`: the module an engine registered
+  as its translator (`register_engine(..., translator=...)`), for a caller
+  that drives the engine itself; `TranslatorMissingError` where the engine
+  exposes none.
+- `pytest --no-engine` also runs the tests of the RAICHU translator, which
+  need no PyCATSHOO.
+
 ## 6.14.0 (2026-11-29)
 
 - The body of muscadet imports the schemas and the results of cod3s

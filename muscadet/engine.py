@@ -223,6 +223,17 @@ class Engine(pydantic.BaseModel):
     #: class for. None when the engine resolves none.
     component_classes: Optional[Callable[[], Dict[str, Any]]] = None
 
+    #: ``(component spec) -> {muscadet's name: this engine's name}`` -- the
+    #: variables of one declared component this engine spells otherwise than
+    #: muscadet does. A variable absent from the answer carries muscadet's
+    #: name. None when the engine renames nothing.
+    variable_names: Optional[Callable[[dict], Dict[str, str]]] = None
+
+    #: The name of the module this engine's translation is read from: what
+    #: writes a declaration as the engine's own model, and the tables that
+    #: name what the engine publishes. None when the engine exposes none.
+    translator: Optional[str] = None
+
     def run(self, kind: str, spec: dict, *args, **kwargs) -> Any:
         """Hand ``spec`` to the runner for ``kind``, or say why there is none."""
         if kind not in RUN_KINDS:
@@ -262,6 +273,8 @@ def register_engine(
     replace: bool = False,
     component_builders: Optional[Dict[str, Callable[..., Any]]] = None,
     component_classes: Optional[Callable[[], Dict[str, Any]]] = None,
+    variable_names: Optional[Callable[[dict], Dict[str, str]]] = None,
+    translator: Optional[str] = None,
 ) -> Engine:
     """Register an engine under ``name``, and return what was registered.
 
@@ -280,6 +293,13 @@ def register_engine(
         packages claiming one name is a broken installation, and letting the
         last import win would make which engine ran depend on import order.
         Tests, and an engine deliberately re-registering itself, pass True.
+    variable_names : callable, optional
+        ``(component spec) -> {muscadet's name: the engine's name}``, for an
+        engine that spells some variables of a component otherwise than
+        muscadet does (:func:`engine_variable_names`).
+    translator : str, optional
+        The name of the module the engine's translation is read from
+        (:func:`engine_translator`).
 
     Raises
     ------
@@ -299,6 +319,8 @@ def register_engine(
         description=description,
         component_builders=dict(component_builders or {}),
         component_classes=component_classes,
+        variable_names=variable_names,
+        translator=translator,
     )
     _ENGINES[name] = engine
     return engine
@@ -439,6 +461,67 @@ def engine_component_classes() -> Optional[Dict[str, Any]]:
         # engine's tree.
         found = {**(found or {}), **own}
     return found
+
+
+def engine_variable_names(name: str, component: dict) -> Dict[str, str]:
+    """How engine ``name`` spells the variables of one declared component.
+
+    A session is read in muscadet's vocabulary: a diagram, a table of
+    variables and a suffix grammar name what muscadet names. An engine that
+    creates a variable under another name says so here, so that whoever reads
+    a session of that engine restates no naming rule of it.
+
+    Parameters
+    ----------
+    name : str
+        The engine, as a run selects it.
+    component : dict
+        One entry of the ``components`` of a system declaration.
+
+    Returns
+    -------
+    dict
+        ``{muscadet's name: the engine's name}`` for the variables the engine
+        renames, empty when it renames none.
+
+    Raises
+    ------
+    UnknownEngineError
+        No engine is registered under that name.
+    """
+    engine = get_engine(name)
+    if engine.variable_names is None:
+        return {}
+    return dict(engine.variable_names(component))
+
+
+class TranslatorMissingError(EngineError):
+    """The engine is registered, and exposes no translator."""
+
+
+def engine_translator(name: str) -> Any:
+    """The translator of engine ``name``, as the module it registered.
+
+    For a caller that drives an engine itself and needs the engine's own
+    model of a declaration, or the names the engine publishes its results
+    under: it asks muscadet for the translator registered under the engine's
+    name, and names no module. What the module publishes is the engine's own
+    business, and differs from one engine to the next: muscadet hands it over
+    and promises nothing of its contents.
+
+    Raises
+    ------
+    UnknownEngineError
+        No engine is registered under that name.
+    TranslatorMissingError
+        The engine is registered and exposes no translator.
+    """
+    engine = get_engine(name)
+    if engine.translator is None:
+        raise TranslatorMissingError(
+            f"engine {engine.name!r} exposes no translator"
+        )
+    return importlib.import_module(engine.translator)
 
 
 def _reference_component_classes() -> Optional[Dict[str, Any]]:
