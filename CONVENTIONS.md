@@ -53,6 +53,21 @@
   replaces it. A kind handed to the engine is tested through the translator
   (`tests/engines_pycatshoo/`); a test that needs a live class of that kind
   derives it from the translator's own class
+- The RAICHU translator (`muscadet/engines/raichu/`) writes a model declared
+  in muscadet as a native RAICHU model, and nothing more: the engine is
+  RAICHU's, reached through `pyraichu`, which muscadet lists as a dev
+  dependency and never as a dependency. Its modules and the tests beside the
+  `_001` ones in `tests/engines_raichu/` are the ones RAICHU released as
+  `pyraichu.muscadet`, ported by `tools/port_raichu_translator.py`, which
+  rewrites module paths and records every other change it makes: a change to
+  those files is made in that script or after it, never lost under the next
+  port. Those tests need no PyCATSHOO and run under `--no-engine`. A RAICHU
+  release that still ships a translator of its own does not take the name
+  `raichu`: muscadet's is loaded first. The native library beside the
+  translator (`muscadet_library.json`) is the one the engine ships under the
+  name `muscadet`; the engine refuses a copy that differs from its own, so it
+  is not edited while the dev `pyraichu` ships one
+  (`tests/engines_raichu/test_native_library_001.py`)
 - The body of muscadet reads `cod3s.specs` and `cod3s.results`, and nothing
   else of cod3s: what runs a model is read under `muscadet/engines/`. A name
   the body needs from the engine side is asked of the registered engines

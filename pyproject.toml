@@ -70,6 +70,7 @@ dependencies = [
 # that registers it. The hook refuses where the engine cannot be loaded.
 [project.entry-points."muscadet.engines"]
 pycatshoo = "muscadet.engines.pycatshoo.engine:register"
+raichu = "muscadet.engines.raichu.engine:register"
 
 [project.urls]
 Homepage = "https://github.com/edgemind-sas/muscadet"
@@ -77,6 +78,10 @@ Repository = "https://github.com/edgemind-sas/muscadet"
 
 [tool.setuptools]
 zip-safe = false
+
+[tool.setuptools.package-data]
+# The native RAICHU library the RAICHU translator carries.
+muscadet = ["engines/raichu/*.json"]
 
 [tool.setuptools.packages.find]
 exclude = [
@@ -113,6 +118,12 @@ dev-dependencies = [
     "python-lsp-server",
     "pyright",
     "mypy",
+    # RAICHU, the engine muscadet's second translator writes for. A dev
+    # dependency and not a dependency: muscadet declares and checks a model
+    # with no engine installed, and whoever runs on RAICHU installs it. It
+    # ships through public GitHub releases only (no PyPI). The translator under
+    # muscadet/engines/raichu is the one this release carried.
+    "pyraichu @ https://github.com/edgemind-sas/cod3s-raichu/releases/download/v0.140.0/pyraichu-0.140.0-cp39-abi3-manylinux_2_28_x86_64.whl",
 ]
 
 
