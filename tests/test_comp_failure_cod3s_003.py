@@ -21,7 +21,7 @@ def the_system():
             self.add_flow(dict(cls="FlowOut", name="f1", var_prod_default=True))
             self.add_flow(dict(cls="FlowOut", name="f2", var_prod_default=True))
 
-    system = muscadet.System(name="Sys")
+    system = muscadet.engines.pycatshoo.System(name="Sys")
     return system
 
 

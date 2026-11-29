@@ -383,7 +383,7 @@ def stop_at(trace, date):
 
 def run_declaration_scenario(obs):
     """A malformed comparison operand is refused at declaration, on its own system."""
-    system = muscadet.System(name="InteropDeclaration")
+    system = muscadet.engines.pycatshoo.System(name="InteropDeclaration")
 
     def declare(name, operand):
         try:
@@ -421,7 +421,7 @@ def run_declaration_scenario(obs):
 
 def run_batch_scenario(obs):
     """A component mixing both families builds and runs on the BATCH path."""
-    system = muscadet.System(name="InteropBatch")
+    system = muscadet.engines.pycatshoo.System(name="InteropBatch")
 
     system.add_component(name="SW", cls="IopSwitch", on=True)
     system.add_component(name="MIXED", cls="IopMixed")
@@ -452,7 +452,7 @@ def run_allocated_threshold_scenario(obs):
     while the rule it guards drew on 6.667. The divergence appears exactly
     under the shortage the allocation layer exists for.
     """
-    system = muscadet.System(name="InteropAllocatedThreshold")
+    system = muscadet.engines.pycatshoo.System(name="InteropAllocatedThreshold")
 
     system.add_component(name="SRC", cls="IopRateSource", rates={"q": ALLOC_SUPPLY})
     system.add_component(name="GATE", cls="IopAllocGate")
@@ -492,7 +492,7 @@ def run_allocated_threshold_scenario(obs):
 
 def build_interop_system():
     """Every interoperation scenario, in one system driven through one session."""
-    system = muscadet.System(name="InteropSys")
+    system = muscadet.engines.pycatshoo.System(name="InteropSys")
 
     # -- R22: a continuous input ramping across the alarm's bound
     system.add_component(name="RAMP", cls="IopRamp", init=6.0)

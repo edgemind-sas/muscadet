@@ -319,7 +319,7 @@ def rival_snapshot(system, prefix):
 
 def run_rivals_scenario(obs):
     """The rivals split, and that repeated evaluation does not move it."""
-    system = muscadet.System(name="CapabilityRivals")
+    system = muscadet.engines.pycatshoo.System(name="CapabilityRivals")
 
     add_rivals(system, "MOD", downstream_demand=1.0)
     add_rivals(system, "UNB", downstream_demand=CD_UNBOUNDED_DOWNSTREAM)
@@ -354,7 +354,7 @@ def run_rivals_scenario(obs):
 
 def run_kinds_scenario(obs):
     """What capability means for each way a component puts a quantity out."""
-    system = muscadet.System(name="CapabilityKinds")
+    system = muscadet.engines.pycatshoo.System(name="CapabilityKinds")
 
     # -- A source: its declared rate.
     system.add_component(name="SRC_A", cls="CapSource", rates={"a": CD_PLENTY})
@@ -474,7 +474,7 @@ def run_kinds_scenario(obs):
 
 def run_release_scenario(obs):
     """Where the estimate is exact, and where it is knowingly optimistic."""
-    system = muscadet.System(name="CapabilityRelease")
+    system = muscadet.engines.pycatshoo.System(name="CapabilityRelease")
 
     # -- The common path: dedicated suppliers, one of them limiting.
     for prefix, rate_a in (("PLENTY", CD_PLENTY), ("LIMITED", CD_SCARCE)):
@@ -534,7 +534,7 @@ def run_release_scenario(obs):
 
 def run_torn_cycle_scenario(obs):
     """R-14 unchanged: the recirculation loop builds, and capability is defined."""
-    system = muscadet.System(name="CapabilityTornCycle")
+    system = muscadet.engines.pycatshoo.System(name="CapabilityTornCycle")
 
     system.add_component(
         name="TANK",

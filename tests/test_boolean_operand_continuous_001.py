@@ -208,7 +208,7 @@ class BncDiscreteGate(muscadet.ObjFlow):
 
 
 def observe_declarations(obs):
-    system = muscadet.System(name="BncDeclarations")
+    system = muscadet.engines.pycatshoo.System(name="BncDeclarations")
     try:
         system.add_component(name="G", cls="BncGate")
         comp = system.comp["G"]
@@ -245,7 +245,7 @@ def observe_declarations(obs):
 
 
 def observe_string_guard(obs):
-    system = muscadet.System(name="BncStringGuard")
+    system = muscadet.engines.pycatshoo.System(name="BncStringGuard")
     try:
         system.add_component(name="S", cls="BncStringGuard")
         comp = system.comp["S"]
@@ -261,7 +261,7 @@ def observe_string_guard(obs):
 
 def observe_rebuild(obs):
     """Rebuild the component from its own spec and compare the stored form."""
-    system = muscadet.System(name="BncRebuild")
+    system = muscadet.engines.pycatshoo.System(name="BncRebuild")
     try:
         comp = muscadet.build_component(system, obs["spec"])
         obs["rebuilt"] = {
@@ -274,7 +274,7 @@ def observe_rebuild(obs):
 
 
 def observe_loop(obs, key, gate_cls):
-    system = muscadet.System(name=f"BncLoop{key}")
+    system = muscadet.engines.pycatshoo.System(name=f"BncLoop{key}")
     try:
         system.add_component(name="S", cls="BncLoopSource")
         system.add_component(name="G", cls=gate_cls)
@@ -303,7 +303,7 @@ def observe_loop(obs, key, gate_cls):
 
 def observe_evaluation(obs):
     """The normalised condition must hold exactly where the boolean one did."""
-    system = muscadet.System(name="BncEvaluation")
+    system = muscadet.engines.pycatshoo.System(name="BncEvaluation")
     try:
         system.add_component(name="SRC", cls="BncRunSource")
         system.add_component(name="GATE", cls="BncRunGate")
@@ -344,7 +344,7 @@ def observe_evaluation(obs):
 
 def observe_watched_automaton(obs):
     """What the normalisation BUILDS, and what that costs an interactive driver."""
-    system = muscadet.System(name="BncWatched")
+    system = muscadet.engines.pycatshoo.System(name="BncWatched")
     try:
         system.add_component(name="SRC", cls="BncRunSource")
         system.add_component(name="GATE", cls="BncRunGate")

@@ -43,7 +43,7 @@ CLASSES = {"S": "Source", "B": "Block", "T": "Target"}
 
 def build_chain(name, order):
     """Source -> (Block ->) Target, the components created in ``order``."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     for comp_name in order:
         system.add_component(name=comp_name, cls=CLASSES[comp_name])
     if "B" in order:
@@ -161,7 +161,7 @@ class IfpGated(muscadet.ObjFlow):
 def test_a_declared_condition_holds_at_t0_and_no_condition_keeps_the_default():
     """``y`` used to stay at its default True until ``x`` moved, which it never
     does; ``z`` declares no condition, so its default IS its value."""
-    system = muscadet.System(name="IfpGated")
+    system = muscadet.engines.pycatshoo.System(name="IfpGated")
     try:
         comp = system.add_component(name="G", cls="IfpGated")
         system.isimu_start()
@@ -193,7 +193,7 @@ def test_a_long_chain_settles_in_a_few_sweeps_whatever_its_order(
     )
 
     names = ["S"] + [f"B{i}" for i in range(100)] + ["T"]
-    system = muscadet.System(name=f"IfpLong{backwards}")
+    system = muscadet.engines.pycatshoo.System(name=f"IfpLong{backwards}")
     try:
         for name in reversed(names) if backwards else names:
             system.add_component(name=name, cls=CLASSES[name[0]])
@@ -219,7 +219,7 @@ class IfpLoopNode(muscadet.ObjFlow):
             name="a", var_prod_default=True, var_prod_cond=["a"], negate=neg
         )
 
-system = muscadet.System(name="IfpLoop")
+system = muscadet.engines.pycatshoo.System(name="IfpLoop")
 system.add_component(name="A", cls="IfpLoopNode", neg={neg_a})
 system.add_component(name="B", cls="IfpLoopNode", neg={neg_b})
 system.connect_flow(source="A", target="B", flow_name="a")
@@ -268,7 +268,7 @@ def test_a_combinational_gate_settles_in_both_orders(order):
     """The gate's result is part of the fixpoint, wherever its target was
     declared. A gate resolves its sources at construction, so it always comes
     after them."""
-    system = muscadet.System(name=f"IfpGate{''.join(order)}")
+    system = muscadet.engines.pycatshoo.System(name=f"IfpGate{''.join(order)}")
     try:
         for name in order:
             if name == "G":

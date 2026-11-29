@@ -188,7 +188,7 @@ class DualSide(muscadet.ObjFlow):
 def the_system():
     """Build every capacity scenario, then drive one interactive session."""
 
-    system = muscadet.System(name="CapacitySys")
+    system = muscadet.engines.pycatshoo.System(name="CapacitySys")
 
     # -- What a capacity reports, and how a draw on it is composed
     system.add_component(name="MIX", cls="Mixer")

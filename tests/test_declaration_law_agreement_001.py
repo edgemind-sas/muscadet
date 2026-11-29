@@ -335,7 +335,7 @@ class LawAgreementProbeTarget(muscadet.ObjFlow):
 # A mode CONSTRUCTED with two disagreeing writings. The constructor is the one
 # place the disagreement can still be expressed -- the document is refused --
 # so it is where the read is measured.
-system = muscadet.System(name="LawAgreementRef")
+system = muscadet.engines.pycatshoo.System(name="LawAgreementRef")
 system.add_component(name="A", cls="LawAgreementProbeTarget")
 mode = system.add_component(
     cls="ObjMode2S",
@@ -426,7 +426,7 @@ class LawAgreementProbeTarget(muscadet.ObjFlow):
         self.add_flow(dict(cls="FlowOut", name="f", var_prod_default=True))
 
 
-system = muscadet.System(name="LawAgreementProbe")
+system = muscadet.engines.pycatshoo.System(name="LawAgreementProbe")
 system.add_component(name="A", cls="LawAgreementProbeTarget")
 system.add_component(
     cls="ObjMode2S",
@@ -459,7 +459,7 @@ except ComponentSpecError as refusal:
 else:
     refused = None
 
-rebuilt = build_system(document, system=muscadet.System(name="LawAgreementRebuilt"))
+rebuilt = build_system(document, system=muscadet.engines.pycatshoo.System(name="LawAgreementRebuilt"))
 redeclared = json.loads(json.dumps(system_declaration(rebuilt)))
 
 print("RESULT " + json.dumps({

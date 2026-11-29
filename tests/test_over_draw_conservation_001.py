@@ -249,7 +249,7 @@ def run_plant_scenario(obs):
     electrolysis runs at 0.5 and needs 0.5 of electricity. The battery holds
     100. What it loses over the horizon must be what the reaction consumed.
     """
-    system = muscadet.System(name="OverDrawPlant")
+    system = muscadet.engines.pycatshoo.System(name="OverDrawPlant")
 
     system.add_component(
         name="S_H2O", cls="SourceContinuous", flow="H2O", rate=ODC_H2O_RATE
@@ -369,7 +369,7 @@ def rival_snapshot(system, prefix):
 
 def run_rivals_scenario(obs):
     """The same rivalry under a modest and under an unbounded downstream demand."""
-    system = muscadet.System(name="OverDrawRivals")
+    system = muscadet.engines.pycatshoo.System(name="OverDrawRivals")
 
     add_rivals(system, "MOD", downstream_demand=1.0)
     add_rivals(system, "UNB", downstream_demand=ODC_UNBOUNDED_DOWNSTREAM)
@@ -462,7 +462,7 @@ def run_scaled_scenario(obs):
     Neither is limited by a reagent, so the whole of the reduction is the term
     under test -- and the draw must follow it.
     """
-    system = muscadet.System(name="OverDrawScaled")
+    system = muscadet.engines.pycatshoo.System(name="OverDrawScaled")
 
     add_scaled_reactor(system, "DERATED", flows_out=["p"])
     system.comp["DERATED"].add_delay_failure_mode(
@@ -523,7 +523,7 @@ def run_buffer_scenario(obs):
       is never true, so it selects nothing -- and a component producing nothing
       must draw nothing.
     """
-    system = muscadet.System(name="OverDrawBuffer")
+    system = muscadet.engines.pycatshoo.System(name="OverDrawBuffer")
 
     system.add_component(
         name="BUF_SRC", cls="SourceContinuous", flow="b", rate=ODC_BUFFER_SUPPLY

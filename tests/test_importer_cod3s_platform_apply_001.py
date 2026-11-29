@@ -1,7 +1,7 @@
 """Integration test — apply layer on the minimal synthetic fixture.
 
 Requires PyCATSHOO native libraries available at import time.
-Validates that the parse → apply → ``muscadet.System`` pipeline works
+Validates that the parse → apply → ``muscadet.engines.pycatshoo.System`` pipeline works
 end-to-end on a 2-component / 1-connection model.
 """
 
@@ -52,7 +52,7 @@ def cleanup_system():
 
 
 def test_system_from_export_minimal_smoke(cleanup_system):
-    """End-to-end : payload → muscadet.System with 2 components, 1 connection."""
+    """End-to-end : payload → muscadet.engines.pycatshoo.System with 2 components, 1 connection."""
     payload = _load()
     system = system_from_export(payload)
     cleanup_system.append(system)
@@ -107,7 +107,7 @@ def test_apply_to_system_on_existing_system(cleanup_system):
     """The apply layer accepts a pre-existing System (composition use case)."""
     payload = _load()
     ctx = parse_platform_export(payload)
-    sys_inst = muscadet.System(name="custom_name")
+    sys_inst = muscadet.engines.pycatshoo.System(name="custom_name")
     cleanup_system.append(sys_inst)
     apply_to_system(ctx, sys_inst)
     assert "Source1" in sys_inst.comp

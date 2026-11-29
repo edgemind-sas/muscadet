@@ -37,7 +37,7 @@ def build_system(spec: dict, system: Any = None) -> Any:
     ----------
     spec : dict
         A muscadet system declaration.
-    system : muscadet.System, optional
+    system : muscadet.engines.pycatshoo.live_system.System, optional
         An empty system to fill. Created from the document's ``name`` when not
         given.
     """

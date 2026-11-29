@@ -912,7 +912,7 @@ class Capacity(cod3s.ObjCOD3S):
         the total. The reverse is refused, and refused *atomically* -- an
         import naming an alias the box does not export fails the whole
         ``connect``, taking the total with it -- which is why
-        :meth:`muscadet.System.check_measurement_constituents` intercepts that
+        :meth:`muscadet.engines.pycatshoo.live_system.System.check_measurement_constituents` intercepts that
         case ahead of the engine and names what the volume actually holds.
         """
         mb_name = f"{self.name}_level_out"
@@ -2076,7 +2076,7 @@ class MeasurementIn(cod3s.ObjCOD3S):
         here, and it is the one case where the mistake is better caught later:
         the reading of a rate has no constituent, but neither does a level
         published by a capacity that does not hold the named flow, and
-        :meth:`muscadet.System.check_measurement_constituents` already tells a
+        :meth:`muscadet.engines.pycatshoo.live_system.System.check_measurement_constituents` already tells a
         modeller which constituents the publisher on the other end actually
         carries. Two refusals with two different vocabularies for one mistake
         would be worse than one.
@@ -2927,7 +2927,7 @@ class MeasurementOut(cod3s.ObjCOD3S):
         equation, naming neither the component, nor the channel, nor the
         volume's actual contents.
 
-        :meth:`muscadet.System.check_measurement_constituents` does this for the
+        :meth:`muscadet.engines.pycatshoo.live_system.System.check_measurement_constituents` does this for the
         OBSERVING side of the same mistake; this is the publishing side, which
         had no equivalent.
         """

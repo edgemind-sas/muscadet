@@ -195,7 +195,7 @@ def h2_payload():
 
 def build_reference():
     """The reference plant, declared directly against the shipped classes."""
-    system = muscadet.System(name="H2StackRef")
+    system = muscadet.engines.pycatshoo.System(name="H2StackRef")
 
     system.add_component(
         name="S_H2O", cls="SourceContinuous", flow="H2O", rate=H2_SOURCE_RATE

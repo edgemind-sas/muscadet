@@ -76,7 +76,7 @@ MUSCADET_TRACE = [
 
 def _regulated_tank(name="regulated_tank"):
     """A source filling a tank when its level drops, stopping when it is high."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     system.add_component(
         name="SRC", cls="SourceContinuous", flow="q", rate=RATE, control="fill"
     )
@@ -262,7 +262,7 @@ def test_a_document_holding_a_controller_is_rebuilt_by_this_engine(by_this_engin
 
 def test_a_class_of_a_model_declares_and_this_engine_builds_it():
     muscadet.engine.reset_engines()
-    system = muscadet.System("model_class")
+    system = muscadet.engines.pycatshoo.System("model_class")
     try:
         sensor = system.add_component(name="LA1", cls="RegulatedTankSensor")
         assert type(sensor).__module__ == "muscadet.engines.pycatshoo.controller"
@@ -274,7 +274,7 @@ def test_a_class_of_a_model_declares_and_this_engine_builds_it():
 
 
 def test_a_key_no_controller_reads_is_refused_by_name():
-    system = muscadet.System("refused")
+    system = muscadet.engines.pycatshoo.System("refused")
     try:
         with pytest.raises(ValueError, match="thresold"):
             system.add_component(name="CTRL", cls="ObjCtrl", thresold=1.0)

@@ -4,6 +4,72 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
+## 6.0.13 (2026-11-29)
+
+Maintenance release of the 6.0 line: the 6.13.0 change, without the
+pure-consumer change of 6.1.0.
+
+- `muscadet.System` is now a declaration (`muscadet.system`), and loads
+  without an engine. It records the components, the connections and the
+  indicators of a model through the calls a model always made
+  (`add_component`, `connect`, `connect_flow`, `connect_trigger`,
+  `auto_connect`, `add_logic_or`, `add_logic_and`, `add_indicator_var`,
+  `add_indicator_state`), writes the document every engine reads
+  (`System.declaration()`), and runs it on the engine it names
+  (`simulate`, `isimu_start`, with `engine=`). A model is written, and
+  handed to RAICHU, on a machine where PyCATSHOO is absent.
+- The live system of PyCATSHOO is `muscadet.engines.pycatshoo.System`
+  (`muscadet.engines.pycatshoo.live_system`), unchanged. **A model that reads
+  the engine state is written on it**: stepping a session by hand, reading a
+  variable (`system.comp["X"].flows_out["f"].var_fed.value()`), `deleteSys`,
+  `currentTime`, a component whose class derives from a live class. On
+  `muscadet.System`, what belongs to the engine system (`currentTime`,
+  `deleteSys`, `indicators`, a session) and a class the engine defines are
+  refused by name, naming the live class; `system.comp["X"]` is the
+  declaration of the component, which holds no variable.
+- The same calls declare the same components and the same connections on
+  both. The systems the suite writes through these calls were rebuilt from
+  the document of the declaration and read back as the same document as the
+  live system (the count is in the pull request). Two things differ, both on
+  the side of saying so:
+  - an indicator is declared by its exact name (below);
+  - what the engine refuses when it BUILDS (a continuous flow wired to a
+    discrete one, a measurement link reading a constituent nobody publishes,
+    a cycle of rates) is refused when the declaration is run, not when the
+    call is made.
+- A connection a document carries is drawn without asking the two flows
+  whether they authorise each other: the authorisations are read when the
+  model is written, against the classes it is written with. Before, a
+  document rebuilt a connection only if the plain components the engine had
+  built still authorised it, so an authorisation naming a class of the model
+  silently lost its connection.
+- On a declaration, `add_indicator_var` and `add_indicator_state` name one
+  indicator exactly: the component by its name, the variable or the state
+  anchored as `"^name$"`. A pattern is refused by name. The live system reads
+  both as patterns and creates one indicator per variable the engine holds
+  that they match; a declaration holds no variable, and would observe fewer
+  of them without a word. The two methods return the list of what they
+  declared. An indicator naming a variable the engine does not hold is
+  refused when the engine builds the system.
+- A second mode of a name, and a second wire between the same two boxes, are
+  refused as the engine refuses them. A mode whose keywords its document
+  cannot carry is refused where it is added.
+- `build_system(document, system=...)` fills a live system of the engine, and
+  refuses a declaration by name instead of filling it.
+- A mode added by its keywords (`cls="ObjMode2S"`, `"ObjEvent"`,
+  `"ObjFMExp"`...) is written as its document: named as the engine names it
+  (`<target>__<mode>`), its parameters one per order, the wire aliases
+  `fm_name` and `failure_cond` of a two-state mode read as `mode_name` and
+  `occ_cond`.
+- `muscadet.ObjCtrl` takes `add_control_in` and `add_control_out` after it is
+  built, as the live controller does.
+- An object of muscadet handed to a declaration (a profile, a conduction
+  law) is written in the document as its class and parameters.
+- The importer of platform exports (`system_from_export`) and the shipped
+  examples build a live system, as before, and name it from the translator.
+- `muscadet.system` no longer resolves to the module of the live system: it
+  is the module of the declaration.
+
 ## 6.0.12 (2026-11-28)
 
 Maintenance release of the 6.0 line: the 6.12.0 change, without the

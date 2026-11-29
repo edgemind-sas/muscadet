@@ -17,7 +17,7 @@ FEARED_EVENT = "EVT_LOSS"
 
 def series_declaration(name="Series"):
     """Source -> Block -> Target, one exponential failure mode, one event."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     try:
         system.add_component(name="Src", cls="Source")
         system.add_component(name="Blk", cls="Block")

@@ -92,7 +92,7 @@ class TscBareExchanger(muscadet.ObjFlow):
 
 
 def build_system():
-    system = muscadet.System(name="TscSys")
+    system = muscadet.engines.pycatshoo.System(name="TscSys")
 
     # -- F1: reservoir, wall, tank. The wall reads the tank's own level and
     #    moves what the gradient says.

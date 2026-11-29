@@ -70,7 +70,7 @@ class BpMixTank(muscadet.ObjFlow):
 
 
 def build_tank(name, volume, content, supply=SUPPLY, demand=DEMAND):
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     system.add_component(name="SRC", cls="SourceContinuous", flow="w", rate=supply)
     system.add_component(
         name="TANK",
@@ -88,7 +88,7 @@ def build_tank(name, volume, content, supply=SUPPLY, demand=DEMAND):
 
 
 def build_mix(name):
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     system.add_component(name="SRC", cls="SourceContinuous", flow="water", rate=SUPPLY)
     system.add_component(name="TANK", cls="BpMixTank")
     system.add_component(

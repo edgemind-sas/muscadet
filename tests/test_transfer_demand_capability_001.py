@@ -102,7 +102,7 @@ class TdcExchanger(muscadet.ObjFlow):
 
 
 def build_system():
-    system = muscadet.System(name="TdcSys")
+    system = muscadet.engines.pycatshoo.System(name="TdcSys")
 
     # The three-component conduit: the case that used to return zero.
     system.add_component(name="SRC", cls="TdcSource")

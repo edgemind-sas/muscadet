@@ -159,10 +159,24 @@ graph LR;
 It represents a source `S` providing flows to both parallel blocks `B1` and `B2` that finally propagate flows to target `T`.
 
 Here is the code to create this RBD with MUSCADET:
+> **Two classes carry the name "system".** `muscadet.System` is a
+> *declaration*: it records the components, the connections and the indicators
+> of a model, loads where no engine is installed, writes the document every
+> engine reads (`system.declaration()`) and runs it on the engine it names
+> (`system.simulate(params, engine="raichu")`). `muscadet.engines.pycatshoo.System`
+> is the *live* system of PyCATSHOO: the one to write a model on when it is
+> stepped by hand, read variable by variable, or holds a component whose class
+> changes how the engine behaves. The examples of this guide read the engine
+> state, so they are written on the live system. The same calls
+> (`add_component`, `connect_flow`, `auto_connect`...) declare the same
+> components and connections on both. On a declaration an indicator is named
+> exactly (`add_indicator_var(component="Tank", var="^level$")`), where the
+> live system also takes patterns.
+
 ```python
 # Step 1: System Initialization
 # Initialize a new system named "My first RBD"
-my_rbd = muscadet.System(name="My first RBD")
+my_rbd = muscadet.engines.pycatshoo.System(name="My first RBD")
 
 # Step 2: Adding Components
 # Add a source component named "S"
@@ -193,10 +207,10 @@ my_rbd.connect("B2", "is_ok_out", "T", "is_ok_in")
 Detailed explanation:
 
 1. **System Initialization:**
-   - We initialize a new system using `muscadet.System` and give it the name "My first RBD".
+   - We initialize a new system using `muscadet.engines.pycatshoo.System`, the live system of PyCATSHOO, and give it the name "My first RBD".
 
    ```python
-   my_rbd = muscadet.System(name="My first RBD")
+   my_rbd = muscadet.engines.pycatshoo.System(name="My first RBD")
    ```
 
 2. **Adding Components:**

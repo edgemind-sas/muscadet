@@ -155,7 +155,7 @@ def register_capability_variables(system, comp):
 
     Parameters
     ----------
-    system : muscadet.System
+    system : muscadet.engines.pycatshoo.live_system.System
         The system owning the PDMP manager.
     comp : muscadet.ObjFlow
         A component of the continuous-flow graph.

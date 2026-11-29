@@ -155,7 +155,7 @@ def add_clock(comp, date):
 
 
 def build_system():
-    system = muscadet.System(name="OutRateNativeSys")
+    system = muscadet.engines.pycatshoo.System(name="OutRateNativeSys")
 
     # -- The acceptance: a NATIVE cod3s mode, declared exactly as it would be
     #    against any other cod3s component. It names the output's rate

@@ -22,7 +22,7 @@ def _delete(system):
 
 
 def test_tempo_state_names_survive_round_trip_without_exporting_generated_names():
-    system = muscadet.System(name="PortableTimers")
+    system = muscadet.engines.pycatshoo.System(name="PortableTimers")
     try:
         comp = system.add_component(name="C", cls="ObjFlow", partial_init=True)
         for name in ("first", "second", "custom", "mixed"):

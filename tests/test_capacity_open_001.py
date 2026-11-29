@@ -92,7 +92,7 @@ class OpSwitch(muscadet.ObjFlow):
 
 def build(name, leak, fan=FAN, ordered=False):
     """Leak, open room, fan and draft. The caller deletes the system."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     try:
         system.add_component(name="LEAK", cls="SourceContinuous", flow="H2", rate=leak)
         system.add_component(name="ROOM", cls="OpRoom")
@@ -261,7 +261,7 @@ class OpBadMakeup(muscadet.ObjFlow):
 
 
 def test_an_open_volume_refuses_a_makeup_it_does_not_hold():
-    system = muscadet.System(name="OpenBadMakeup")
+    system = muscadet.engines.pycatshoo.System(name="OpenBadMakeup")
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
@@ -294,7 +294,7 @@ def test_an_open_room_fed_by_a_tank_must_say_what_it_takes():
     volume drawn as a mixture would ask only its composed share, none of a
     hydrogen it does not hold, so it is refused (5.18.0): the model says what
     the room takes from the tank."""
-    system = muscadet.System(name="OpenTank")
+    system = muscadet.engines.pycatshoo.System(name="OpenTank")
     try:
         system.add_component(name="TANK", cls="OpTank")
         system.add_component(name="ROOM", cls="OpRoom", fill_rate=0.0)
@@ -331,7 +331,7 @@ class OpWeightedRoom(muscadet.ObjFlow):
 def test_weights_keep_the_occupied_volume_whatever_breathes(fan, leak):
     """Make-up (fan running) and venting (breach beyond the draft), both with
     weights other than 1: the volume is held in VOLUME terms, not quantities."""
-    system = muscadet.System(name="OpenWeighted")
+    system = muscadet.engines.pycatshoo.System(name="OpenWeighted")
     try:
         system.add_component(name="LEAK", cls="SourceContinuous", flow="H2", rate=leak)
         system.add_component(name="ROOM", cls="OpWeightedRoom")
@@ -376,7 +376,7 @@ def test_an_open_volume_survives_the_spec_round_trip():
     (entry,) = spec["capacities"]
     assert entry["makeup_flow"] == "AIR"
 
-    system = muscadet.System(name="OpenSpecRebuilt")
+    system = muscadet.engines.pycatshoo.System(name="OpenSpecRebuilt")
     try:
         comp = muscadet.build_component(system, spec)
         assert muscadet.component_spec(comp)["capacities"] == spec["capacities"]
@@ -385,7 +385,7 @@ def test_an_open_volume_survives_the_spec_round_trip():
 
 
 def test_a_closed_volume_writes_no_makeup_into_its_spec():
-    system = muscadet.System(name="ClosedSpec")
+    system = muscadet.engines.pycatshoo.System(name="ClosedSpec")
     try:
         comp = muscadet.build_component(
             system,

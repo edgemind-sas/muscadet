@@ -31,7 +31,7 @@ def _cond(names):
 def a_voter():
     """A 2-of-3 gate added by a model, and the document the model declares."""
     names = ["S1", "S2", "S3"]
-    system = muscadet.System("voter")
+    system = muscadet.engines.pycatshoo.System("voter")
     try:
         _sources(system, names)
         gate = system.add_component(
@@ -115,7 +115,7 @@ def test_a_document_holding_a_gate_is_built_and_evaluated(a_voter):
 )
 def test_the_aggregation(kind, k, fed, expected):
     names = [f"S{i}" for i in range(len(fed))]
-    system = muscadet.System("aggregation")
+    system = muscadet.engines.pycatshoo.System("aggregation")
     try:
         for name, value in zip(names, fed, strict=True):
             system.add_component(name=name, cls="ObjFlow", partial_init=True)
@@ -133,7 +133,7 @@ def test_the_aggregation(kind, k, fed, expected):
 
 
 def test_a_gate_reading_a_source_that_does_not_exist_is_refused_by_name():
-    system = muscadet.System("missing_source")
+    system = muscadet.engines.pycatshoo.System("missing_source")
     try:
         with pytest.raises(declare.ComponentSpecError, match="Nowhere"):
             system.add_component(

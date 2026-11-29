@@ -164,7 +164,7 @@ def add_instrument(system, name, gain=SEED_GAIN):
 
 def run_interactive_scenario(obs):
     """Read the publication at t = 0, before the session has stepped at all."""
-    system = muscadet.System(name="CtrlSeedInteractive")
+    system = muscadet.engines.pycatshoo.System(name="CtrlSeedInteractive")
 
     add_tank(system, "CAP")
     system.add_component(
@@ -247,7 +247,7 @@ def run_interactive_scenario(obs):
 
 def run_monte_carlo_scenario(obs):
     """Sample the publication at instant 0 of SEVERAL sequences."""
-    system = muscadet.System(name="CtrlSeedMonteCarlo")
+    system = muscadet.engines.pycatshoo.System(name="CtrlSeedMonteCarlo")
 
     add_tank(system, "CAP")
     system.add_component(
@@ -279,7 +279,7 @@ def run_monte_carlo_scenario(obs):
 
 def run_forced_scenario(obs):
     """An output a mode holds publishes the forced number at t = 0 too."""
-    system = muscadet.System(name="CtrlSeedForced")
+    system = muscadet.engines.pycatshoo.System(name="CtrlSeedForced")
 
     add_tank(system, "CAP")
     system.add_component(
@@ -318,7 +318,7 @@ def run_chain_order_scenario(obs):
     0. Seeded in declaration order, the relay would take the instrument's
     default and the threshold the relay's.
     """
-    system = muscadet.System(name="CtrlSeedChainOrder")
+    system = muscadet.engines.pycatshoo.System(name="CtrlSeedChainOrder")
 
     add_tank(system, "CAP")
     system.add_component(
@@ -389,7 +389,7 @@ def run_shipped_sensor_scenario(obs):
     beside the publication, so the montage is the shipped component as it is
     really used rather than a republication-only corner of it.
     """
-    system = muscadet.System(name="CtrlSeedShippedSensor")
+    system = muscadet.engines.pycatshoo.System(name="CtrlSeedShippedSensor")
 
     add_tank(system, "CAP")
     system.add_component(

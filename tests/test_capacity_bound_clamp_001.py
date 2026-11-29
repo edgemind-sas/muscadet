@@ -78,7 +78,7 @@ def drive(system, snap, horizon, step=GRID):
 
 
 def build_drain(name, dt_cond=None):
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     system.add_component(name="SRC", cls="SourceContinuous", flow="w", rate=DRAIN_RATE)
     system.add_component(
         name="TANK",
@@ -139,7 +139,7 @@ def the_run():
         cod3s.terminate_session()
 
     # -- filling past the full bound --------------------------------------
-    system = muscadet.System(name="BcFill")
+    system = muscadet.engines.pycatshoo.System(name="BcFill")
     try:
         system.add_component(
             name="SRC", cls="SourceContinuous", flow="w", rate=FILL_RATE
@@ -175,7 +175,7 @@ def the_run():
         cod3s.terminate_session()
 
     # -- a spectator constituent, over the same full bound ------------------
-    system = muscadet.System(name="BcSpectator")
+    system = muscadet.engines.pycatshoo.System(name="BcSpectator")
     try:
         system.add_component(
             name="SRC", cls="SourceContinuous", flow="water", rate=10.0
@@ -313,7 +313,7 @@ def test_an_unbounded_demand_is_still_answered_from_the_stock():
     one. Without it ``inf - transit`` reaches ``split_draw`` and ``inf * share``
     is NaN, which propagates into every level downstream.
     """
-    system = muscadet.System(name="BcUnbounded")
+    system = muscadet.engines.pycatshoo.System(name="BcUnbounded")
     try:
         system.add_component(
             name="TANK",
@@ -365,7 +365,7 @@ class BcObserver(muscadet.ObjFlow):
 
 def _observed_levels(name, rate, demand, init, volume, horizon):
     """Both readings of one capacity's level, at every stop of a grid."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     try:
         system.add_component(name="SRC", cls="SourceContinuous", flow="w", rate=rate)
         system.add_component(

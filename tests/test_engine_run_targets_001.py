@@ -106,7 +106,7 @@ def a_clean_registry():
 @pytest.fixture(scope="module")
 def the_system():
     """One system for the module, PyCATSHOO allowing exactly one per process."""
-    system = muscadet.System(name="RunTargetSys")
+    system = muscadet.engines.pycatshoo.System(name="RunTargetSys")
     system.add_component(name="Src", cls="Source")
     system.add_component(name="Blk", cls="Block")
     system.add_component(name="Tgt", cls="Target")

@@ -158,7 +158,7 @@ def obs():
     """One system, one session, one recorded trace."""
     observations = {}
 
-    system = muscadet.System(name="ObjCtrlKinks001")
+    system = muscadet.engines.pycatshoo.System(name="ObjCtrlKinks001")
 
     # -- A falling reading: a stocked tank drained at a constant rate.
     system.add_component(

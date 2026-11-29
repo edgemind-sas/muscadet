@@ -126,7 +126,7 @@ def add_clock(comp):
 
 def build_stage1(name, spare_source=False):
     """SRC -> MID -> SNK, optionally with a second source left unwired."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     system.add_component(name="SRC", cls="LateSource", rate=20.0)
     system.add_component(name="MID", cls="LateMid")
     system.add_component(name="SNK", cls="LateSink", flow="x", demand=4.0)
@@ -265,7 +265,7 @@ def run_late_connection(obs):
 
 def run_discrete_growth(obs):
     """1.x compatibility: a purely discrete system may still grow between runs."""
-    system = muscadet.System(name="LateDiscrete")
+    system = muscadet.engines.pycatshoo.System(name="LateDiscrete")
     system.add_component(name="D_SRC", cls="LateDiscreteSrc")
     system.add_component(name="D_SNK", cls="LateDiscreteSnk")
     system.auto_connect("D_SRC", "D_SNK")

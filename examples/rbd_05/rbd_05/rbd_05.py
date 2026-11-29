@@ -32,7 +32,7 @@ flow1 = "is_ok"
 # System building
 # ===============
 # System init
-my_rbd = muscadet.System(name="My first RBD")
+my_rbd = muscadet.engines.pycatshoo.System(name="My first RBD")
 
 # Add components
 my_rbd.add_component(cls="Source", name="S1")

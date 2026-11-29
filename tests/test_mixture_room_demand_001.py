@@ -58,7 +58,7 @@ class RdFan(muscadet.ObjFlow):
 
 
 def _build(name, fill_rate, fed=True):
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     if fed:
         for flow in ("AIR", "H2"):
             system.add_component(
@@ -150,7 +150,7 @@ class RdLeakRoom(muscadet.ObjFlow):
 
 
 def _build_leak(name, fill_rate):
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     system.add_component(name="S", cls="SourceContinuous", flow="leak", rate=LEAK)
     system.add_component(name="ROOM", cls="RdLeakRoom", fill_rate=fill_rate)
     system.add_component(name="FAN", cls="RdFan")

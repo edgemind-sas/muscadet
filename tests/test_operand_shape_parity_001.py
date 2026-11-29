@@ -87,7 +87,7 @@ class ShapeParityProbe(muscadet.ObjFlow):
 
 @pytest.fixture(scope="module")
 def the_system():
-    system = muscadet.System(name="OperandShapeParity")
+    system = muscadet.engines.pycatshoo.System(name="OperandShapeParity")
     system.add_component(name="PROBE", cls="ShapeParityProbe")
 
     yield system

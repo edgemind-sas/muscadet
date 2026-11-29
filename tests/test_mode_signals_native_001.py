@@ -35,7 +35,7 @@ class MsnTarget(muscadet.ObjFlow):
 
 @pytest.fixture(scope="module")
 def the_system():
-    system = muscadet.System(name="ModeSignalsNative")
+    system = muscadet.engines.pycatshoo.System(name="ModeSignalsNative")
 
     for name in ("MsnA", "MsnB", "MsnC"):
         system.add_component(name=name, cls="MsnTarget")

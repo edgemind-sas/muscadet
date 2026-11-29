@@ -200,7 +200,7 @@ PROFILED = ["PLANT", "BARE", "SHARED", "CONV", "SIN"]
 
 
 def build_system():
-    system = muscadet.System(name="ProfileSys")
+    system = muscadet.engines.pycatshoo.System(name="ProfileSys")
 
     # -- The load-bearing scenario: a profile AND two muscadet deratings on one
     #    output. deg_a degrades at 1 and repairs at 3; deg_b degrades at 2 and

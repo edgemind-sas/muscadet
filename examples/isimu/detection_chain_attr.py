@@ -24,11 +24,11 @@ from .platform_fixture import build_from_fixture
 DEFAULT_VALUES = ("or", False)
 
 
-def build() -> muscadet.System:
+def build() -> muscadet.engines.pycatshoo.System:
     return build_from_fixture("detection_chain_attr.json")
 
 
-def non_default_overrides(system: muscadet.System, comp_name: str) -> list:
+def non_default_overrides(system: muscadet.engines.pycatshoo.System, comp_name: str) -> list:
     """The instance overrides of a component that depart from the KB default.
 
     ``metadata["instance_overrides"]`` is the importer's audit trail: a list of

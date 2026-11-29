@@ -4,7 +4,7 @@ There are THREE ways into a run on PyCATSHOO, not two, and the third is the one
 a demonstration goes through: ``cod3s.pycatshoo.isimu.engine.ISimuEngine.start``
 -- what ``isimu_start_cli`` and the COD3S TUI drive -- calls
 ``system.startInteractive()`` directly and never touches
-:meth:`muscadet.System.isimu_start`.
+:meth:`muscadet.engines.pycatshoo.System.isimu_start`.
 
 **This module exists because the emission was first hooked onto the two
 wrappers alone**, and a session opened by the TUI was then a reference run with
@@ -12,7 +12,7 @@ no document at all: nothing to compare with what the other engine received, on
 the very path a model is shown to a client, and ``run_declaration`` at
 ``None`` -- which it must never mean after a run.
 
-It is the same trap :meth:`muscadet.System.prerun` fell into and is documented
+It is the same trap :meth:`muscadet.engines.pycatshoo.System.prerun` fell into and is documented
 under, one layer up: the pre-run step was hooked onto the wrappers too, a
 session opened through the primitive registered no equation, every sweep ran
 inert, and a full source reported a level of 0 with no exception. A hole on
@@ -55,7 +55,7 @@ def the_three_doors():
     the session is closed and reopened through ``isimu_start``. One system,
     PyCATSHOO allowing exactly one live one per process.
     """
-    system = muscadet.System(name="EveryDoor")
+    system = muscadet.engines.pycatshoo.System(name="EveryDoor")
     system.add_component(name="Src", cls="Source")
     system.add_component(name="Blk", cls="Block")
     system.add_component(name="Tgt", cls="Target")
@@ -93,7 +93,7 @@ def the_three_doors():
 
     # The other half of the invariant: a model the declaration cannot write,
     # opened through the primitive.
-    undeclarable = muscadet.System(name="EveryDoorCallable")
+    undeclarable = muscadet.engines.pycatshoo.System(name="EveryDoorCallable")
     muscadet.build_component(
         undeclarable,
         {

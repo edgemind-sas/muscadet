@@ -1,7 +1,7 @@
 # Interactive simulation examples
 
 Each module here exposes a `build()` function returning a populated
-[`muscadet.System`][muscadet] designed to illustrate a specific flow-propagation
+[`muscadet.engines.pycatshoo.System`][muscadet] designed to illustrate a specific flow-propagation
 behaviour. They can be driven either through the
 [`cod3s-isimu`][cod3s-isimu] Textual TUI or run as plain Python scripts.
 
@@ -192,7 +192,7 @@ the cold-standby behaviour.
 
 ## Writing your own factory
 
-Any callable returning a populated `muscadet.System` works as a factory.
+Any callable returning a populated `muscadet.engines.pycatshoo.System` works as a factory.
 Minimum skeleton::
 
 ```python
@@ -203,8 +203,8 @@ class MyComp(muscadet.ObjFlow):
         super().add_flows(**kwargs)
         self.add_flow_out(name="f", var_prod_default=True)
 
-def build() -> muscadet.System:
-    system = muscadet.System(name="my_demo")
+def build() -> muscadet.engines.pycatshoo.System:
+    system = muscadet.engines.pycatshoo.System(name="my_demo")
     system.add_component(name="C", cls="MyComp")
     return system
 ```

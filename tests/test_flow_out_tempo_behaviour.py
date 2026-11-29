@@ -71,7 +71,7 @@ def the_system():
             self.add_flow(dict(cls="FlowIn", name="is_ok", logic="and"))
             self.add_flow(dict(cls="FlowOut", name="flow", var_prod_cond=["is_ok"]))
 
-    system = muscadet.System(name="SysTempo")
+    system = muscadet.engines.pycatshoo.System(name="SysTempo")
     system.add_component(name="S", cls="Source")
     system.add_component(name="NOLAW", cls="BlockNoLaw")
     system.add_component(name="DELAY", cls="BlockDelay")

@@ -192,7 +192,7 @@ class RspOneSet(muscadet.ObjFlow):
 
 
 def build_system():
-    system = muscadet.System(name="RspSys")
+    system = muscadet.engines.pycatshoo.System(name="RspSys")
 
     # -- BLOCKED. ``s1``'s first outlet is asked for nothing, so the set may
     #    not run at all, whatever its second outlet would take.

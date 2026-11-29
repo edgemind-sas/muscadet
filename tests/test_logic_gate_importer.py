@@ -3,7 +3,7 @@
 This is the Phase C end-to-end proof: a canonical ``{model, kb}`` payload
 carrying logic-gate components (``metadata.logic_gate``) with a polymorphic
 joker port is run through :func:`system_from_export`, and the resulting
-:class:`muscadet.System` must materialise working ``ObjLogicGate``
+:class:`muscadet.engines.pycatshoo.System` must materialise working ``ObjLogicGate``
 components.
 
 Covered:

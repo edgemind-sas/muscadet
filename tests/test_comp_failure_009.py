@@ -30,7 +30,7 @@ def the_system():
                 )
             )
 
-    system = muscadet.System(name="Sys")
+    system = muscadet.engines.pycatshoo.System(name="Sys")
 
     return system
 

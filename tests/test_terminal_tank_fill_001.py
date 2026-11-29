@@ -212,7 +212,7 @@ def add_reservoir(system, prefix, demand):
 
 def run_literal_tank_scenario(obs):
     """The acceptance bar: the obvious declaration, filling at its producer's rate."""
-    system = muscadet.System(name="TerminalTankLiteral")
+    system = muscadet.engines.pycatshoo.System(name="TerminalTankLiteral")
 
     add_terminal_tank(
         system,
@@ -237,7 +237,7 @@ def run_literal_tank_scenario(obs):
 
 def run_claim_variants_scenario(obs):
     """A finite claim, and the default of 0 that must behave exactly as before."""
-    system = muscadet.System(name="TerminalTankVariants")
+    system = muscadet.engines.pycatshoo.System(name="TerminalTankVariants")
 
     # A claim smaller than what the producer could deliver: the claim wins.
     add_terminal_tank(
@@ -291,7 +291,7 @@ def run_claim_variants_scenario(obs):
 
 def run_reservoir_scenario(obs):
     """A stocked capacity facing an unbounded demand, and a metered one beside it."""
-    system = muscadet.System(name="TerminalTankReservoir")
+    system = muscadet.engines.pycatshoo.System(name="TerminalTankReservoir")
 
     add_reservoir(system, "G", demand=math.inf)
     add_reservoir(system, "M", demand=TTF_METERED_DEMAND)
@@ -319,7 +319,7 @@ def run_plant_scenario(obs):
     the tank is two-sided with no explicit side, and the battery is asked
     without bound because the tank's claim travels back through the rule.
     """
-    system = muscadet.System(name="TerminalTankPlant")
+    system = muscadet.engines.pycatshoo.System(name="TerminalTankPlant")
 
     system.add_component(
         name="S_H2O", cls="SourceContinuous", flow="H2O", rate=TTF_H2O_RATE

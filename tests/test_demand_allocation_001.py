@@ -290,7 +290,7 @@ def published_demand(system, comp, flow="q"):
 
 def build_allocation_system():
     """Every allocation and demand-mapping scenario, in one system."""
-    system = muscadet.System(name="DemandAllocation")
+    system = muscadet.engines.pycatshoo.System(name="DemandAllocation")
 
     # -- AE16: 10 to share between demands of 8 and 12, default policy
     add_cluster(system, "AE16", 10.0, {"AE16_C1": 8.0, "AE16_C2": 12.0})
@@ -410,7 +410,7 @@ def build_custom_rule_system():
     declaration, so it does not run, and it would take every other cluster
     down with it.
     """
-    system = muscadet.System(name="DemandAllocationCustomRule")
+    system = muscadet.engines.pycatshoo.System(name="DemandAllocationCustomRule")
 
     add_cluster(
         system,
@@ -527,7 +527,7 @@ def run_allocation_scenario(obs):
 
 def build_first_sample_system(name):
     """One producer of 10 and two consumers asking for 2 and 3."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
 
     add_cluster(system, "FS", FIRST_SAMPLE_RATE, FIRST_SAMPLE_DEMANDS)
 
@@ -598,7 +598,7 @@ def build_capacity_demand_system():
     claim reproduces the same inflow of 5, the same drain of 2 and therefore the
     same date -- with the filling stated rather than inferred.
     """
-    system = muscadet.System(name="DemandCapacityBound")
+    system = muscadet.engines.pycatshoo.System(name="DemandCapacityBound")
 
     for prefix, volume, init in (("FULL", 10.0, 8.0), ("ROOM", 1000.0, 8.0)):
         system.add_component(

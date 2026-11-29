@@ -61,7 +61,7 @@ def the_system():
             super().add_flows(**kwargs)
             self.add_flow(dict(cls="FlowIn", name="flow", logic="or"))
 
-    system = muscadet.System(name="ColdStandby")
+    system = muscadet.engines.pycatshoo.System(name="ColdStandby")
     system.add_component(name="MainSrc", cls="Source")
     system.add_component(name="Sensor", cls="Sensor")
     system.add_component(name="Bkp", cls="Backup")

@@ -60,8 +60,8 @@ class Server(muscadet.ObjFlow):
         )
 
 
-def build() -> muscadet.System:
-    system = muscadet.System(name="datacenter_lite")
+def build() -> muscadet.engines.pycatshoo.System:
+    system = muscadet.engines.pycatshoo.System(name="datacenter_lite")
     system.add_component(name="P1", cls="PowerSource")
     system.add_component(name="P2", cls="PowerSource")
     system.add_component(name="C", cls="CoolingSource")
@@ -101,7 +101,7 @@ def build() -> muscadet.System:
     return system
 
 
-def _snapshot(system: muscadet.System) -> str:
+def _snapshot(system: muscadet.engines.pycatshoo.System) -> str:
     p1 = system.comp["P1"].flows_out["power"].var_fed.value()
     p2 = system.comp["P2"].flows_out["power"].var_fed.value()
     c = system.comp["C"].flows_out["cooling"].var_fed.value()
@@ -117,7 +117,7 @@ def _snapshot(system: muscadet.System) -> str:
     )
 
 
-def _fire_next(system: muscadet.System, label: str) -> None:
+def _fire_next(system: muscadet.engines.pycatshoo.System, label: str) -> None:
     """Fire the earliest pending transition."""
     transitions = system.isimu_fireable_transitions()
     fireable = [(i, t) for i, t in enumerate(transitions) if t]

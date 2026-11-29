@@ -80,7 +80,7 @@ def the_system():
                 )
             )
 
-    system = muscadet.System(name="Sys")
+    system = muscadet.engines.pycatshoo.System(name="Sys")
 
     # Create coin toss component
     system.add_component(name="C1", cls="CompA")

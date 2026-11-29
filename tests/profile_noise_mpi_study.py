@@ -52,7 +52,7 @@ class NzMpiSink(muscadet.ObjFlow):
 
 
 def main(seed, output):
-    system = muscadet.System(name="NzMpi")
+    system = muscadet.engines.pycatshoo.System(name="NzMpi")
     for name in ("A", "B"):
         system.add_component(name=name, cls="NzMpiPlant")
         system.add_component(name=f"{name}_SINK", cls="NzMpiSink")

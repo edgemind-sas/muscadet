@@ -61,7 +61,7 @@ class MrFan(muscadet.ObjFlow):
 
 def build(name):
     """Sources, room and fan, wired. The caller deletes the system."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     try:
         system.add_component(name="S_AIR", cls="SourceContinuous", flow="AIR", rate=Q)
         system.add_component(name="S_H2", cls="SourceContinuous", flow="H2", rate=QH2)
@@ -134,7 +134,7 @@ def test_the_repair_restores_the_draw_it_declares(failed_and_repaired):
 
 def test_the_kb_machine_publishes_its_rate_too():
     """The library form declares the same variable: what a platform mode clamps."""
-    system = muscadet.System(name="MixtureRateKb")
+    system = muscadet.engines.pycatshoo.System(name="MixtureRateKb")
     try:
         system.add_component(
             name="PUMP",

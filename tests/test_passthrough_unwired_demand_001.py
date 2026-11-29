@@ -107,7 +107,7 @@ def add_clock(comp):
 
 
 def build_system():
-    system = muscadet.System(name="PtuSys")
+    system = muscadet.engines.pycatshoo.System(name="PtuSys")
 
     # -- The footgun: a dangling pipe and a wired rival on one source. The
     #    rival asks 5 of the 10 available and must get all 5 of them.

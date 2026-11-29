@@ -43,7 +43,7 @@ def start_session(
     ----------
     spec : dict
         A muscadet system declaration.
-    system : muscadet.System, optional
+    system : muscadet.engines.pycatshoo.live_system.System, optional
         An empty system to fill.
     attribute_overrides : dict or cod3s.specs.study_yaml.AttributeOverrides, optional
         The session's value changes, applied on the built system. Their effect

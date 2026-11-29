@@ -119,7 +119,7 @@ class Clock(muscadet.ObjFlow):
 
 
 def build_system():
-    system = muscadet.System(name="Continuous bottling line")
+    system = muscadet.engines.pycatshoo.System(name="Continuous bottling line")
 
     system.add_component(
         name="PUMP",

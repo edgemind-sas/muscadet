@@ -90,7 +90,7 @@ class UsdRoom(muscadet.ObjFlow):
 
 
 def build_system(name, membrane=None, room=None, gate=None):
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     system.add_component(name="SRC", cls="UsdSource")
     if gate is not None:
         membrane = {**(membrane or {}), "gated": True}

@@ -210,7 +210,7 @@ def obs():
     records, restore = record_sensitive_methods()
 
     try:
-        system = muscadet.System(name="ObjCtrlGrammar001")
+        system = muscadet.engines.pycatshoo.System(name="ObjCtrlGrammar001")
 
         # -- Montage A: a reading rising through a threshold, and the same
         # -- reading republished with a gain onto a second controller.

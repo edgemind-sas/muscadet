@@ -100,7 +100,7 @@ class RawLevelReader(muscadet.ObjFlow):
 @pytest.fixture(scope="module")
 def the_system():
     """One system carrying every raw-connection scenario, each on its own pair."""
-    system = muscadet.System(name="RawConnectTypeCheck")
+    system = muscadet.engines.pycatshoo.System(name="RawConnectTypeCheck")
 
     # -- The defect: a discrete output raw-wired to a continuous input
     system.add_component(name="RC_DOUT", cls="RawDiscreteOut")

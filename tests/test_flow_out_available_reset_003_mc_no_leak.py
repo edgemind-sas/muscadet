@@ -90,7 +90,7 @@ def _add_one_shot_pulse(comp):
 
 @pytest.fixture(scope="module")
 def the_run():
-    system = muscadet.System(name="McNoLeakSys")
+    system = muscadet.engines.pycatshoo.System(name="McNoLeakSys")
     base = system.add_component(name="Base", cls="PulseFlowComp", reset=True)
     persist = system.add_component(name="Persist", cls="PulseFlowComp", reset=False)
     _add_one_shot_pulse(base)

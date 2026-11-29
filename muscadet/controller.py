@@ -25,9 +25,9 @@ library already had the pattern: :class:`muscadet.ObjLogicGate` and ``ObjFlow``
 both descend from the cod3s component and share nothing else. A controller is
 built the same way by the engine -- variables and message boxes mounted by
 hand, no flow collections at all -- and it is connected the same way, through the RAW
-:meth:`muscadet.System.connect`. :meth:`muscadet.System.flow_behind_message_box`
+:meth:`muscadet.System.connect`. :meth:`muscadet.engines.pycatshoo.live_system.System.flow_behind_message_box`
 answers "no flow" on both ends of a controller box, so
-:meth:`muscadet.System.check_flow_families` judges nothing: an information edge
+:meth:`muscadet.engines.pycatshoo.live_system.System.check_flow_families` judges nothing: an information edge
 crosses the discrete/continuous boundary that a flow edge may not.
 
 What a controller declares
@@ -279,6 +279,25 @@ class ObjCtrl:
         self.controls_out = [
             _output_entry(entry) for entry in kwargs.get("controls_out") or []
         ]
+
+    def add_control_in(self, name, aggregate=None, **params):
+        """Declare one more observation input."""
+        entry = {"name": name, **params}
+        if aggregate is not None:
+            entry["aggregate"] = aggregate
+        self.controls_in.append(copy_declaration(entry))
+
+    def add_control_out(self, name, kind=None, emit=None, **params):
+        """Declare one more output, with the grammar it emits."""
+        entry = {"name": name, **params}
+        if kind is not None:
+            entry["kind"] = kind
+        if emit is not None:
+            build_ctrl_node(
+                f"Object {self.name}: controller output {name!r} emit", emit
+            )
+            entry["emit"] = emit
+        self.controls_out.append(_output_entry(entry))
 
     def declaration(self):
         """The controller as a component declaration, checked by its reader."""

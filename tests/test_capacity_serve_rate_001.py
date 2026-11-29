@@ -148,7 +148,7 @@ class CsrBufferedMill(muscadet.ObjFlow):
 
 def build_reservoir_system(name, serve_rate=None, demand=CSR_DEMAND, init=CSR_INIT):
     """A reservoir feeding one consumer, with the ceiling declared or not."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
 
     params = dict(
         flow="q",
@@ -244,7 +244,7 @@ def run_transit_scenarios(obs):
     )
 
     for prefix, rate, demand in cases:
-        system = muscadet.System(name=f"CsrTransit{prefix}")
+        system = muscadet.engines.pycatshoo.System(name=f"CsrTransit{prefix}")
         try:
             system.add_component(
                 name="SRC", cls="SourceContinuous", flow="q", rate=rate
@@ -281,7 +281,7 @@ def run_unbounded_drain_scenario(obs):
     the ceiling had just made finite.
     """
     for rate, prefix in ((math.inf, "drainfree"), (CSR_SERVE, "draincapped")):
-        system = muscadet.System(name=f"CsrDrain{prefix}")
+        system = muscadet.engines.pycatshoo.System(name=f"CsrDrain{prefix}")
         try:
             system.add_component(
                 name="SRC", cls="SourceContinuous", flow="q", rate=CSR_TRICKLE
@@ -315,7 +315,7 @@ def run_no_accumulation_scenario(obs):
     whole downstream demand while only the ceiling could leave, and the
     difference piled up at 60 per unit of time.
     """
-    system = muscadet.System(name="CsrNoAccumulation")
+    system = muscadet.engines.pycatshoo.System(name="CsrNoAccumulation")
     try:
         system.add_component(
             name="SRC", cls="SourceContinuous", flow="q", rate=CSR_DEMAND
@@ -344,7 +344,7 @@ def run_no_accumulation_scenario(obs):
 
 def run_accumulator_refusal(obs):
     """A ceiling on a volume with no way out is refused rather than ignored."""
-    system = muscadet.System(name="CsrAccumulator")
+    system = muscadet.engines.pycatshoo.System(name="CsrAccumulator")
     try:
         system.add_component(
             name="ACC",
@@ -378,7 +378,7 @@ def run_accumulator_refusal(obs):
 def run_input_side_scenario(obs):
     """The ceiling on the way IN, capping what the rules may draw."""
     for rate, prefix in ((math.inf, "millfree"), (CSR_SERVE, "millcapped")):
-        system = muscadet.System(name=f"CsrMill{prefix}")
+        system = muscadet.engines.pycatshoo.System(name=f"CsrMill{prefix}")
         try:
             system.add_component(name="MILL", cls="CsrBufferedMill", serve_rate=rate)
             system.add_component(
@@ -452,7 +452,7 @@ def run_spec_round_trip(obs):
     finally:
         system.deleteSys()
 
-    system = muscadet.System(name="CsrSpecRebuild")
+    system = muscadet.engines.pycatshoo.System(name="CsrSpecRebuild")
     try:
         rebuilt = declare.build_component(system, obs["spec"])
         obs["rebuilt_serve_rate"] = rebuilt.capacities["tank"].serve_rate

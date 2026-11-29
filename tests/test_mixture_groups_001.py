@@ -70,7 +70,7 @@ class MgMachine(muscadet.ObjFlow):
 
 def build(name, supply=True, room=None):
     """Sources, room, fan and draft, wired. The caller deletes the system."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     try:
         if supply:
             system.add_component(
@@ -154,7 +154,7 @@ def test_the_draws_add_up_on_the_composition(two_machines):
 
 def test_a_volume_that_cannot_serve_the_sum_serves_each_pro_rata():
     """AE6: a ceiling of half the sum, two machines of 100 and 1."""
-    system = muscadet.System(name="MixtureGroupsHalf")
+    system = muscadet.engines.pycatshoo.System(name="MixtureGroupsHalf")
     try:
         system.add_component(name="ROOM", cls="MgRoom", h2_init=0.0, serve_rate=50.5)
         system.add_component(name="FAN", cls="MgMachine", rate=100.0)
@@ -205,7 +205,7 @@ def prerun_error(system):
 
 
 def test_a_group_leaving_out_a_constituent_is_refused():
-    system = muscadet.System(name="MixtureGroupsPartial")
+    system = muscadet.engines.pycatshoo.System(name="MixtureGroupsPartial")
     system.add_component(name="ROOM", cls="MgThreeRoom")
     system.add_component(name="FAN", cls="MgMachine", rate=FAN)
     for flow in ("AIR", "H2"):
@@ -229,7 +229,7 @@ def test_two_groups_need_a_proportional_allocation():
 def test_one_group_keeps_whatever_allocation_it_declared():
     """A single consumer has nothing to arbitrate: no model of 5.16 moves."""
     priority = {"allocation": "priority", "allocation_priorities": {"FAN": 1}}
-    system = muscadet.System(name="MixtureGroupsOnePriority")
+    system = muscadet.engines.pycatshoo.System(name="MixtureGroupsOnePriority")
     system.add_component(name="ROOM", cls="MgRoom", allocation=priority)
     system.add_component(name="FAN", cls="MgMachine", rate=FAN)
     for flow in ("AIR", "H2"):
@@ -250,7 +250,7 @@ class MgTwinMachine(muscadet.ObjFlow):
 
 
 def test_two_groups_of_one_component_on_one_volume_are_refused():
-    system = muscadet.System(name="MixtureGroupsTwin")
+    system = muscadet.engines.pycatshoo.System(name="MixtureGroupsTwin")
     try:
         with pytest.raises(ValueError, match="already drawn by group"):
             system.add_component(name="TWIN", cls="MgTwinMachine")

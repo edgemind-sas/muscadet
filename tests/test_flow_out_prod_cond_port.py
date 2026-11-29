@@ -58,7 +58,7 @@ def the_system():
                 dict(cls="FlowOut", name="ctrl_default", var_prod_cond=["flow"])
             )
 
-    system = muscadet.System(name="SysPort")
+    system = muscadet.engines.pycatshoo.System(name="SysPort")
     system.add_component(name="S", cls="Source")
     system.add_component(name="TAP", cls="Tap")
     system.connect_flow("S", "TAP", "flow")

@@ -7,7 +7,7 @@ import muscadet
 
 @pytest.fixture(scope="module")
 def the_system():
-    system = muscadet.System(name="Sys")
+    system = muscadet.engines.pycatshoo.System(name="Sys")
 
     # Create coin toss component
     system.add_component(name="Start", cls="Start")

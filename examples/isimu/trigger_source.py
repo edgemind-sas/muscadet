@@ -56,8 +56,8 @@ class Target(muscadet.ObjFlow):
         self.add_flow_in(name=FLOW, logic="or")
 
 
-def build() -> muscadet.System:
-    system = muscadet.System(name="trigger_source_demo")
+def build() -> muscadet.engines.pycatshoo.System:
+    system = muscadet.engines.pycatshoo.System(name="trigger_source_demo")
     system.add_component(name="S1", cls="Source")
     system.add_component(name="S2", cls="SourceTrigger")
     system.add_component(name="T", cls="Target")
@@ -79,7 +79,7 @@ def build() -> muscadet.System:
     return system
 
 
-def _snapshot(system: muscadet.System) -> str:
+def _snapshot(system: muscadet.engines.pycatshoo.System) -> str:
     s1 = system.comp["S1"].flows_out[FLOW].var_fed.value()
     s2 = system.comp["S2"].flows_out[FLOW].var_fed.value()
     t = system.comp["T"].flows_in[FLOW].var_fed.value()

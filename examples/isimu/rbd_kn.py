@@ -38,9 +38,9 @@ class TargetK2(muscadet.ObjFlow):
         self.add_flow_in(name="f1", logic=2)
 
 
-def build() -> muscadet.System:
+def build() -> muscadet.engines.pycatshoo.System:
     """Return a populated muscadet System ready for interactive simulation."""
-    system = muscadet.System(name="rbd_kn_demo")
+    system = muscadet.engines.pycatshoo.System(name="rbd_kn_demo")
     system.add_component(name="S1", cls="Source")
     system.add_component(name="S2", cls="Source")
     system.add_component(name="S3", cls="Source")
@@ -67,7 +67,7 @@ def build() -> muscadet.System:
     return system
 
 
-def _snapshot(system: muscadet.System) -> str:
+def _snapshot(system: muscadet.engines.pycatshoo.System) -> str:
     parts = [f"t={system.currentTime():g}"]
     for name in ("S1", "S2", "S3"):
         v = system.comp[name].flows_out["f1"].var_fed.value()

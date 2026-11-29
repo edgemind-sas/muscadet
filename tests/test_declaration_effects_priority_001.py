@@ -30,7 +30,7 @@ class PriorityTargetForDeclarationTest(muscadet.ObjFlow):
         self.add_flow(dict(cls="FlowOut", name="f", var_prod_default=True))
 
 
-system = muscadet.System(name="PriorityRef")
+system = muscadet.engines.pycatshoo.System(name="PriorityRef")
 for name in ("A", "B"):
     system.add_component(name=name, cls="PriorityTargetForDeclarationTest")
 system.add_component(
@@ -55,7 +55,7 @@ declared = json.loads(json.dumps(system_spec(system)))
 system.deleteSys()
 cod3s.terminate_session()
 
-rebuilt_system = build_system(declared, system=muscadet.System(name="PriorityRe"))
+rebuilt_system = build_system(declared, system=muscadet.engines.pycatshoo.System(name="PriorityRe"))
 rebuilt = json.loads(json.dumps(system_spec(rebuilt_system)))
 
 

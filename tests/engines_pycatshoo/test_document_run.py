@@ -24,7 +24,7 @@ RUN_PARAMS = {"nb_runs": 5, "schedule": [0.0, 5.0, 10.0], "seed": 4242}
 @pytest.fixture(scope="module")
 def the_run_from_a_document():
     document = series_declaration("RefDocRun")
-    rebuilt = muscadet.System(name=document["name"])
+    rebuilt = muscadet.engines.pycatshoo.System(name=document["name"])
     try:
         result = muscadet.simulate_declaration_on(
             "pycatshoo", document, RUN_PARAMS, system=rebuilt, targets=[FEARED_EVENT]

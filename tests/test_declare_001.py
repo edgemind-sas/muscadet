@@ -226,7 +226,7 @@ def wire(system):
 
 def build_from_subclasses(name):
     """The reference installation."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
 
     system.add_component(
         name="SUPPLY", cls="SourceContinuous", flow="supply", rate=SUPPLY_RATE
@@ -269,7 +269,7 @@ def build_from_subclasses(name):
 
 def build_from_spec(name, specs):
     """The same installation, every component built by ``build_component``."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     for spec in specs:
         muscadet.build_component(system, spec)
     return wire(system)
@@ -423,7 +423,7 @@ def test_a_spec_is_not_consumed_by_the_build(the_run):
 
 def test_the_occurrence_law_a_caller_supplies_is_left_alone():
     """The same fix, measured on the mapping itself rather than on a run."""
-    system = muscadet.System(name="DclOccLaw")
+    system = muscadet.engines.pycatshoo.System(name="DclOccLaw")
     try:
         comp = muscadet.build_component(system, {"name": "C"})
 
@@ -587,7 +587,7 @@ def test_a_declaration_holding_a_callable_is_refused_not_dropped():
     splitting an insufficient supply by a different policy, which is the class
     of silently-different model the library refuses everywhere else.
     """
-    system = muscadet.System(name="DclCallable")
+    system = muscadet.engines.pycatshoo.System(name="DclCallable")
     try:
         comp = muscadet.build_component(
             system,
@@ -625,7 +625,7 @@ def test_the_declaration_order_keeps_a_refusal_reachable():
     round, none of those three refusals can fire, and a malformed model builds
     quietly.
     """
-    system = muscadet.System(name="DclOrder")
+    system = muscadet.engines.pycatshoo.System(name="DclOrder")
     try:
         with pytest.raises(ValueError) as error:
             muscadet.build_component(
@@ -697,7 +697,7 @@ def test_a_section_that_is_not_a_list_is_refused():
 
 def test_an_unknown_failure_mode_shape_is_refused():
     """Two shapes exist on a component; a standalone mode is a component."""
-    system = muscadet.System(name="DclFmShape")
+    system = muscadet.engines.pycatshoo.System(name="DclFmShape")
     try:
         with pytest.raises(ComponentSpecError) as error:
             muscadet.build_component(

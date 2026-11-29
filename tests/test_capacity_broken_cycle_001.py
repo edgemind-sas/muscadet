@@ -83,7 +83,7 @@ def add_clock(comp, dates):
 
 def build_recirculation(name):
     """The blocked topology, verbatim: a two-sided tank and a pump around it."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
 
     system.add_component(
         name="TANK",
@@ -160,7 +160,7 @@ def run_recirculation_scenario(obs):
 
 def run_algebraic_loop_scenario(obs):
     """Two transformers whose rates depend on each other, and nothing between."""
-    system = muscadet.System(name="CapacityBrokenCycleAlgebraic")
+    system = muscadet.engines.pycatshoo.System(name="CapacityBrokenCycleAlgebraic")
 
     for name in ("ALG_A", "ALG_B"):
         system.add_component(
@@ -196,7 +196,7 @@ def run_half_broken_scenario(obs):
     does not stand between what the component receives and what it exports:
     requiring EVERY continuous output to be buffered is what keeps this refused.
     """
-    system = muscadet.System(name="CapacityBrokenCycleHalf")
+    system = muscadet.engines.pycatshoo.System(name="CapacityBrokenCycleHalf")
 
     system.add_component(
         name="HALF",
@@ -240,7 +240,7 @@ def run_acyclic_parity_scenario(obs):
     model that builds today must be untouched -- including one declared in an
     order that the edges, and nothing else, put right.
     """
-    system = muscadet.System(name="CapacityBrokenCycleAcyclic")
+    system = muscadet.engines.pycatshoo.System(name="CapacityBrokenCycleAcyclic")
 
     # Declared consumer-first on purpose: only the EDGES can order this.
     system.add_component(name="PAR_C", cls="ConsumerContinuous", flow="q", demand=1.0)

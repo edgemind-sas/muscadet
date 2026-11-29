@@ -66,7 +66,7 @@ class TsaSink(muscadet.ObjFlow):
 
 
 def build_system():
-    system = muscadet.System(name="TsaSys")
+    system = muscadet.engines.pycatshoo.System(name="TsaSys")
 
     for prefix, supply, asked in (
         ("SAT", TSA_SUPPLY, TSA_ASKED),

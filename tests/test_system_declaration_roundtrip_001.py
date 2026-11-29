@@ -73,12 +73,12 @@ def build_by_hand(system):
 @pytest.fixture(scope="module")
 def the_round_trip():
     """Declare, tear the session down, rebuild from the document alone."""
-    original = build_by_hand(muscadet.System(name="RoundTripRef"))
+    original = build_by_hand(muscadet.engines.pycatshoo.System(name="RoundTripRef"))
     declared = json.loads(json.dumps(system_spec(original)))
     original.deleteSys()
     cod3s.terminate_session()
 
-    rebuilt = build_system(declared, system=muscadet.System(name="RoundTripRebuilt"))
+    rebuilt = build_system(declared, system=muscadet.engines.pycatshoo.System(name="RoundTripRebuilt"))
     yield {"system": rebuilt, "declared": declared, "rebuilt": system_spec(rebuilt)}
 
 

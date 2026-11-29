@@ -143,7 +143,7 @@ class CstGhostProbe(muscadet.ObjFlow):
 
 
 def build_system():
-    system = muscadet.System(name="CstSys")
+    system = muscadet.engines.pycatshoo.System(name="CstSys")
 
     system.add_component(name="TANK", cls="CstTank")
     system.add_component(name="PROBE", cls="CstProbe")

@@ -263,7 +263,7 @@ def first_stop_with_mode(trace, comp_name, key):
 
 def run_conflict_scenario(obs):
     """AE8: two guards holding at once, on its own system -- the run aborts."""
-    system = muscadet.System(name="RulesGuardsConflict")
+    system = muscadet.engines.pycatshoo.System(name="RulesGuardsConflict")
 
     system.add_component(name="CONFLICT", cls="Conflicting")
     feed(system, "CONFLICT", "F1", 12.0)
@@ -294,7 +294,7 @@ def run_conflict_scenario(obs):
 
 def build_guard_system():
     """Every guard scenario, in one system driven through a single session."""
-    system = muscadet.System(name="RulesGuardsSys")
+    system = muscadet.engines.pycatshoo.System(name="RulesGuardsSys")
 
     # -- The discrete control signal the guards read (R21)
     system.add_component(name="SW_ON", cls="Switch", on=True)

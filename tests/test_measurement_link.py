@@ -74,7 +74,7 @@ class LoneSensor(Sensor):
 def the_system():
     """Wire one observed tank, one unobserved twin, and drive one session."""
 
-    system = muscadet.System(name="MeasurementSys")
+    system = muscadet.engines.pycatshoo.System(name="MeasurementSys")
 
     system.add_component(name="TOBS", cls="Tank")
     system.add_component(name="TREF", cls="Tank")

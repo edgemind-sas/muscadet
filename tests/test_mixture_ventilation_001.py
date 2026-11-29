@@ -101,7 +101,7 @@ def build(consumer_cls, supply=QH2, h2_init=0.0, room=None, consumer=None):
     room = dict(room or {})
     consumer = dict(consumer or {})
 
-    system = muscadet.System(name="MixtureVentilation")
+    system = muscadet.engines.pycatshoo.System(name="MixtureVentilation")
 
     # Deleted on the way out of a FAILED build: the engine holds one system at a
     # time, so a helper raising half way would make every later test in this
@@ -439,7 +439,7 @@ def test_a_group_naming_something_it_cannot_draw_is_refused():
         (MxNearCapacity, "buffered by a capacity"),
         (MxPassThrough, "also a continuous OUTPUT"),
     ):
-        system = muscadet.System(name="MixtureRefusal")
+        system = muscadet.engines.pycatshoo.System(name="MixtureRefusal")
         try:
             with pytest.raises(ValueError, match=message):
                 system.add_component(name="C", cls=cls.__name__)
@@ -499,7 +499,7 @@ def refused(build_system, message):
 
 def test_a_group_whose_flows_come_from_two_producers_is_refused():
     def make():
-        system = muscadet.System(name="MixtureTwoProducers")
+        system = muscadet.engines.pycatshoo.System(name="MixtureTwoProducers")
         system.add_component(name="S_AIR", cls="SourceContinuous", flow="AIR", rate=Q)
         system.add_component(name="S_H2", cls="SourceContinuous", flow="H2", rate=QH2)
         system.add_component(name="FAN", cls="MxFan")
@@ -512,7 +512,7 @@ def test_a_group_whose_flows_come_from_two_producers_is_refused():
 
 def test_a_group_drawing_a_producer_with_no_volume_is_refused():
     def make():
-        system = muscadet.System(name="MixtureNoVolume")
+        system = muscadet.engines.pycatshoo.System(name="MixtureNoVolume")
         system.add_component(name="S_AIR", cls="SourceContinuous", flow="AIR", rate=Q)
         system.add_component(name="S_H2", cls="SourceContinuous", flow="H2", rate=QH2)
         system.add_component(name="PIPE", cls="MxPipe")
@@ -527,7 +527,7 @@ def test_a_group_drawing_a_producer_with_no_volume_is_refused():
 
 def test_a_group_spanning_two_volumes_of_one_producer_is_refused():
     def make():
-        system = muscadet.System(name="MixtureTwoVolumes")
+        system = muscadet.engines.pycatshoo.System(name="MixtureTwoVolumes")
         system.add_component(name="S_AIR", cls="SourceContinuous", flow="AIR", rate=Q)
         system.add_component(name="S_H2", cls="SourceContinuous", flow="H2", rate=QH2)
         system.add_component(name="TANKS", cls="MxTwoVolumes")
@@ -608,7 +608,7 @@ def test_two_groups_over_disjoint_flows_of_one_volume_are_refused():
     """
 
     def make():
-        system = muscadet.System(name="MixtureTwoGroups")
+        system = muscadet.engines.pycatshoo.System(name="MixtureTwoGroups")
         try:
             system.add_component(name="ROOM", cls="MxThreeRoom")
             system.add_component(name="FAN", cls="MxFan")
@@ -626,7 +626,7 @@ def test_two_groups_over_disjoint_flows_of_one_volume_are_refused():
 
 def test_a_group_whose_flow_is_not_connected_is_refused():
     def make():
-        system = muscadet.System(name="MixtureUnwired")
+        system = muscadet.engines.pycatshoo.System(name="MixtureUnwired")
         system.add_component(name="S_AIR", cls="SourceContinuous", flow="AIR", rate=Q)
         system.add_component(name="ROOM", cls="MxRoom")
         system.add_component(name="FAN", cls="MxFan")
@@ -644,7 +644,7 @@ def test_a_group_whose_flow_is_not_connected_is_refused():
 
 def test_the_kb_machine_ventilates_the_room():
     """MixturePumpContinuous(ports='in') is the extractor, declared in one line."""
-    system = muscadet.System(name="MixtureKB")
+    system = muscadet.engines.pycatshoo.System(name="MixtureKB")
     system.add_component(name="S_AIR", cls="SourceContinuous", flow="AIR", rate=Q)
     system.add_component(name="S_H2", cls="SourceContinuous", flow="H2", rate=QH2)
     system.add_component(name="ROOM", cls="MxRoom")
@@ -670,7 +670,7 @@ def test_the_kb_machine_refuses_to_carry_its_draw_onward():
     """Measured before the refusal landed: a pump at rate 50 behind a load asking
     5 drew 49.16 of air, delivered 5, and 44.16 per unit of time entered no
     balance. A machine that cannot place what it draws destroys it."""
-    system = muscadet.System(name="MixtureKBBoth")
+    system = muscadet.engines.pycatshoo.System(name="MixtureKBBoth")
     try:
         with pytest.raises(ValueError, match="not available"):
             system.add_component(
@@ -685,7 +685,7 @@ def test_the_kb_machine_refuses_to_carry_its_draw_onward():
 
 
 def test_the_kb_machine_refuses_an_unknown_port_shape():
-    system = muscadet.System(name="MixtureKBPorts")
+    system = muscadet.engines.pycatshoo.System(name="MixtureKBPorts")
     try:
         with pytest.raises(ValueError, match="ports must be one of"):
             system.add_component(
@@ -701,7 +701,7 @@ def test_the_kb_machine_refuses_an_unknown_port_shape():
 
 def test_a_group_survives_the_spec_round_trip():
     """A declaration this module cannot dump is a declaration silently lost."""
-    system = muscadet.System(name="MixtureSpec")
+    system = muscadet.engines.pycatshoo.System(name="MixtureSpec")
     try:
         comp = muscadet.build_component(
             system,

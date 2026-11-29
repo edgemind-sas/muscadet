@@ -145,7 +145,7 @@ class RolRateSensor(muscadet.ObjFlow):
 
 def run_controller_on_a_rate_scenario(obs):
     """A controller thresholds an observed RATE and drives its producer."""
-    system = muscadet.System(name="RateObsLoopControllerRate")
+    system = muscadet.engines.pycatshoo.System(name="RateObsLoopControllerRate")
 
     system.add_component(
         name="CR_SRC", cls="SourceContinuous", flow="q", rate=ROL_RATE, control="run"
@@ -187,7 +187,7 @@ def run_controller_on_a_rate_scenario(obs):
 
 def run_controller_on_a_level_scenario(obs):
     """The sanctioned montage: observe a LEVEL, drive the source filling it."""
-    system = muscadet.System(name="RateObsLoopControllerLevel")
+    system = muscadet.engines.pycatshoo.System(name="RateObsLoopControllerLevel")
 
     system.add_component(
         name="CL_SRC", cls="SourceContinuous", flow="q", rate=ROL_RATE, control="fill"
@@ -233,7 +233,7 @@ def run_controller_on_a_level_scenario(obs):
 
 def run_direct_comparison_scenario(obs):
     """The refusal already in place, over a continuous INPUT."""
-    system = muscadet.System(name="RateObsLoopDirectComparison")
+    system = muscadet.engines.pycatshoo.System(name="RateObsLoopDirectComparison")
 
     system.add_component(name="DC_SRC", cls="RolGatedSource")
     system.add_component(name="DC_GATE", cls="RolRateGate")
@@ -248,7 +248,7 @@ def run_direct_comparison_scenario(obs):
 
 def run_sensor_on_a_rate_scenario(obs):
     """The same threshold as the direct one, reached over an observation link."""
-    system = muscadet.System(name="RateObsLoopSensorRate")
+    system = muscadet.engines.pycatshoo.System(name="RateObsLoopSensorRate")
 
     system.add_component(name="SR_SRC", cls="RolGatedSource")
     system.add_component(
@@ -273,7 +273,7 @@ def run_republished_rate_scenario(obs):
     indistinguishable from a capacity's, and what it reads is a rate all the
     same.
     """
-    system = muscadet.System(name="RateObsLoopRepublished")
+    system = muscadet.engines.pycatshoo.System(name="RateObsLoopRepublished")
 
     system.add_component(
         name="RP_SRC", cls="SourceContinuous", flow="q", rate=ROL_RATE, control="run"
@@ -332,7 +332,7 @@ def run_open_chain_scenario(obs):
       part of the observed rate;
     * a controller observing a rate and publishing a reading, full stop.
     """
-    system = muscadet.System(name="RateObsLoopOpenChain")
+    system = muscadet.engines.pycatshoo.System(name="RateObsLoopOpenChain")
 
     system.add_component(name="OC_SRC", cls="SourceContinuous", flow="q", rate=ROL_RATE)
     system.add_component(

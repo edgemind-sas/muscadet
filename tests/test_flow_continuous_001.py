@@ -65,7 +65,7 @@ def the_system():
             self.add_flow_continuous_in(name="q")
             self.add_flow_continuous_out(name="q", var_fed_default=1.0)
 
-    system = muscadet.System(name="Sys")
+    system = muscadet.engines.pycatshoo.System(name="Sys")
 
     # -- Scenario: a non-integer real round-trips between two components
     system.add_component(name="SRC", cls="CSource", rate=2.5)

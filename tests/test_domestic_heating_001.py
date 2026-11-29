@@ -221,7 +221,7 @@ class DhwTank(muscadet.ObjFlow):
 
 
 def build_system(with_backup=True):
-    system = muscadet.System(name="DhwSys")
+    system = muscadet.engines.pycatshoo.System(name="DhwSys")
 
     system.add_component(
         name="GRID_PUMP", cls="SourceContinuous", flow="elec", rate=PUMP_ELECTRIC

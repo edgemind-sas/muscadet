@@ -114,7 +114,7 @@ PAIRS = {1.0: ("VT1", "VP1"), UNCERTAIN_PROB: ("VTU", "VPU")}
 
 def build():
     """One system for both cases: PyCATSHOO holds one system at a time."""
-    system = muscadet.System(name="InstBeforeTempo")
+    system = muscadet.engines.pycatshoo.System(name="InstBeforeTempo")
     system.add_component(name="D", cls="Demand")
     for prob, (tempo, plain) in PAIRS.items():
         system.add_component(name=tempo, cls="ValveTempo")

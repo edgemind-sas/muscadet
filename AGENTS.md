@@ -29,6 +29,8 @@ or old models using compatibility aliases.
   mixture draws.
 - `muscadet/engines/pycatshoo/ordering.py`: graph reconstruction, algebraic-cycle diagnostics,
   loop detection, and unique PDMP equation ordering.
+- `muscadet/system.py`: the system DECLARATION (`muscadet.System`). It records
+  a model and writes its document, and holds no engine object.
 - `muscadet/engines/pycatshoo/live_system.py`: system lifecycle, shared pre-run preparation, PDMP
   manager ownership, model freezing, and connection helpers.
 - `muscadet/declare.py`: the declaration document and its checks. Its
