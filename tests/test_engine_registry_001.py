@@ -141,8 +141,38 @@ class TestMuscadetNeverImportsAnEngine:
         "pydantic",
     }
 
+    #: The engines muscadet translates for without carrying them: each is
+    #: imported by its own translator package, and by nothing else of muscadet.
+    TRANSLATED_ENGINES = {"pyraichu": Path("engines") / "raichu"}
+
     def _sources(self):
         return sorted(Path(muscadet.__file__).parent.rglob("*.py"))
+
+    def _is_translator_import(self, name, path):
+        package = self.TRANSLATED_ENGINES.get(name)
+        if package is None:
+            return False
+        home = Path(muscadet.__file__).parent / package
+        return home in path.parents
+
+    def test_an_engine_is_imported_by_its_translator_alone(self):
+        strays = []
+        for path in self._sources():
+            tree = ast.parse(path.read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom) and not node.level and node.module:
+                    names = [node.module]
+                elif isinstance(node, ast.Import):
+                    names = [alias.name for alias in node.names]
+                else:
+                    continue
+                for name in names:
+                    head = name.split(".")[0]
+                    if head in self.TRANSLATED_ENGINES and not self._is_translator_import(
+                        head, path
+                    ):
+                        strays.append((head, str(path)))
+        assert not strays, f"an engine is imported outside its translator: {strays}"
 
     def test_its_imports_stay_within_its_declared_dependencies(self):
         modules = {}
@@ -152,10 +182,14 @@ class TestMuscadetNeverImportsAnEngine:
                 if isinstance(node, ast.ImportFrom):
                     if node.level or not node.module:
                         continue  # relative: muscadet importing itself
-                    modules.setdefault(node.module.split(".")[0], path.name)
+                    names = [node.module.split(".")[0]]
                 elif isinstance(node, ast.Import):
-                    for alias in node.names:
-                        modules.setdefault(alias.name.split(".")[0], path.name)
+                    names = [alias.name.split(".")[0] for alias in node.names]
+                else:
+                    continue
+                for name in names:
+                    if not self._is_translator_import(name, path):
+                        modules.setdefault(name, path.name)
 
         forbidden = {
             name: where

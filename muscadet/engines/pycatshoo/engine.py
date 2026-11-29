@@ -89,6 +89,7 @@ def register() -> None:
         replace=True,
         component_builders=COMPONENT_BUILDERS,
         component_classes=live_component_classes,
+        translator=__name__,
     )
 
 

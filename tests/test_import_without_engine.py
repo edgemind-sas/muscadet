@@ -220,7 +220,19 @@ def test_a_foreign_mode_class_is_refused_where_no_engine_can_resolve_it():
 
 def test_the_engine_free_part_of_the_suite_runs_without_the_engine():
     result = subprocess.run(
-        [sys.executable, "-m", "pytest", "--no-engine", "-q", "-p", "no:cacheprovider"],
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "--no-engine",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            # The engine-free tests proper. ``--no-engine`` also collects the
+            # tests of the RAICHU translator, which carry skips of their own
+            # and are run once, by the suite itself.
+            "tests/engine_free",
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,

@@ -1,9 +1,10 @@
 name: tests (no engine)
 
-# Runs the engine-free part of the suite: PyCATSHOO is proprietary and cannot
-# be installed here, which is exactly the machine this job stands for. It
-# proves that muscadet installs, imports, checks a declaration and parses a
-# platform export without any engine.
+# Runs the part of the suite that needs no PyCATSHOO: PyCATSHOO is proprietary
+# and cannot be installed here, which is exactly the machine this job stands
+# for. It proves that muscadet installs, imports, checks a declaration and
+# parses a platform export without any engine, and it runs the tests of the
+# RAICHU translator, whose engine is a public wheel `uv sync` installs.
 #
 # The full suite needs PyCATSHOO and runs on the maintainer's machine before
 # every merge (CONVENTIONS.md, "Delivery").

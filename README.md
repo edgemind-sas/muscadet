@@ -2750,6 +2750,39 @@ the sequence, and a grid point is not in it, so the session returns to its
 start rather than to the previous observation. The TUI refuses the key after
 a playback and points at reset.
 
+## The engines muscadet translates for
+
+muscadet carries one translator per engine, under `muscadet/engines/`, and
+registers each of them itself:
+
+| name | engine | what has to be installed |
+|---|---|---|
+| `pycatshoo` | PyCATSHOO | the PyCATSHOO native library, found through `PYTHONPATH` and `LD_LIBRARY_PATH` |
+| `raichu` | RAICHU | the `pyraichu` wheel, from RAICHU's public releases |
+
+Neither is a dependency: muscadet declares and checks a model with no engine at
+all, and a run that names an engine absent from the machine is refused by name.
+
+```python
+import muscadet.engine
+
+muscadet.engine.registered_engines()        # ('pycatshoo', 'raichu') where both are installed
+system.simulate(params, engine="raichu")
+```
+
+The RAICHU translator writes the declared model as a native RAICHU model and
+hands it to the engine. That is all it does: the engine is RAICHU's own, and
+nothing of it lives here.
+
+An engine may spell a variable otherwise than muscadet does. What reads a
+session in muscadet's vocabulary asks the engine rather than restating its
+naming:
+
+```python
+muscadet.engine.engine_variable_names("raichu", declaration["components"]["TANK"])
+# {"tank_qty_q": "tank_content_q", ...}   muscadet's name -> the engine's
+```
+
 ## Engine conformance: where an engine does it otherwise
 
 muscadet is a modelling interface over more than one engine, and it decides
