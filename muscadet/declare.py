@@ -101,7 +101,6 @@ import inspect
 import operator
 import typing
 
-import cod3s
 import cod3s.specs.mode_law
 import pydantic
 from cod3s.specs.conditions import sanitize_cond_format
@@ -1294,8 +1293,8 @@ def _mode_class(clsname, where):
 
     A class cod3s ships is read off :data:`SHIPPED_MODE_CLASSES`, and the
     class itself is then returned as None. Any other name is resolved the way
-    ``PycComponent.from_dict`` resolves a ``cls``, through the live subclass
-    tree, so a mode class defined by a modeller is found without muscadet
+    an engine resolves a ``cls``, through the live subclass tree the engine
+    registered (:func:`muscadet.engine.engine_component_classes`), so a mode class defined by a modeller is found without muscadet
     listing it. That lookup needs the engine: without one it is refused with
     :class:`ModeClassUnresolvedError`.
     """
@@ -1308,9 +1307,10 @@ def _mode_class(clsname, where):
     if family is not None:
         return None, dict(MODE_VOCABULARIES)[family]
 
-    try:
-        known = {cls.__name__: cls for cls in cod3s.PycComponent.get_subclasses()}
-    except ImportError as error:
+    from .engine import engine_component_classes
+
+    known = engine_component_classes()
+    if known is None:
         # No engine here, so no live tree to look a foreign class up in. Said
         # as such: the class may well exist where the engine does.
         raise ModeClassUnresolvedError(
@@ -1318,7 +1318,7 @@ def _mode_class(clsname, where):
             f"({', '.join(sorted(SHIPPED_MODE_CLASSES))}), and a class defined "
             f"elsewhere is resolved through the engine, which is not "
             f"installed here"
-        ) from error
+        )
     cls = known.get(str(clsname))
 
     if cls is None:

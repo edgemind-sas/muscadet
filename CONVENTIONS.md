@@ -53,6 +53,10 @@
   replaces it. A kind handed to the engine is tested through the translator
   (`tests/engines_pycatshoo/`); a test that needs a live class of that kind
   derives it from the translator's own class
+- The body of muscadet reads `cod3s.specs` and `cod3s.results`, and nothing
+  else of cod3s: what runs a model is read under `muscadet/engines/`. A name
+  the body needs from the engine side is asked of the registered engines
+  (`muscadet.engine`), never imported
 - `muscadet.System` is the declaration of a system; the live system of an
   engine is named from its translator (`muscadet.engines.pycatshoo.System`). A
   test that reads the engine state, steps a session or deletes the system is
