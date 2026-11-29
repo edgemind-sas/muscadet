@@ -4,6 +4,29 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
+## 6.14.0 (2026-11-29)
+
+- The body of muscadet imports the schemas and the results of cod3s
+  (`cod3s.specs`, `cod3s.results`) and no other name of it. What runs a model
+  on PyCATSHOO is named by the engine translators alone
+  (`muscadet/engines/`), and a guard refuses any other reader. (Importing
+  any part of cod3s still loads its execution layer where PyCATSHOO is
+  installed: that is cod3s's own package root.)
+- `Rule`, `RuleOperand` and `RuleSet` are written on the declarative base
+  cod3s serves among its schemas (`cod3s.specs.ObjCOD3S`, cod3s 1.27.0). It
+  is the class they were written on: nothing changes for a rule.
+- A mode class muscadet does not list (a class a modeller wrote) is resolved
+  through `muscadet.engine.engine_component_classes`: the live subclass tree
+  of PyCATSHOO, asked of muscadet's own translator wherever the engine is
+  installed, then the classes any other registered engine declares
+  (`register_engine(..., component_classes=...)`). Such a class is found as
+  before where the engine is installed, and refused by name where it is not.
+- `muscadet.engine.EngineNotAvailableError` and `is_missing_engine` are
+  muscadet's own. An engine-bound name of muscadet reached without PyCATSHOO
+  raises that error; it is an `ImportError` naming PyCATSHOO, as before, and
+  no longer the class of the same name cod3s defines.
+- cod3s is pinned to 1.27.0.
+
 ## 6.13.0 (2026-11-29)
 
 - `muscadet.System` is now a declaration (`muscadet.system`), and loads

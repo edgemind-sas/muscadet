@@ -218,6 +218,11 @@ class Engine(pydantic.BaseModel):
         default_factory=dict
     )
 
+    #: The component classes this engine defines beyond the ones muscadet
+    #: lists, by name: what resolves the ``cls`` of a mode a modeller wrote a
+    #: class for. None when the engine resolves none.
+    component_classes: Optional[Callable[[], Dict[str, Any]]] = None
+
     def run(self, kind: str, spec: dict, *args, **kwargs) -> Any:
         """Hand ``spec`` to the runner for ``kind``, or say why there is none."""
         if kind not in RUN_KINDS:
@@ -256,6 +261,7 @@ def register_engine(
     description: str = "",
     replace: bool = False,
     component_builders: Optional[Dict[str, Callable[..., Any]]] = None,
+    component_classes: Optional[Callable[[], Dict[str, Any]]] = None,
 ) -> Engine:
     """Register an engine under ``name``, and return what was registered.
 
@@ -292,6 +298,7 @@ def register_engine(
         isimu_start=isimu_start,
         description=description,
         component_builders=dict(component_builders or {}),
+        component_classes=component_classes,
     )
     _ENGINES[name] = engine
     return engine
@@ -410,6 +417,72 @@ def find_component_builder(name: str, kind: str) -> Optional[Callable[..., Any]]
         if str(name) in _DISCOVERY_FAILURES:
             raise
         return None
+
+
+def engine_component_classes() -> Optional[Dict[str, Any]]:
+    """The component classes the registered engines define, by name.
+
+    The live subclass tree of the reference engine, where it is installed,
+    and the classes any other registered engine declares. ``None`` when
+    there is neither: there is then nowhere to look a class up that muscadet
+    does not list itself, which is the case on a machine where no engine is
+    installed.
+    """
+    discover_engines()
+    found: Optional[Dict[str, Any]] = None
+    for engine in _ENGINES.values():
+        if engine.component_classes is not None and engine.name != REFERENCE_ENGINE:
+            found = {**(found or {}), **engine.component_classes()}
+    own = _reference_component_classes()
+    if own is not None:
+        # Last, so that no other engine takes over a name of the reference
+        # engine's tree.
+        found = {**(found or {}), **own}
+    return found
+
+
+def _reference_component_classes() -> Optional[Dict[str, Any]]:
+    """The live classes of the reference engine, or ``None`` where it is absent.
+
+    Asked of muscadet's own translator, whatever the registry holds: a class
+    a modeller wrote exists as soon as the engine is installed, whether or not
+    its translator is registered at that moment (a caller unregistered it, a
+    copy of muscadet carries no entry-point metadata).
+    """
+    try:
+        translator = importlib.import_module("muscadet.engines.pycatshoo.engine")
+        return translator.live_component_classes()
+    except ImportError as error:
+        if is_missing_engine(error):
+            return None
+        raise
+
+
+class EngineNotAvailableError(ImportError):
+    """A name that drives an engine was reached where the engine is not installed."""
+
+
+#: The Python module whose absence means "PyCATSHOO is not installed".
+_NATIVE_MODULE = "Pycatshoo"
+
+
+def is_missing_engine(error: BaseException) -> bool:
+    """Whether ``error`` reports that PyCATSHOO is NOT INSTALLED.
+
+    Only the absence counts: a ``ModuleNotFoundError`` for the native module,
+    reached directly or as the cause of the error a library raised in its
+    place. An engine that is installed and fails to load is a broken install,
+    and that error propagates.
+    """
+    seen = set()
+    while error is not None and id(error) not in seen:
+        seen.add(id(error))
+        if isinstance(error, EngineNotAvailableError):
+            return True
+        if isinstance(error, ModuleNotFoundError) and error.name == _NATIVE_MODULE:
+            return True
+        error = error.__cause__
+    return False
 
 
 def discover_engines(force: bool = False) -> Tuple[str, ...]:

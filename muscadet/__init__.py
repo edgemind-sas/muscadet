@@ -186,7 +186,7 @@ def _engine_import(module, name):
     try:
         return importlib.import_module(f".{module}", __name__)
     except ImportError as error:
-        from cod3s.pycatshoo import EngineNotAvailableError, is_missing_engine
+        from .engine import EngineNotAvailableError, is_missing_engine
 
         if is_missing_engine(error) and not isinstance(error, EngineNotAvailableError):
             raise EngineNotAvailableError(
@@ -261,7 +261,7 @@ def __dir__():
 
 def _load_execution_layer():
     """Bind the whole execution layer now. False when PyCATSHOO is missing."""
-    from cod3s.pycatshoo import is_missing_engine
+    from .engine import is_missing_engine
 
     try:
         # The live system first: where the engine is missing, the load stops

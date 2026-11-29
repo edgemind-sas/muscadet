@@ -102,8 +102,8 @@ import operator
 import re
 import typing
 
-import cod3s
 import pydantic
+from cod3s.specs.base import ObjCOD3S
 
 from .common import entity_label
 
@@ -420,7 +420,7 @@ def normalise_boolean_operand(
     return BOOLEAN_OPERATORS[bool(negate)], BOOLEAN_THRESHOLD, False
 
 
-class RuleOperand(cod3s.ObjCOD3S):
+class RuleOperand(ObjCOD3S):
     """One operand of a rule guard.
 
     Either a boolean operand -- the ``var_fed`` state of a flow, optionally
@@ -517,7 +517,7 @@ class RuleOperand(cod3s.ObjCOD3S):
         return self.to_expression()
 
 
-class Rule(cod3s.ObjCOD3S):
+class Rule(ObjCOD3S):
     """One transformation rule: a guard, a ``cons`` map and a ``prod`` map."""
 
     name: typing.Optional[str] = pydantic.Field(
@@ -737,7 +737,7 @@ def rule_production(rule: Rule, scale: float) -> typing.Dict[str, float]:
     return {name: coefficient * scale for name, coefficient in rule.prod.items()}
 
 
-class RuleSet(cod3s.ObjCOD3S):
+class RuleSet(ObjCOD3S):
     """An ordered set of transformation rules declared on a component."""
 
     name: str = pydantic.Field(..., description="Rule set name")

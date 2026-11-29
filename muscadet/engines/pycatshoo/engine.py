@@ -88,7 +88,15 @@ def register() -> None:
         description="PyCATSHOO, through muscadet's own translator",
         replace=True,
         component_builders=COMPONENT_BUILDERS,
+        component_classes=live_component_classes,
     )
+
+
+def live_component_classes() -> dict:
+    """The component classes PyCATSHOO holds, by name: the live subclass tree."""
+    import cod3s
+
+    return {cls.__name__: cls for cls in cod3s.PycComponent.get_subclasses()}
 
 
 def simulate(

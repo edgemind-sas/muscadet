@@ -24,9 +24,7 @@ PACKAGE = pathlib.Path(__file__).resolve().parents[2] / "muscadet"
 
 #: Where a class descends from a cod3s or PyCATSHOO base, and the family it
 #: leaves with.
-STILL_LIVE = {
-    "rules.py": "rule declarations, on the declarative base cod3s still carries",
-}
+STILL_LIVE = {}
 
 #: The translators: where a live class belongs.
 TRANSLATORS = "engines/"
@@ -107,7 +105,9 @@ def test_the_guard_sees_the_live_classes_it_is_about():
     """Never satisfied for want of anything to read."""
     assert {"FlowIn", "Capacity", "build_system"} <= _engine_exports()
     assert "System" not in _engine_exports()
-    assert "RuleSet" in _modules_with_a_live_class()["rules.py"]
+    # The rule declarations are written on the declarative base cod3s serves
+    # among its schemas, which is no engine base.
+    assert "rules.py" not in _modules_with_a_live_class()
     assert "System" not in _modules_with_a_live_class().get("system.py", [])
     assert (PACKAGE / TRANSLATORS / "pycatshoo" / "live_system.py").exists()
 
