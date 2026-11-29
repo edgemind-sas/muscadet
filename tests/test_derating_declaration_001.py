@@ -59,7 +59,7 @@ class DdSink(muscadet.ObjFlow):
 
 def outside_mode_system(name):
     """The issue's model: a source derated by a mode declared outside it."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     src = system.add_component(cls="DdSource", name="Src")
     system.add_component(cls="DdSink", name="Snk")
     system.connect_flow(source="Src", target="Snk", flow_name="q")
@@ -101,7 +101,7 @@ def test_an_outside_derating_round_trips_through_the_declaration():
     # The mode does cut the output: otherwise the comparison below says nothing.
     assert direct == pytest.approx([DD_DEMAND, 0.0, DD_DEMAND])
 
-    rebuilt = muscadet.System(name="DdRebuilt")
+    rebuilt = muscadet.engines.pycatshoo.System(name="DdRebuilt")
     try:
         build_system(document, system=rebuilt)
         assert "M_derating_q" in [
@@ -121,7 +121,7 @@ def test_an_outside_derating_round_trips_through_the_declaration():
 
 def test_a_derating_a_declared_mode_allocates_itself_is_not_written():
     """The mode recreates it; writing it too would change every stored spec."""
-    system = muscadet.System(name="DdOwnMode")
+    system = muscadet.engines.pycatshoo.System(name="DdOwnMode")
     try:
         src = system.add_component(cls="DdSource", name="Src")
         src.add_delay_failure_mode(
@@ -148,7 +148,7 @@ def test_a_preallocated_derating_a_declared_mode_reuses_is_not_written(
     Either order: the platform pre-allocates before the mode exists, a
     hand-written model may well allocate after.
     """
-    system = muscadet.System(name=f"DdPrealloc{preallocated_first}")
+    system = muscadet.engines.pycatshoo.System(name=f"DdPrealloc{preallocated_first}")
     try:
         src = system.add_component(cls="DdSource", name="Src")
         if preallocated_first:
@@ -173,7 +173,7 @@ def test_a_preallocated_derating_a_declared_mode_reuses_is_not_written(
 
 def test_a_mode_owned_pair_left_out_of_the_spec_comes_back_on_the_rebuild():
     """Left out is only safe if the mode really recreates the variable."""
-    system = muscadet.System(name="DdOwnedRebuild")
+    system = muscadet.engines.pycatshoo.System(name="DdOwnedRebuild")
     try:
         src = system.add_component(cls="DdSource", name="Src")
         src.add_derating("wear", "q")
@@ -187,7 +187,7 @@ def test_a_mode_owned_pair_left_out_of_the_spec_comes_back_on_the_rebuild():
     finally:
         system.deleteSys()
 
-    rebuilt = muscadet.System(name="DdOwnedRebuilt")
+    rebuilt = muscadet.engines.pycatshoo.System(name="DdOwnedRebuilt")
     try:
         comp = build_component(rebuilt, spec)
         assert "wear" in comp.flows_out["q"].derating
@@ -215,7 +215,7 @@ def test_the_section_is_replayed_before_a_mode_naming_its_variable():
             }
         ],
     }
-    system = muscadet.System(name="DdOrder")
+    system = muscadet.engines.pycatshoo.System(name="DdOrder")
     try:
         comp = build_component(system, spec)
         assert component_spec(comp)["deratings"] == [{"mode": "M", "flow": "q"}]
@@ -237,7 +237,7 @@ def test_the_format_version_records_the_section():
 
 
 def test_a_component_with_no_derating_writes_no_section():
-    system = muscadet.System(name="DdBare")
+    system = muscadet.engines.pycatshoo.System(name="DdBare")
     try:
         spec = component_spec(system.add_component(cls="DdSource", name="Src"))
     finally:
@@ -271,7 +271,7 @@ def test_an_entry_naming_no_continuous_output_is_refused_naming_the_component():
         "cls": "DdSource",
         "deratings": [{"mode": "M", "flow": "nope"}],
     }
-    system = muscadet.System(name="DdRefused")
+    system = muscadet.engines.pycatshoo.System(name="DdRefused")
     try:
         with pytest.raises(ComponentSpecError) as excinfo:
             build_component(system, spec)

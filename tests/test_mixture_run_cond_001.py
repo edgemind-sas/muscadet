@@ -149,7 +149,7 @@ class McRateWatcher(muscadet.ObjFlow):
 
 def build(name, fan_cls, sources=True):
     """Sources, room and fan, wired. The caller deletes the system."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     try:
         if sources:
             system.add_component(
@@ -376,7 +376,7 @@ class McCrossedFans(muscadet.ObjFlow):
 def test_machines_commanded_on_each_others_draw_are_refused():
     """Review finding: each decides within one instant what the other reads,
     and the answer used to follow the declaration order."""
-    system = muscadet.System(name="MixtureRunCrossed")
+    system = muscadet.engines.pycatshoo.System(name="MixtureRunCrossed")
     try:
         system.add_component(name="R1", cls="McTwoRooms", flow="A1")
         system.add_component(name="R2", cls="McTwoRooms", flow="A2")
@@ -419,7 +419,7 @@ def test_a_command_survives_the_spec_round_trip():
     finally:
         system.deleteSys()
 
-    system = muscadet.System(name="MixtureRunRebuilt")
+    system = muscadet.engines.pycatshoo.System(name="MixtureRunRebuilt")
     try:
         comp = muscadet.build_component(system, spec)
         rebuilt = muscadet.component_spec(comp)
@@ -430,7 +430,7 @@ def test_a_command_survives_the_spec_round_trip():
 
 def test_an_uncommanded_group_writes_no_command_into_its_spec():
     """The bytes of every group spec stored before the field existed stay put."""
-    system = muscadet.System(name="MixtureRunBare")
+    system = muscadet.engines.pycatshoo.System(name="MixtureRunBare")
     try:
         comp = muscadet.build_component(
             system,

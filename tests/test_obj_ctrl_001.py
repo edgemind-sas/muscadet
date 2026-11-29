@@ -94,7 +94,7 @@ def obs():
     """Build the two montages, drive one session, record what it produced."""
     observations = {}
 
-    system = muscadet.System(name="ObjCtrl001")
+    system = muscadet.engines.pycatshoo.System(name="ObjCtrl001")
 
     # -- Montage 1: the controlled loop. A source gated on a discrete control
     # port, the tank it fills, the consumer draining it, and the controller

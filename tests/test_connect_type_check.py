@@ -98,7 +98,7 @@ def the_system():
                 var_prod_default=True,
             )
 
-    system = muscadet.System(name="SysConnectTypeCheck")
+    system = muscadet.engines.pycatshoo.System(name="SysConnectTypeCheck")
 
     # -- AE19: continuous output -> same-named discrete input
     system.add_component(name="CONT_OUT", cls="ContOut")

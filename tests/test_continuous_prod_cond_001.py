@@ -347,7 +347,7 @@ def stop_at(trace, date):
 
 def build_cpc_system():
     """Every gated output, in one system driven through one session."""
-    system = muscadet.System(name="CpcSys")
+    system = muscadet.engines.pycatshoo.System(name="CpcSys")
 
     # -- a control signal that drops at CPC_SWITCH_DATE
     system.add_component(name="SW", cls="CpcSwitch")
@@ -582,7 +582,7 @@ def test_both_declaration_doors_resolve_the_operand_to_a_flow():
     string it was written as and the gate read nothing. Both doors are checked
     on the SAME condition, which is the only way the asymmetry shows.
     """
-    system = muscadet.System(name="CpcDoors")
+    system = muscadet.engines.pycatshoo.System(name="CpcDoors")
     try:
         system.add_component(name="KW", cls="CpcCommanded")
         system.add_component(name="DICT", cls="CpcInhibited")
@@ -614,7 +614,7 @@ def test_a_loop_closed_through_a_gated_continuous_output_is_refused():
     The model then builds, chatters at a period set by the integration step,
     and a study silently never finishes rather than being refused.
     """
-    system = muscadet.System(name="CpcLoop")
+    system = muscadet.engines.pycatshoo.System(name="CpcLoop")
     error = None
     started = False
     try:
@@ -640,7 +640,7 @@ def test_a_loop_closed_through_a_gated_continuous_output_is_refused():
 
 def test_a_gated_continuous_output_gates_production_on_its_condition():
     """The predicate itself, read directly: the third way must answer True."""
-    system = muscadet.System(name="CpcGates")
+    system = muscadet.engines.pycatshoo.System(name="CpcGates")
     try:
         system.add_component(name="LSRC", cls="CpcLoopSource")
 
@@ -659,7 +659,7 @@ def test_a_gated_continuous_output_survives_a_declaration_round_trip():
     list of closures is what "something no mapping can carry" means, which is
     why the cache is a private attribute rather than a field.
     """
-    system = muscadet.System(name="CpcRoundTrip")
+    system = muscadet.engines.pycatshoo.System(name="CpcRoundTrip")
     try:
         system.add_component(name="RT", cls="CpcCommanded")
         comp = system.comp["RT"]
@@ -691,7 +691,7 @@ def test_the_kwargs_door_does_not_copy_what_it_normalises():
     neither the parameter nor the flow, and silently gave a shared Profile a
     copy of its own. The door normalises the condition and nothing else.
     """
-    system = muscadet.System(name="CpcNoCopy")
+    system = muscadet.engines.pycatshoo.System(name="CpcNoCopy")
     try:
         system.add_component(name="MB", cls="CpcMethodBound")
         flow = system.comp["MB"].flows_out["p"]
@@ -720,7 +720,7 @@ def test_a_continuous_output_seeds_the_flow_indexed_walk():
     the gated continuous ``g``. A fixpoint blind to that middle hop returns
     nothing and the chain breaks one step from its end.
     """
-    system = muscadet.System(name="CpcSeedFlow")
+    system = muscadet.engines.pycatshoo.System(name="CpcSeedFlow")
     try:
         system.add_component(name="RLY", cls="CpcRelay")
         comp = system.comp["RLY"]
@@ -747,7 +747,7 @@ def test_a_continuous_output_seeds_the_observation_walk():
     output reaches the observed producer. What a rule guard drives is therefore
     unchanged, which is what the test above still pins.
     """
-    system = muscadet.System(name="CpcSeedObs")
+    system = muscadet.engines.pycatshoo.System(name="CpcSeedObs")
     try:
         system.add_component(name="THR", cls="CpcThrottle")
         comp = system.comp["THR"]

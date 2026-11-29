@@ -86,7 +86,7 @@ class UniformProbeTarget(muscadet.ObjFlow):
         self.add_flow(dict(cls="FlowOut", name="f", var_prod_default=True))
 
 
-system = muscadet.System(name="UniformReadBack")
+system = muscadet.engines.pycatshoo.System(name="UniformReadBack")
 system.add_component(name="A", cls="UniformProbeTarget")
 mode = system.add_component(
     cls="ObjMode2S",

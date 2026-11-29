@@ -34,7 +34,7 @@ def the_system():
             super().add_flows(**kwargs)
             self.add_flow(dict(cls="FlowIn", name="f1"))
 
-    system = muscadet.System(name="Sys")
+    system = muscadet.engines.pycatshoo.System(name="Sys")
     system.add_component(name="CA", cls="CompA")
     system.add_component(name="CB", cls="CompB")
     system.add_component(name="CC", cls="CompC")

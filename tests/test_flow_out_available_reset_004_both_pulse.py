@@ -91,7 +91,7 @@ def _add_pulse(comp, tag, rate, set_value):
 
 @pytest.fixture(scope="module")
 def the_run():
-    system = muscadet.System(name="BothPulseSys")
+    system = muscadet.engines.pycatshoo.System(name="BothPulseSys")
     comp = system.add_component(name="Xc", cls="PersistentPulseComp")
     _add_pulse(comp, "dp", LAMBDA_DET, True)  # detection: set-pulse
     _add_pulse(comp, "rp", MU_REPAIR, False)  # repair: clear-pulse
@@ -138,7 +138,7 @@ class XComp(muscadet.ObjFlow):
                            var_fed_available_out_init=False,
                            var_fed_available_out_reset=False))
 
-system = muscadet.System(name="LevelClamp")
+system = muscadet.engines.pycatshoo.System(name="LevelClamp")
 comp = system.add_component(name="Xc", cls="XComp")
 # STANDING detection clamp True (level writer, up while `active`)
 comp.add_atm2states(name="dem", st1="idle", st2="active", init_st2=False,

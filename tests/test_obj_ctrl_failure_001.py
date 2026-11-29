@@ -391,7 +391,7 @@ def obs():
     """Build the three montages, drive one session, then run the indicators."""
     observations = {}
 
-    system = muscadet.System(name="ObjCtrlFailure001")
+    system = muscadet.engines.pycatshoo.System(name="ObjCtrlFailure001")
 
     watched, restore_watched = record_watched_automata(system)
 

@@ -27,7 +27,7 @@ import muscadet.kb.datacenter as dc
 # System building
 # ===============
 # System init
-my_rbd = muscadet.System(name="Server RBD")
+my_rbd = muscadet.engines.pycatshoo.System(name="Server RBD")
 
 # Add components
 my_rbd.add_component(cls="Generator", name="S1")

@@ -340,7 +340,7 @@ class ObjCtrl(cod3s.PycComponent):
 
     Built like :class:`muscadet.ObjLogicGate` -- straight off the cod3s
     component, message boxes mounted by hand -- and connected like it, through
-    the raw :meth:`muscadet.System.connect`.
+    the raw :meth:`muscadet.engines.pycatshoo.live_system.System.connect`.
 
     Examples
     --------
@@ -587,9 +587,9 @@ class ObjCtrl(cod3s.PycComponent):
     def measurements_in(self) -> dict[str, MeasurementIn]:
         """The observation inputs, under the name the system resolves them by.
 
-        :meth:`muscadet.System.measurement_observer` answers a measurement link
+        :meth:`muscadet.engines.pycatshoo.live_system.System.measurement_observer` answers a measurement link
         from this collection, and it is what makes the constituent diagnostic
-        of :meth:`muscadet.System.check_measurement_constituents` reach a
+        of :meth:`muscadet.engines.pycatshoo.live_system.System.check_measurement_constituents` reach a
         controller: an input asking for a constituent its publisher does not
         hold is then told what that publisher does hold, instead of failing at
         the engine on a missing alias.
@@ -1680,7 +1680,7 @@ class ObjCtrl(cod3s.PycComponent):
         one is worth having because it names the connection that broke the cap,
         which a refusal raised at the first run cannot do.
 
-        Called by :meth:`muscadet.System.connect` BEFORE the connection is
+        Called by :meth:`muscadet.engines.pycatshoo.live_system.System.connect` BEFORE the connection is
         made, so a refused model keeps the wiring it had.
         """
         name = self.interface_boxes.get(box)
@@ -1696,7 +1696,7 @@ class ObjCtrl(cod3s.PycComponent):
         """Declare every aggregation kink this controller carries (R41).
 
         Called once per engine system, from
-        :meth:`muscadet.System.prerun_step`, and it has to be called there
+        :meth:`muscadet.engines.pycatshoo.live_system.System.prerun_step`, and it has to be called there
         rather than at declaration: the number of sources is a property of the
         WIRING, and no connection exists yet when an input is declared.
 

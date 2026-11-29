@@ -245,7 +245,7 @@ class McVoter(muscadet.ObjFlow):
 
 def build_system():
     """One observed tank with its instruments and voters, one unobserved twin."""
-    system = muscadet.System(name="McCombineSys")
+    system = muscadet.engines.pycatshoo.System(name="McCombineSys")
 
     for tank, feed in (("TOBS", "FOBS"), ("TREF", "FREF")):
         system.add_component(name=tank, cls="McTank")

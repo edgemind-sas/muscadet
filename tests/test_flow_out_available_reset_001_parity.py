@@ -48,7 +48,7 @@ class LegacyFlowComp(muscadet.ObjFlow):
 
 @pytest.fixture(scope="module")
 def the_system():
-    system = muscadet.System(name="ParitySys")
+    system = muscadet.engines.pycatshoo.System(name="ParitySys")
     comp = system.add_component(name="Oc", cls="LegacyFlowComp")
 
     # A detection automaton: while `present`, force the gate True (level effect);

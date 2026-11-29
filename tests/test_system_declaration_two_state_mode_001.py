@@ -139,7 +139,7 @@ declared = json.loads(json.dumps(system_spec(original)))
 original.deleteSys()
 cod3s.terminate_session()
 
-rebuilt = system_spec(build_system(declared, system=muscadet.System(name="Rebuilt")))
+rebuilt = system_spec(build_system(declared, system=muscadet.engines.pycatshoo.System(name="Rebuilt")))
 rebuilt = json.loads(json.dumps(rebuilt))
 
 
@@ -192,7 +192,7 @@ class ModeTargetForDeclarationTest(muscadet.ObjFlow):
         self.add_flow(dict(cls="FlowOut", name="f", var_prod_default=True))
 
 
-system = muscadet.System(name="CCRef")
+system = muscadet.engines.pycatshoo.System(name="CCRef")
 for name in ("A", "B", "C"):
     system.add_component(name=name, cls="ModeTargetForDeclarationTest")
 system.add_component(
@@ -209,7 +209,7 @@ automata = len(system.comp["X__cc"].automata_d)
 system.deleteSys()
 cod3s.terminate_session()
 
-rebuilt_system = build_system(declared, system=muscadet.System(name="CCRebuilt"))
+rebuilt_system = build_system(declared, system=muscadet.engines.pycatshoo.System(name="CCRebuilt"))
 rebuilt = json.loads(json.dumps(system_spec(rebuilt_system)))
 
 def comparable(components):
@@ -248,7 +248,7 @@ class ModeTargetForDeclarationTest(muscadet.ObjFlow):
         self.add_flow(dict(cls="FlowOut", name="f", var_prod_default=True))
 
 
-system = muscadet.System(name="M2SRef")
+system = muscadet.engines.pycatshoo.System(name="M2SRef")
 for name in ("A", "B"):
     system.add_component(name=name, cls="ModeTargetForDeclarationTest")
 system.add_component(
@@ -303,7 +303,7 @@ declared = json.loads(json.dumps(system_spec(system)))
 system.deleteSys()
 cod3s.terminate_session()
 
-rebuilt_system = build_system(declared, system=muscadet.System(name="M2SRebuilt"))
+rebuilt_system = build_system(declared, system=muscadet.engines.pycatshoo.System(name="M2SRebuilt"))
 rebuilt = json.loads(json.dumps(system_spec(rebuilt_system)))
 
 
@@ -501,7 +501,7 @@ def the_run():
     first is what keeps them from poisoning it: what they are here for is
     :func:`component_spec` called on them by name, never a system-scale read.
     """
-    system = muscadet.System(name="FMDecl")
+    system = muscadet.engines.pycatshoo.System(name="FMDecl")
 
     for name in ("A", "B", "C"):
         system.add_component(name=name, cls="ModeTargetForDeclarationTest")

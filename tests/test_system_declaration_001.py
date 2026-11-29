@@ -77,7 +77,7 @@ def build_by_hand(system):
 
 @pytest.fixture(scope="module")
 def the_run():
-    system = build_by_hand(muscadet.System(name="SysDeclSys"))
+    system = build_by_hand(muscadet.engines.pycatshoo.System(name="SysDeclSys"))
     yield {"system": system, "spec": system_spec(system)}
 
 

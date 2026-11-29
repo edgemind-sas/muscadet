@@ -105,9 +105,10 @@ def _modules_with_a_live_class():
 
 def test_the_guard_sees_the_live_classes_it_is_about():
     """Never satisfied for want of anything to read."""
-    assert {"FlowIn", "Capacity", "System"} <= _engine_exports()
+    assert {"FlowIn", "Capacity", "build_system"} <= _engine_exports()
+    assert "System" not in _engine_exports()
     assert "RuleSet" in _modules_with_a_live_class()["rules.py"]
-    assert not (PACKAGE / "system.py").exists()
+    assert "System" not in _modules_with_a_live_class().get("system.py", [])
     assert (PACKAGE / TRANSLATORS / "pycatshoo" / "live_system.py").exists()
 
     def is_live(source):
@@ -222,8 +223,8 @@ def _submodule_paths():
 def _reaches_a_translator(tree, root_names, declare_names):
     """Whether a module imports an engine, or reads a name a translator defines.
 
-    A name is read through the package root (``muscadet.System``, ``from
-    muscadet import System``, ``from . import ordering``) or through
+    A name is read through the package root (``muscadet.FlowIn``, ``from
+    muscadet import FlowIn``, ``from . import ordering``) or through
     ``muscadet.declare`` (``declare.system_spec``, ``from .declare import
     build_system``): both resolve it in a translator.
     """
@@ -271,7 +272,8 @@ def _modules_importing_an_engine():
 
 def test_the_guard_reads_a_name_resolved_in_a_translator():
     root_names, declare_names = _names_resolved_in_a_translator()
-    assert {"System", "ordering", "build_system"} <= root_names
+    assert {"FlowIn", "ordering", "build_system"} <= root_names
+    assert "System" not in root_names
     assert "obj_ctrl" not in root_names
     assert {"system_spec", "build_component"} <= declare_names
 
@@ -279,7 +281,8 @@ def test_the_guard_reads_a_name_resolved_in_a_translator():
         return _reaches_a_translator(ast.parse(source), root_names, declare_names)
 
     assert reaches("from . import ordering")
-    assert reaches("from muscadet import System")
+    assert reaches("from muscadet import FlowIn")
+    assert not reaches("from muscadet import System")
     assert reaches("import muscadet\nmuscadet.FlowContinuousOut")
     assert reaches("from .declare import build_system")
     assert reaches("from . import declare\ndeclare.system_spec")

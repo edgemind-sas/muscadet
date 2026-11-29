@@ -167,7 +167,7 @@ def add_clock(comp):
 
 
 def build_system():
-    system = muscadet.System(name="UcdSys")
+    system = muscadet.engines.pycatshoo.System(name="UcdSys")
 
     # -- The footgun: one shared source, a vented transformer and a rival.
     #    Both want 5 of the 10 available, so a correct model splits it evenly.

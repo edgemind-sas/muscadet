@@ -3,7 +3,7 @@
 Loads the real ``detection chain + kb.json`` payload (26 components, 177
 connections, 15 KB classes) exported from a COD3S Platform instance,
 runs it through the importer, and asserts the resulting
-``muscadet.System`` matches the source counts and is consumable by
+``muscadet.engines.pycatshoo.System`` matches the source counts and is consumable by
 ``cod3s-isimu`` (no exception on ``isimu_start``).
 
 This is the 'real-world' acceptance test for the Phase 1 importer.

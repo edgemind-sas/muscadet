@@ -152,7 +152,7 @@ def passes_of(calls, width):
 
 def run_cycle_scenario(obs):
     """Three controllers whose republications close on themselves."""
-    system = muscadet.System(name="ObjCtrlOrderingCycle")
+    system = muscadet.engines.pycatshoo.System(name="ObjCtrlOrderingCycle")
 
     add_republishing_controller(system, "CYC_1", "s3", "s1")
     add_republishing_controller(system, "CYC_2", "s1", "s2")
@@ -176,7 +176,7 @@ def run_cycle_scenario(obs):
 
 def run_chain_scenario(obs):
     """A tank read by three controllers in a row, declared downstream first."""
-    system = muscadet.System(name="ObjCtrlOrderingChain")
+    system = muscadet.engines.pycatshoo.System(name="ObjCtrlOrderingChain")
 
     system.add_component(name="SRC_X", cls="SourceContinuous", flow="q", rate=UNIT_RATE)
     system.add_component(
@@ -226,7 +226,7 @@ def run_chain_scenario(obs):
 
 def run_gate_scenario(obs):
     """A controller chain and a logic gate, side by side."""
-    system = muscadet.System(name="ObjCtrlOrderingGate")
+    system = muscadet.engines.pycatshoo.System(name="ObjCtrlOrderingGate")
 
     system.add_component(name="SRC_G", cls="SourceContinuous", flow="q", rate=UNIT_RATE)
     system.add_component(

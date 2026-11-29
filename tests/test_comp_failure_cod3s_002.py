@@ -43,7 +43,7 @@ def the_system():
             self.add_flow(dict(cls="FlowOut", name="f2", var_prod_cond=["c1", "c2"]))
             self.add_flow(dict(cls="FlowOut", name="f3", var_prod_cond=["c1", "c2"]))
 
-    system = muscadet.System(name="Sys")
+    system = muscadet.engines.pycatshoo.System(name="Sys")
     system.add_component(name="CA", cls="CompC")
     system.add_component(name="CB", cls="CompC")
     system.add_component(name="T1", cls="CompT")

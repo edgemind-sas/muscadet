@@ -178,7 +178,7 @@ class RlsBufferedSink(muscadet.ObjFlow):
 
 def run_guard_seed_scenario(obs):
     """A rule GUARD thresholding a rate, wired back to the rate's producer."""
-    system = muscadet.System(name="RateLoopGuardSeed")
+    system = muscadet.engines.pycatshoo.System(name="RateLoopGuardSeed")
 
     system.add_component(name="RG_SRC", cls="RlsGatedSource")
     system.add_component(name="RG_GATE", cls="RlsGuardGate")
@@ -224,7 +224,7 @@ def run_standalone_mode_scenario(obs):
     """The same loop, closed through a STANDALONE failure mode."""
     warnings.simplefilter("ignore", DeprecationWarning)
 
-    system = muscadet.System(name="RateLoopStandaloneMode")
+    system = muscadet.engines.pycatshoo.System(name="RateLoopStandaloneMode")
 
     system.add_component(name="SF_SRC", cls="RlsPlainSource")
     system.add_component(name="SF_GATE", cls="RlsRateGate")
@@ -282,7 +282,7 @@ def run_near_miss_scenario(obs):
     """
     warnings.simplefilter("ignore", DeprecationWarning)
 
-    system = muscadet.System(name="RateLoopNearMiss")
+    system = muscadet.engines.pycatshoo.System(name="RateLoopNearMiss")
 
     # The sanctioned pattern: the comparison reads a LEVEL, which is integrated.
     system.add_component(name="OK_SRC", cls="RlsGatedSource")

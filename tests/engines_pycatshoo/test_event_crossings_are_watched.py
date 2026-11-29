@@ -60,7 +60,7 @@ class _Oscillator(LiveObjFlow):
         self.v_speed.setDvdtODE(-self.v_level.value())
 
 
-class _OscillatorSystem(muscadet.System):
+class _OscillatorSystem(muscadet.engines.pycatshoo.System):
     def prerun_step(self):
         comp = self.comp["OSC"]
         self.pdmp_add_ode_variable(comp.v_level)

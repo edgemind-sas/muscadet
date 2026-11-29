@@ -107,7 +107,7 @@ def simulate(
     ----------
     spec : dict
         A muscadet system declaration.
-    system : muscadet.System, optional
+    system : muscadet.engines.pycatshoo.live_system.System, optional
         An empty system to fill, for a caller that owns its creation and reads
         the campaign's indicators on it afterwards. Without one, the system is
         built here and dropped once the campaign is over.

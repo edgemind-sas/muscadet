@@ -115,7 +115,7 @@ def obs():
     """Build the two montages, drive one session, record what it produced."""
     observations = {}
 
-    system = muscadet.System(name="ObjCtrlAggregation001")
+    system = muscadet.engines.pycatshoo.System(name="ObjCtrlAggregation001")
 
     # -- Montage 1: three publishers, one voter per aggregation.
     for publisher in ("PUB_A", "PUB_B", "PUB_C"):

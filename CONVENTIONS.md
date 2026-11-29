@@ -53,6 +53,11 @@
   replaces it. A kind handed to the engine is tested through the translator
   (`tests/engines_pycatshoo/`); a test that needs a live class of that kind
   derives it from the translator's own class
+- `muscadet.System` is the declaration of a system; the live system of an
+  engine is named from its translator (`muscadet.engines.pycatshoo.System`). A
+  test that reads the engine state, steps a session or deletes the system is
+  written on the live system. A test of what a model DECLARES is written on
+  the declaration, and goes under `tests/engine_free/` when it builds nothing
 - The translator has two halves. What registers it and reads a document
   (`engine.py`, `study.py`, `session.py`, `system.py`, `components.py`,
   `document.py`) loads where the engine is absent, so that listing the

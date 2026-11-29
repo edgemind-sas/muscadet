@@ -128,7 +128,7 @@ def test_the_grammar_is_still_read_from_the_module_it_was_first_read_from():
 
 def test_without_an_engine_a_controller_is_refused_by_name():
     assert muscadet.find_component_builder("pycatshoo", "controller") is None
-    system = muscadet.System("no_engine")
+    system = muscadet.engines.pycatshoo.System("no_engine")
     try:
         with pytest.raises(muscadet.UnknownEngineError) as refusal:
             _add_controller(system)
@@ -142,7 +142,7 @@ def test_without_an_engine_a_controller_is_refused_by_name():
 
 def test_an_engine_that_builds_no_controller_is_named_as_such():
     muscadet.register_engine(name="pycatshoo", simulate=lambda spec: None)
-    system = muscadet.System("no_controller_builder")
+    system = muscadet.engines.pycatshoo.System("no_controller_builder")
     try:
         with pytest.raises(muscadet.ComponentBuilderMissingError) as refusal:
             _add_controller(system)
@@ -162,7 +162,7 @@ def test_an_engine_whose_discovery_failed_is_not_an_absent_engine(monkeypatch):
             group=muscadet.ENGINE_ENTRY_POINT_GROUP,
         ),
     )
-    system = muscadet.System("broken_engine")
+    system = muscadet.engines.pycatshoo.System("broken_engine")
     try:
         with pytest.raises(muscadet.UnknownEngineError) as refusal:
             _add_controller(system)
@@ -176,7 +176,7 @@ def test_an_engine_whose_discovery_failed_is_not_an_absent_engine(monkeypatch):
 def test_a_registered_builder_receives_the_checked_declaration():
     builder = ControllerBuilder()
     _register(builder)
-    system = muscadet.System("engine_controller")
+    system = muscadet.engines.pycatshoo.System("engine_controller")
     try:
         controller = _add_controller(system, label="Level switch")
         assert type(controller) is EngineCtrl
@@ -211,7 +211,7 @@ def test_a_registered_builder_receives_the_checked_declaration():
 def test_a_class_of_the_model_declares_and_the_engine_builds(cls):
     builder = ControllerBuilder()
     _register(builder)
-    system = muscadet.System("own_class")
+    system = muscadet.engines.pycatshoo.System("own_class")
     try:
         sensor = system.add_component(name="S", cls=cls, label="Sensor")
         assert type(sensor) is EngineCtrl
@@ -246,7 +246,7 @@ def test_a_class_that_changes_a_behaviour_is_refused_where_it_is_defined():
 def test_a_document_naming_a_live_class_reads_back_as_what_the_engine_built():
     """Only a declaration class is kept as the provenance of a rebuild."""
     _register(ControllerBuilder())
-    system = muscadet.System("live_provenance")
+    system = muscadet.engines.pycatshoo.System("live_provenance")
     try:
         document = muscadet.ObjCtrl("Ctrl", controls_in=CONTROLS_IN).declaration()
         document["source_cls"] = "SomeLiveSubclass"
@@ -259,7 +259,7 @@ def test_a_document_naming_a_live_class_reads_back_as_what_the_engine_built():
 def test_a_class_of_the_model_refuses_what_a_controller_refuses():
     builder = ControllerBuilder()
     _register(builder)
-    system = muscadet.System("own_class_refusal")
+    system = muscadet.engines.pycatshoo.System("own_class_refusal")
     try:
         with pytest.raises(ValueError, match="ControllerBuilder001Sensor"):
             system.add_component(
@@ -281,7 +281,7 @@ def test_a_name_no_class_carries_is_left_to_the_live_classes():
 
 def test_a_second_controller_of_the_same_name_is_refused_as_any_component():
     _register(ControllerBuilder())
-    system = muscadet.System("twice")
+    system = muscadet.engines.pycatshoo.System("twice")
     try:
         _add_controller(system)
         with pytest.warns(UserWarning, match="already exists"):
@@ -293,7 +293,7 @@ def test_a_second_controller_of_the_same_name_is_refused_as_any_component():
 def test_a_malformed_controller_is_refused_before_any_builder_sees_it():
     builder = ControllerBuilder()
     _register(builder)
-    system = muscadet.System("malformed")
+    system = muscadet.engines.pycatshoo.System("malformed")
     try:
         with pytest.raises(ValueError, match="thresold"):
             system.add_component(name="Ctrl", cls="ObjCtrl", thresold=2.0)

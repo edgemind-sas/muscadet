@@ -4,7 +4,7 @@ Loads the real ``detection chain + kb.json`` payload (26 components, 177
 connections, 15 KB classes) committed under
 ``tests/fixtures/detection_chain_export.json`` and runs it through
 ``muscadet.importers.cod3s_platform.system_from_export`` to produce a
-populated ``muscadet.System`` ready for ``cod3s-isimu``.
+populated ``muscadet.engines.pycatshoo.System`` ready for ``cod3s-isimu``.
 
 This is the importer's interactive smoke test: if the TUI can step
 through the model without raising, the Phase 1 importer is end-to-end
@@ -27,7 +27,7 @@ import muscadet
 from .platform_fixture import build_from_fixture
 
 
-def build() -> muscadet.System:
+def build() -> muscadet.engines.pycatshoo.System:
     return build_from_fixture("detection_chain_export.json")
 
 

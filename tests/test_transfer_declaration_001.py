@@ -304,7 +304,7 @@ class TpdRuled(muscadet.ObjFlow):
 
 @pytest.fixture(scope="module")
 def the_system():
-    system = muscadet.System(name="TpdSys")
+    system = muscadet.engines.pycatshoo.System(name="TpdSys")
     system.add_component(name="SUBJ", cls="TpdSubject")
     yield system
 

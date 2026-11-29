@@ -123,7 +123,7 @@ declared = json.loads(json.dumps(system_spec(original)))
 original.deleteSys()
 cod3s.terminate_session()
 
-rebuilt_system = build_system(declared, system=muscadet.System(name="CtrlRebuilt"))
+rebuilt_system = build_system(declared, system=muscadet.engines.pycatshoo.System(name="CtrlRebuilt"))
 rebuilt = json.loads(json.dumps(system_spec(rebuilt_system)))
 
 
@@ -328,7 +328,7 @@ def the_run():
     input and an AGGREGATING one, a boolean output on a comparison, a second
     boolean output on a band, and a VALUE output republishing with a gain.
     """
-    system = muscadet.System(name="CtrlDecl")
+    system = muscadet.engines.pycatshoo.System(name="CtrlDecl")
 
     system.add_component(name="TANK", cls="CtrlDeclarationTestVolume")
     system.add_component(name="SENSOR", cls="CtrlDeclarationTestSensor")

@@ -10,7 +10,7 @@ from muscadet import declare
 
 
 def test_logic_gate_live_round_trip_and_reordered_dependency():
-    system = muscadet.System("gate_round_trip")
+    system = muscadet.engines.pycatshoo.System("gate_round_trip")
     try:
         system.add_component(name="Source", cls="ObjFlow", partial_init=True)
         source = system.comp["Source"]
@@ -66,7 +66,7 @@ def test_empty_gate_declared_semantics(logic_kind, k, expected):
         "cond": [],
         "out_elements": [],
     }
-    system = muscadet.System("empty_gate")
+    system = muscadet.engines.pycatshoo.System("empty_gate")
     try:
         gate = declare.build_component(system, spec)
         assert gate.result.value() is expected
@@ -105,7 +105,7 @@ def test_invalid_portable_gate_is_named_before_build(changes):
     "obj,attr", [("Missing", "feed_fed_out"), ("Source", "missing")]
 )
 def test_rejected_gate_leaves_system_reusable(obj, attr):
-    system = muscadet.System("rejected_gate")
+    system = muscadet.engines.pycatshoo.System("rejected_gate")
     try:
         source = system.add_component(name="Source", cls="ObjFlow", partial_init=True)
         source.add_flow_out(name="feed", var_prod_default=True)
@@ -131,7 +131,7 @@ def test_rejected_gate_leaves_system_reusable(obj, attr):
 @pytest.mark.parametrize("source_value", [False, True])
 @pytest.mark.parametrize("compared", [True, False, 0, 1, 1.0, 2])
 def test_gate_python_equality_round_trip(source_value, compared):
-    system = muscadet.System("mixed_equality")
+    system = muscadet.engines.pycatshoo.System("mixed_equality")
     try:
         source = system.add_component(name="Source", cls="ObjFlow", partial_init=True)
         source.add_flow_out(name="feed", var_prod_default=source_value)
@@ -153,7 +153,7 @@ def test_gate_python_equality_round_trip(source_value, compared):
 
 @pytest.mark.parametrize("form", ["mapping", "flat", "compound"])
 def test_gate_normalized_clause_round_trip(form):
-    system = muscadet.System("clauses")
+    system = muscadet.engines.pycatshoo.System("clauses")
     try:
         for name, flag in [("S0", True), ("S1", False)]:
             source = system.add_component(name=name, cls="ObjFlow", partial_init=True)

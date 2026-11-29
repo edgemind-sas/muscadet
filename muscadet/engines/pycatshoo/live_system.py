@@ -103,7 +103,7 @@ class ModelChangedAfterPrerunError(ValueError):
     silently produce less too. The acyclicity check of R30 is skipped along
     with the rest, so a loop closed after the first run is not refused either.
 
-    Raised from :meth:`muscadet.System.prerun`, which both run entry points go
+    Raised from :meth:`muscadet.engines.pycatshoo.live_system.System.prerun`, which both run entry points go
     through, so it fires at ``simulate()`` / ``isimu_start()`` -- before any
     result exists to be wrong.
     """
@@ -115,7 +115,7 @@ def describe_model_change(before, after):
     Parameters
     ----------
     before, after : tuple
-        Signatures as returned by :meth:`muscadet.System.model_signature`:
+        Signatures as returned by :meth:`muscadet.engines.pycatshoo.live_system.System.model_signature`:
         ``(node names, continuous connections)``.
 
     Returns

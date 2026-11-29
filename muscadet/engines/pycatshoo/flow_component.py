@@ -77,7 +77,7 @@ Key Features
 Usage Example
 -------------
 >>> import muscadet
->>> system = muscadet.System("MySystem")
+>>> system = muscadet.engines.pycatshoo.System("MySystem")
 >>>
 >>> # Create a custom component
 >>> class Pump(muscadet.ObjFlow):

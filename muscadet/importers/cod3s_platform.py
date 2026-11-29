@@ -5697,7 +5697,7 @@ def system_from_export(
     if system_class is None:
         # Lazy import : keeps the parse layer importable without
         # PyCATSHOO native libs.
-        from muscadet import System as _MuscadetSystem  # noqa: WPS433
+        from muscadet.engines.pycatshoo import System as _MuscadetSystem
 
         system_class = _MuscadetSystem
     system = system_class(name or ctx.system_name)

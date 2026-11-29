@@ -47,7 +47,7 @@ class FlowComponentPeer(muscadet.ObjFlow):
 
 @pytest.fixture(scope="module")
 def the_system():
-    system = muscadet.System(name="FlowComponentSys")
+    system = muscadet.engines.pycatshoo.System(name="FlowComponentSys")
     try:
         system.add_component(name="Declared", cls="FlowComponentDeclared")
         system.add_component(name="Live", cls="FlowComponentLive")

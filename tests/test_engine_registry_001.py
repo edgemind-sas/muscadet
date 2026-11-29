@@ -102,7 +102,7 @@ def a_clean_registry(monkeypatch):
 @pytest.fixture(scope="module")
 def the_model():
     """One system for the module, PyCATSHOO allowing exactly one per process."""
-    system = muscadet.System(name="EngineSeamSys")
+    system = muscadet.engines.pycatshoo.System(name="EngineSeamSys")
     system.add_component(name="Src", cls="Source")
     system.add_component(name="Blk", cls="Block")
     system.add_component(name="Tgt", cls="Target")
@@ -357,7 +357,7 @@ class TestAnEngineRegistersAndReceivesTheDeclaration:
     ):
         """A LIVE system naming ``pycatshoo`` runs where it stands.
 
-        A live ``muscadet.System`` is a PyCATSHOO system, and PyCATSHOO allows
+        A live ``muscadet.engines.pycatshoo.System`` is a PyCATSHOO system, and PyCATSHOO allows
         one per process: naming the engine it already is, or naming nothing,
         must not hand its declaration to the registry -- not to another
         engine, and not to an adapter registered as ``pycatshoo`` either,

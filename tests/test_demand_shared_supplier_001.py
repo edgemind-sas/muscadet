@@ -125,7 +125,7 @@ def add_stack(system):
 
 @pytest.fixture(scope="module")
 def the_run():
-    system = muscadet.System(name="DemandSharedSupplier")
+    system = muscadet.engines.pycatshoo.System(name="DemandSharedSupplier")
     for key, asked in OSB_ASKS.items():
         add_rivals(system, key, asked)
     add_stack(system)

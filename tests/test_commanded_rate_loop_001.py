@@ -277,7 +277,7 @@ def add_rate_probe(system, source, name):
 
 def run_self_commanded_scenario(obs):
     """The montage of the defect: a rate gated on its own observed value."""
-    system = muscadet.System(name="CrlSelfCommanded")
+    system = muscadet.engines.pycatshoo.System(name="CrlSelfCommanded")
 
     try:
         system.add_component(name="SC_SRC", cls="CrlSelfThrottle")
@@ -304,7 +304,7 @@ def run_self_commanded_scenario(obs):
 
 def run_derated_scenario(obs):
     """The verdict reaches the rate through a mode derating, not a gate."""
-    system = muscadet.System(name="CrlDerated")
+    system = muscadet.engines.pycatshoo.System(name="CrlDerated")
 
     try:
         system.add_component(name="DR_SRC", cls="CrlDeratedThrottle")
@@ -331,7 +331,7 @@ def run_derated_scenario(obs):
 
 def run_level_scenario(obs):
     """The licit neighbour: the observed quantity is an integrated level."""
-    system = muscadet.System(name="CrlLevel")
+    system = muscadet.engines.pycatshoo.System(name="CrlLevel")
 
     try:
         system.add_component(name="LV_SRC", cls="CrlLevelThrottle")
@@ -359,7 +359,7 @@ def run_level_scenario(obs):
 
 def run_command_elsewhere_scenario(obs):
     """Leaving end, negative: the commanded rate is delivered elsewhere."""
-    system = muscadet.System(name="CrlElsewhere")
+    system = muscadet.engines.pycatshoo.System(name="CrlElsewhere")
 
     try:
         system.add_component(
@@ -399,7 +399,7 @@ def run_sibling_output_scenario(obs):
     commanded output to BE the observed one rather than merely to share its
     component.
     """
-    system = muscadet.System(name="CrlSibling")
+    system = muscadet.engines.pycatshoo.System(name="CrlSibling")
 
     try:
         system.add_component(name="SB_SRC", cls="SourceContinuous", flow="a", rate=8.0)
@@ -427,7 +427,7 @@ def run_sibling_output_scenario(obs):
 
 def run_command_feeds_producer_scenario(obs):
     """Both ends positive: the command is the supply the observed rate is made of."""
-    system = muscadet.System(name="CrlFeedsProducer")
+    system = muscadet.engines.pycatshoo.System(name="CrlFeedsProducer")
 
     try:
         system.add_component(name="FD_SRC", cls="CrlFuelledSource")
@@ -454,7 +454,7 @@ def run_command_feeds_producer_scenario(obs):
 
 def run_unconsumed_input_scenario(obs):
     """Arriving end, negative: no rule of the producer consumes the command."""
-    system = muscadet.System(name="CrlUnconsumed")
+    system = muscadet.engines.pycatshoo.System(name="CrlUnconsumed")
 
     try:
         system.add_component(name="UC_SRC", cls="CrlUnconsumedSource")
@@ -474,7 +474,7 @@ def run_unconsumed_input_scenario(obs):
 
 def run_other_rule_set_scenario(obs):
     """Arriving end, negative: the command feeds a different rule set."""
-    system = muscadet.System(name="CrlTwoSets")
+    system = muscadet.engines.pycatshoo.System(name="CrlTwoSets")
 
     try:
         system.add_component(
@@ -502,7 +502,7 @@ def run_other_rule_set_scenario(obs):
 
 def run_buffered_command_scenario(obs):
     """Arriving end, negative: a capacity integrates the command first."""
-    system = muscadet.System(name="CrlBuffered")
+    system = muscadet.engines.pycatshoo.System(name="CrlBuffered")
 
     try:
         system.add_component(name="BF_SRC", cls="CrlBufferedSource")

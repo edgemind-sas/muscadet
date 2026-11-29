@@ -281,8 +281,8 @@ RATE_OBSERVATION_INFIX = "_rate"
 RATE_OBSERVATION_OUT_FMT = "{flow}" + RATE_OBSERVATION_INFIX + "_out"
 RATE_OBSERVATION_IN_FMT = "{flow}" + RATE_OBSERVATION_INFIX + "_in"
 
-#: The two suffixes :meth:`muscadet.System.measurement_publisher` and
-#: :meth:`muscadet.System.measurement_observer` resolve a rate link by.
+#: The two suffixes :meth:`muscadet.engines.pycatshoo.live_system.System.measurement_publisher` and
+#: :meth:`muscadet.engines.pycatshoo.live_system.System.measurement_observer` resolve a rate link by.
 RATE_OBSERVATION_OUT_SUFFIX = RATE_OBSERVATION_OUT_FMT.format(flow="")
 RATE_OBSERVATION_IN_SUFFIX = RATE_OBSERVATION_IN_FMT.format(flow="")
 
@@ -1463,7 +1463,7 @@ class FlowContinuousOut(FlowContinuous):
         """The constituents this output publishes per flow: none, ever (R38).
 
         Named to match :meth:`muscadet.capacity.Capacity.published_flows` so
-        that :meth:`muscadet.System.check_measurement_constituents` can ask any
+        that :meth:`muscadet.engines.pycatshoo.live_system.System.check_measurement_constituents` can ask any
         publisher the same question. A rate is ONE number: a capacity holds a
         volume that may be several substances at once and can report each, a
         rate has nothing to decompose, so an observer asking a rate for a

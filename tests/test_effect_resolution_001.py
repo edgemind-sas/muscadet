@@ -158,7 +158,7 @@ def er_add_clock(comp, date):
 
 
 def er_build_system():
-    system = muscadet.System(name="EffectResolutionSys")
+    system = muscadet.engines.pycatshoo.System(name="EffectResolutionSys")
 
     # -- Defect 1: a wildcard over a component mixing both families. The
     #    continuous outputs go to their derating variables, the discrete one to

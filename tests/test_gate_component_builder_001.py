@@ -60,7 +60,7 @@ def only_the_engines_this_test_registers(monkeypatch):
 
 
 def _system_with_a_source(name):
-    system = muscadet.System(name)
+    system = muscadet.engines.pycatshoo.System(name)
     system.add_component(name="Source", cls="ObjFlow", partial_init=True)
     source = system.comp["Source"]
     source.add_flow_out(name="feed", var_prod_default=True)

@@ -404,7 +404,7 @@ def run_arrival_scenarios(obs):
     are compared. The output version is what the shipped detectors refuse.
     """
     for cls, prefix in (("SclCommandedStore", "capgate"), ("SclGatedStore", "outgate")):
-        system = muscadet.System(name=f"SclArrival{prefix}")
+        system = muscadet.engines.pycatshoo.System(name=f"SclArrival{prefix}")
         try:
             system.add_component(name="BAT", cls=cls)
             system.add_component(name="GATE", cls="SclRateGate")
@@ -423,7 +423,7 @@ def run_arrival_scenarios(obs):
 
 def run_transported_threshold_scenario(obs):
     """A discharge thresholded on a rate it RECEIVES, commanding its producer."""
-    system = muscadet.System(name="SclTransported")
+    system = muscadet.engines.pycatshoo.System(name="SclTransported")
     try:
         system.add_component(
             name="SRC", cls="SourceContinuous", flow="q", rate=SCL_DEMAND
@@ -466,7 +466,7 @@ def run_transported_threshold_scenario(obs):
 
 def run_observed_threshold_scenario(obs):
     """A discharge thresholded on the rate it delivers, observed back."""
-    system = muscadet.System(name="SclObserved")
+    system = muscadet.engines.pycatshoo.System(name="SclObserved")
     try:
         system.add_component(name="BAT", cls="SclObservingStore")
         system.add_component(
@@ -501,7 +501,7 @@ def run_observed_threshold_scenario(obs):
 
 def run_reserve_floor_scenario(obs):
     """The sanctioned montage: the same topology, over an INTEGRATED level."""
-    system = muscadet.System(name="SclReserve")
+    system = muscadet.engines.pycatshoo.System(name="SclReserve")
     try:
         system.add_component(name="BAT", cls="SclReserveStore")
         system.add_component(name="BMS", cls="SclProbe")
@@ -526,7 +526,7 @@ def run_observation_gate_scenario(obs):
     three refusals of the family reach a discharge condition, and naming the
     capacity on two of the three would be the kind of hole that survives.
     """
-    system = muscadet.System(name="SclObservationGate")
+    system = muscadet.engines.pycatshoo.System(name="SclObservationGate")
     try:
         system.add_component(name="BAT", cls="SclCommandedStore")
         system.add_component(
@@ -545,7 +545,7 @@ def run_observation_gate_scenario(obs):
 
 def run_self_gated_scenario(obs):
     """The loop that crosses no connection at all."""
-    system = muscadet.System(name="SclSelfGated")
+    system = muscadet.engines.pycatshoo.System(name="SclSelfGated")
     try:
         system.add_component(name="BAT", cls="SclSelfGatedStore")
         system.add_component(
@@ -560,7 +560,7 @@ def run_self_gated_scenario(obs):
 
 def run_boolean_self_gated_scenario(obs):
     """The self-loop written boolean rather than compared."""
-    system = muscadet.System(name="SclBooleanSelfGated")
+    system = muscadet.engines.pycatshoo.System(name="SclBooleanSelfGated")
     try:
         system.add_component(name="BAT", cls="SclBooleanSelfGated")
         system.add_component(
@@ -579,7 +579,7 @@ def run_boolean_self_gated_scenario(obs):
 
 def run_relay_scenario(obs):
     """A signal RELAYED through a discharge, on to a threshold on its output."""
-    system = muscadet.System(name="SclRelay")
+    system = muscadet.engines.pycatshoo.System(name="SclRelay")
     try:
         system.add_component(name="SRC", cls="SclCommandedStore")
         system.add_component(name="SENS", cls="SclRateGate")
@@ -602,7 +602,7 @@ def run_relay_scenario(obs):
 
 def run_namesake_scenario(obs):
     """One name on both sides in different families: nothing is driven."""
-    system = muscadet.System(name="SclNamesake")
+    system = muscadet.engines.pycatshoo.System(name="SclNamesake")
     try:
         system.add_component(name="MIX", cls="SclNamesakeStore")
 
@@ -621,7 +621,7 @@ def run_tear_scenario(obs):
     capacity held the flow, so the edge was TORN and a genuinely algebraic loop
     got an evaluation order instead of a refusal.
     """
-    system = muscadet.System(name="SclTear")
+    system = muscadet.engines.pycatshoo.System(name="SclTear")
     try:
         system.add_component(
             name="SRC", cls="SourceContinuous", flow="q", rate=SCL_DEMAND
@@ -652,7 +652,7 @@ def run_showcase_shape_scenario(obs):
     is the montage the ticket's acceptance rests on: commanding a discharge
     from a measure of production is legitimate.
     """
-    system = muscadet.System(name="SclShowcase")
+    system = muscadet.engines.pycatshoo.System(name="SclShowcase")
     try:
         system.add_component(
             name="PLANT", cls="SourceContinuous", flow="q", rate=SCL_DEMAND
@@ -683,7 +683,7 @@ def run_showcase_shape_scenario(obs):
 
 def run_inert_volume_scenario(obs):
     """A commanded volume releasing into neither an output nor a rule."""
-    system = muscadet.System(name="SclInert")
+    system = muscadet.engines.pycatshoo.System(name="SclInert")
     try:
         system.add_component(name="ST", cls="SclInertStore")
         capacity = system.comp["ST"].capacities["sink"]
@@ -698,7 +698,7 @@ def run_inert_volume_scenario(obs):
 
 def run_command_elsewhere_scenario(obs):
     """The near miss: the commanded volume produces no part of what is read."""
-    system = muscadet.System(name="SclElsewhere")
+    system = muscadet.engines.pycatshoo.System(name="SclElsewhere")
     try:
         system.add_component(
             name="SRC", cls="SourceContinuous", flow="q", rate=SCL_DEMAND

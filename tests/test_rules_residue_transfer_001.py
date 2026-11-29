@@ -201,7 +201,7 @@ def the_run():
     obs = {}
 
     # -- The splitter carrying a rule ------------------------------------
-    rsys = muscadet.System(name="RulesResidueRuled")
+    rsys = muscadet.engines.pycatshoo.System(name="RulesResidueRuled")
     feed(rsys, "RrtSplitter", "SPL")
     rsys.isimu_start()
     obs["ruled"] = walk(rsys, "SPL", RRT_HORIZON)
@@ -209,7 +209,7 @@ def the_run():
     rsys.deleteSys()
 
     # -- The same flows with no rule at all, as the reference -------------
-    psys = muscadet.System(name="RulesResiduePlain")
+    psys = muscadet.engines.pycatshoo.System(name="RulesResiduePlain")
     feed(psys, "RrtPlainSplitter", "SPL", produced="a")
     psys.isimu_start()
     obs["plain"] = walk(psys, "SPL", RRT_HORIZON, produced="a")
@@ -217,7 +217,7 @@ def the_run():
     psys.deleteSys()
 
     # -- A hole in the residue: it must be reported, not emptied ----------
-    hsys = muscadet.System(name="RulesResidueHole")
+    hsys = muscadet.engines.pycatshoo.System(name="RulesResidueHole")
     feed(hsys, "RrtHole", "HOLE")
     hsys.add_component(name="SC", cls="SourceContinuous", flow="c", rate=1.0)
     hsys.connect_flow(source="SC", target="HOLE", flow_name="c")
@@ -238,7 +238,7 @@ def the_run():
     hsys.deleteSys()
 
     # -- A one-sided residue: a sink, and it must keep building ------------
-    ssys = muscadet.System(name="RulesResidueSink")
+    ssys = muscadet.engines.pycatshoo.System(name="RulesResidueSink")
     ssys.add_component(name="SA", cls="SourceContinuous", flow="a", rate=RRT_A_RATE)
     ssys.add_component(name="SS", cls="SourceContinuous", flow="spare", rate=RRT_B_RATE)
     ssys.add_component(name="SNK", cls="RrtSink")

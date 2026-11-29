@@ -202,10 +202,24 @@ graph LR;
 It represents a source `S` providing flows to both parallel blocks `B1` and `B2` that finally propagate flows to target `T`.
 
 Here is the code to create this RBD with MUSCADET:
+> **Two classes carry the name "system".** `muscadet.System` is a
+> *declaration*: it records the components, the connections and the indicators
+> of a model, loads where no engine is installed, writes the document every
+> engine reads (`system.declaration()`) and runs it on the engine it names
+> (`system.simulate(params, engine="raichu")`). `muscadet.engines.pycatshoo.System`
+> is the *live* system of PyCATSHOO: the one to write a model on when it is
+> stepped by hand, read variable by variable, or holds a component whose class
+> changes how the engine behaves. The examples of this guide read the engine
+> state, so they are written on the live system. The same calls
+> (`add_component`, `connect_flow`, `auto_connect`...) declare the same
+> components and connections on both. On a declaration an indicator is named
+> exactly (`add_indicator_var(component="Tank", var="^level$")`), where the
+> live system also takes patterns.
+
 ```python
 # Step 1: System Initialization
 # Initialize a new system named "My first RBD"
-my_rbd = muscadet.System(name="My first RBD")
+my_rbd = muscadet.engines.pycatshoo.System(name="My first RBD")
 
 # Step 2: Adding Components
 # Add a source component named "S"
@@ -236,10 +250,10 @@ my_rbd.connect("B2", "is_ok_out", "T", "is_ok_in")
 Detailed explanation:
 
 1. **System Initialization:**
-   - We initialize a new system using `muscadet.System` and give it the name "My first RBD".
+   - We initialize a new system using `muscadet.engines.pycatshoo.System`, the live system of PyCATSHOO, and give it the name "My first RBD".
 
    ```python
-   my_rbd = muscadet.System(name="My first RBD")
+   my_rbd = muscadet.engines.pycatshoo.System(name="My first RBD")
    ```
 
 2. **Adding Components:**
@@ -806,7 +820,7 @@ Pydantic ignores unknown keys, so both used to construct and drop the parameter:
 Connections are declared exactly as for a discrete flow:
 
 ```python
-my_plant = muscadet.System(name="Plant")
+my_plant = muscadet.engines.pycatshoo.System(name="Plant")
 my_plant.add_component(cls="Pump", name="P")
 my_plant.add_component(cls="Boiler", name="B")
 
@@ -1626,7 +1640,7 @@ from muscadet.kb.continuous import (
     SourceContinuous,
 )
 
-my_loop = muscadet.System(name="Sensor pattern")
+my_loop = muscadet.engines.pycatshoo.System(name="Sensor pattern")
 
 # A source whose rate is gated by a discrete control port
 my_loop.add_component(name="SRC", cls="SourceContinuous", flow="q", rate=2.0, control="fill")
@@ -1667,7 +1681,7 @@ The connection graph above carries a loop — source to capacity, capacity to se
 A loop in the **continuous** flow graph is refused only when nothing on it is integrated. A tank wired to a recirculation pump and back builds and runs, because its own volume breaks the loop:
 
 ```python
-loop = muscadet.System(name="Recirculation")
+loop = muscadet.engines.pycatshoo.System(name="Recirculation")
 
 loop.add_component(
     name="TANK", cls="CapacityContinuous", ports="both", flow="q",
@@ -2294,7 +2308,7 @@ class Instrument(muscadet.ObjFlow):
         )
 
 
-plant = muscadet.System(name="Controlled tank")
+plant = muscadet.engines.pycatshoo.System(name="Controlled tank")
 
 # The tank starts at 10, is drained at 1, and refilled at 2 while it is told to.
 plant.add_component(
@@ -2965,7 +2979,7 @@ Each carries two figures: the installation as an engineer would draw it, and the
 
 The `muscadet.importers.cod3s_platform` plugin converts a model
 exported from the COD3S Platform UI (`GET
-/modelisation/{name}/export?include_kb=true`) into a `muscadet.System`
+/modelisation/{name}/export?include_kb=true`) into a live system (`muscadet.engines.pycatshoo.System`)
 ready for `cod3s-isimu` interactive simulation or `cod3s.simulate()`
 Monte Carlo runs.
 
@@ -2978,7 +2992,7 @@ with open("detection_chain_export.json") as f:
 
 system = system_from_export(payload)
 
-# system is a fully-populated muscadet.System :
+# system is a fully-populated live system :
 #   - components instantiated as muscadet.ObjFlow
 #   - class_name preserved in each component's metadata['class_name']
 #     (the generic ObjFlow doesn't lose the source identity)

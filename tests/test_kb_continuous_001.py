@@ -270,7 +270,7 @@ def build_sensor_pattern(name):
     measurement link nor the control port is a continuous flow, so neither
     enters the acyclicity check (R30, AE18).
     """
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
 
     system.add_component(
         name="SRC",
@@ -328,7 +328,7 @@ def pattern_snapshot(system):
 
 def run_declaration_scenario(obs):
     """What the shipped declarations refuse, on a system of their own."""
-    system = muscadet.System(name="KbContinuousDeclaration")
+    system = muscadet.engines.pycatshoo.System(name="KbContinuousDeclaration")
 
     def declare(name, **specs):
         try:
@@ -430,7 +430,7 @@ def run_loop_scenario(obs):
 
 def run_chain_scenario(obs):
     """The transformer, the mixture and the demand chain, in one step."""
-    system = muscadet.System(name="KbContinuousChain")
+    system = muscadet.engines.pycatshoo.System(name="KbContinuousChain")
 
     # -- 10 of a and 50 of b make 5 of x and 2 of y, with b at half nominal
     system.add_component(name="A", cls="SourceContinuous", flow="a", rate=TRANS_A_RATE)
@@ -531,7 +531,7 @@ def run_capacity_scenario(obs):
     the demand it publishes upstream collapses, and its producer delivers
     nothing (R7, AE11).
     """
-    system = muscadet.System(name="KbContinuousCapacity")
+    system = muscadet.engines.pycatshoo.System(name="KbContinuousCapacity")
 
     system.add_component(name="SRC", cls="SourceContinuous", flow="q", rate=FILL_RATE)
     system.add_component(
@@ -589,7 +589,7 @@ def run_deadband_scenario(obs):
     on this accumulator, so its outflow is written by nobody. A negative outflow
     is what makes the level rise.
     """
-    system = muscadet.System(name="KbContinuousDeadband")
+    system = muscadet.engines.pycatshoo.System(name="KbContinuousDeadband")
 
     system.add_component(
         name="CAP",

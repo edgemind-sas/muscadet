@@ -197,7 +197,7 @@ def test_the_two_walks_of_the_module_answer_the_same_question(value):
 # ---------------------------------------------------------------------------
 def _system_with_measured_metadata(name):
     """A component whose metadata is keyed the way the platform keys it."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     comp = system.add_component(cls="ObjFlow", name="Rail_1")
     comp.metadata["instance_overrides"] = dict(MEASURED_OVERRIDES)
     return system
@@ -238,7 +238,7 @@ def test_system_spec_refuses_it_too_and_says_which_component():
 def test_a_declaration_that_came_out_is_a_document():
     """The claim, on a model that has something to declare: whatever
     ``system_spec`` returns, ``json`` writes it and gives it back equal."""
-    system = muscadet.System(name="DocGateOk")
+    system = muscadet.engines.pycatshoo.System(name="DocGateOk")
     try:
         system.add_component(
             cls="ObjFlow",

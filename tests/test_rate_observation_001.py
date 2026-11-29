@@ -200,7 +200,7 @@ REFUSED = {}
 def the_system():
     """Wire an observed triad, its unobserved twin, a derated chain, a tank."""
 
-    system = muscadet.System(name="RateObservationSys")
+    system = muscadet.engines.pycatshoo.System(name="RateObservationSys")
 
     # -- The observed triad and the twin nobody watches
     for prefix, watched in (("OBS", True), ("REF", False)):

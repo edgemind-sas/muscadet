@@ -108,7 +108,7 @@ def test_a_system_that_already_held_components_is_left_alone():
     """The pure road describes an export, not what was built before it."""
     import muscadet
 
-    host = muscadet.System("DoubleReadingHost")
+    host = muscadet.engines.pycatshoo.System("DoubleReadingHost")
     try:
         host.add_component(cls="ObjFlow", name="ALREADY_THERE")
         before = double_reading.COMPARED["exports"]

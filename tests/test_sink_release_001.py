@@ -37,7 +37,7 @@ SR_NEED = 6.0
 
 def run(offers, demand, machine):
     """Rates each source delivers and what the receiver gets, after one step."""
-    system = muscadet.System(name="SinkRelease")
+    system = muscadet.engines.pycatshoo.System(name="SinkRelease")
     try:
         for i, offer in enumerate(offers):
             system.add_component(

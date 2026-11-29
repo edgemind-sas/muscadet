@@ -106,7 +106,7 @@ def the_system():
             self.add_flow(dict(cls="FlowIn", name="t", logic="and"))
             self.add_flow(dict(cls="FlowIn", name="f", logic="and"))
 
-    system = muscadet.System(name="SysNeg")
+    system = muscadet.engines.pycatshoo.System(name="SysNeg")
     system.add_component(name="S", cls="Source")
     system.add_component(name="U", cls="Uut")
     system.auto_connect("S", "U")

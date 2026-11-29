@@ -161,7 +161,7 @@ def record_publications(system, stages):
 
 def run_instrument_chain_scenario(obs):
     """Two shipped sensors in a row, declared DOWNSTREAM FIRST."""
-    system = muscadet.System(name="SignalOrderInstrumentChain")
+    system = muscadet.engines.pycatshoo.System(name="SignalOrderInstrumentChain")
 
     add_draining_tank(system)
 
@@ -238,7 +238,7 @@ def run_instrument_chain_scenario(obs):
 
 def run_controller_into_instrument_scenario(obs):
     """A controller's value output read by a shipped sensor, sensor first."""
-    system = muscadet.System(name="SignalOrderControllerIntoInstrument")
+    system = muscadet.engines.pycatshoo.System(name="SignalOrderControllerIntoInstrument")
 
     add_draining_tank(system)
 
@@ -313,7 +313,7 @@ def run_cycle_scenario(obs):
     Two nodes, one loop, and it used to build: the instrument was not an edge
     of the signal graph, so nothing closed. The sort sees it now.
     """
-    system = muscadet.System(name="SignalOrderCycle")
+    system = muscadet.engines.pycatshoo.System(name="SignalOrderCycle")
 
     system.add_component(
         name="CYC_CTRL",

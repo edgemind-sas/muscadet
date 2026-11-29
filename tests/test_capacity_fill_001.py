@@ -232,7 +232,7 @@ def chain_snapshot(system, prefix):
 
 def run_fill_scenario(obs):
     """A tank between a source of 10 and a consumer of 3 fills, then saturates."""
-    system = muscadet.System(name="CapacityFillRise")
+    system = muscadet.engines.pycatshoo.System(name="CapacityFillRise")
 
     add_chain(
         system,
@@ -260,7 +260,7 @@ def run_passthrough_scenario(obs):
     supply and the same draw as the filling scenario, and a level that never
     moves.
     """
-    system = muscadet.System(name="CapacityFillPassthrough")
+    system = muscadet.engines.pycatshoo.System(name="CapacityFillPassthrough")
 
     add_chain(
         system,
@@ -299,7 +299,7 @@ def run_idle_scenario(obs):
     pins down. A connected consumer asking for nothing is the same physical
     statement -- no draw -- expressed where the model can see it.
     """
-    system = muscadet.System(name="CapacityFillIdle")
+    system = muscadet.engines.pycatshoo.System(name="CapacityFillIdle")
 
     add_chain(
         system,
@@ -320,7 +320,7 @@ def run_idle_scenario(obs):
 
 def run_mapping_scenario(obs):
     """A transforming component whose input capacity claims a fill rate (R34, R36)."""
-    system = muscadet.System(name="CapacityFillMapping")
+    system = muscadet.engines.pycatshoo.System(name="CapacityFillMapping")
 
     system.add_component(name="SRC", cls="SourceContinuous", flow="a", rate=MAP_SUPPLY)
     system.add_component(name="UNIT", cls="CapFillUnit")
@@ -356,7 +356,7 @@ def run_mapping_scenario(obs):
 
 def run_split_scenario(obs):
     """One producer, a claiming buffer and a direct consumer sharing its supply."""
-    system = muscadet.System(name="CapacityFillSplit")
+    system = muscadet.engines.pycatshoo.System(name="CapacityFillSplit")
 
     system.add_component(name="SRC", cls="SourceContinuous", rate=FILL_SUPPLY)
     system.add_component(
@@ -406,7 +406,7 @@ def run_mode_switch_scenario(obs):
     correctly zeroed over the whole rule-set footprint: the volume would then
     integrate an imbalance no producer delivers and CREATE quantity.
     """
-    system = muscadet.System(name="CapacityFillModeSwitch")
+    system = muscadet.engines.pycatshoo.System(name="CapacityFillModeSwitch")
 
     system.add_component(name="SRC", cls="SourceContinuous", flow="b", rate=SWITCH_RATE)
     system.add_component(name="CMD", cls="SwitchCommand")

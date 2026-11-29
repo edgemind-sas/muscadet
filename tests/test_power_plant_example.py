@@ -34,7 +34,7 @@ import power_plant  # noqa: F401,E402
 
 
 def _base_system(name):
-    sys = muscadet.System(name=name)
+    sys = muscadet.engines.pycatshoo.System(name=name)
     sys.add_component(name="Grid", cls="Grid")
     sys.add_component(name="PumpA", cls="MainPump")
     sys.add_component(name="PumpB", cls="BackupPump")

@@ -58,7 +58,7 @@ import muscadet
 # the YAML loader (``cod3s.scripts._common.import_module_from_path``)
 # picks it up into its namespace and resolves ``python_class: System``
 # in cyber_3comp_model.yaml.
-System = muscadet.System
+System = muscadet.engines.pycatshoo.System
 
 # ----------------------------------------------------------------------------
 # Component classes
@@ -123,9 +123,9 @@ class ProcessIndustriel(muscadet.ObjFlow):
 # ----------------------------------------------------------------------------
 
 
-def build() -> muscadet.System:
+def build() -> muscadet.engines.pycatshoo.System:
     """Build the populated system. Compatible with ``cod3s-isimu --factory``."""
-    system = muscadet.System(name="cyber_3comp")
+    system = muscadet.engines.pycatshoo.System(name="cyber_3comp")
     system.add_component(name="Alim", cls="AlimElec")
     system.add_component(name="Srv", cls="Serveur")
     system.add_component(name="Proc", cls="ProcessIndustriel")
@@ -187,12 +187,12 @@ def build() -> muscadet.System:
 # ----------------------------------------------------------------------------
 
 
-def _mdc_active(system: muscadet.System, fm_comp_name: str, aut_name: str) -> bool:
+def _mdc_active(system: muscadet.engines.pycatshoo.System, fm_comp_name: str, aut_name: str) -> bool:
     aut = system.comp[fm_comp_name].automata_d[aut_name]
     return aut.get_state_by_name("occ")._bkd.isActive()
 
 
-def _snapshot(system: muscadet.System) -> str:
+def _snapshot(system: muscadet.engines.pycatshoo.System) -> str:
     a = _mdc_active(system, "Srv__mdc_a", "mdc_a")
     b = _mdc_active(system, "Srv__mdc_b", "mdc_b")
     p = _mdc_active(system, "Proc__mdc_proc", "mdc_proc")
@@ -208,7 +208,7 @@ def _snapshot(system: muscadet.System) -> str:
     )
 
 
-def _fire_next(system: muscadet.System, label: str) -> None:
+def _fire_next(system: muscadet.engines.pycatshoo.System, label: str) -> None:
     """Fire the earliest pending fireable transition."""
     transitions = system.isimu_fireable_transitions()
     fireable = [(i, t) for i, t in enumerate(transitions) if t]

@@ -122,7 +122,7 @@ def run_noisy_study(seed, nb_runs=2):
     followed is re-evaluated on the schedule afterwards -- and checked against
     what the engine itself published (the mean of the two).
     """
-    system = muscadet.System(name="NzSys")
+    system = muscadet.engines.pycatshoo.System(name="NzSys")
     try:
         for name in ("A", "B"):
             system.add_component(name=name, cls="NzPlant")
@@ -395,7 +395,7 @@ def test_a_model_without_noise_draws_what_it_did_before():
         (TESTS_DIR / "fixtures" / "profile_noise_free_reference.json").read_text()
     )
 
-    system = muscadet.System(name="NzRef")
+    system = muscadet.engines.pycatshoo.System(name="NzRef")
     try:
         plant = system.add_component(name="P", cls="NzRefPlant")
         system.add_component(name="S", cls="NzRefSink")
@@ -436,7 +436,7 @@ def test_a_model_without_noise_draws_what_it_did_before():
 
 
 def test_an_interactive_session_seeds_the_noise():
-    system = muscadet.System(name="NzIsimu")
+    system = muscadet.engines.pycatshoo.System(name="NzIsimu")
     try:
         system.add_component(name="A", cls="NzPlant")
         system.add_component(name="A_SINK", cls="NzSink")
@@ -479,7 +479,7 @@ def test_an_interactive_session_seeds_the_noise():
 
 
 def test_the_declaration_carries_the_noise():
-    system = muscadet.System(name="NzDecl")
+    system = muscadet.engines.pycatshoo.System(name="NzDecl")
     try:
         comp = muscadet.build_component(
             system,
@@ -522,7 +522,7 @@ def test_the_declaration_carries_the_noise():
 
 
 def test_a_noise_free_declaration_writes_no_noise_key():
-    system = muscadet.System(name="NzDeclFree")
+    system = muscadet.engines.pycatshoo.System(name="NzDeclFree")
     try:
         comp = muscadet.build_component(
             system,

@@ -58,7 +58,7 @@ class CdHopper(muscadet.ObjFlow):
 
 
 def build(name, trickle=None):
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     system.add_component(name="H", cls="CdHopper")
     system.add_component(name="U", cls="ConsumerContinuous", flow="x", demand=DEMAND)
     system.connect_flow(source="H", target="U", flow_name="x")
@@ -164,7 +164,7 @@ def test_only_a_volume_the_rules_draw_per_flow_is_watched():
     """A single flow is the total the empty/full automaton already watches, and
     an output volume serves at its composition, which decays towards zero and
     never crosses it."""
-    system = muscadet.System(name="CdStructure")
+    system = muscadet.engines.pycatshoo.System(name="CdStructure")
     try:
         system.add_component(
             name="T",

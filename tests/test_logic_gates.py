@@ -48,7 +48,7 @@ def _units(*pairs):
 
 @pytest.fixture(scope="module")
 def the_system():
-    system = muscadet.System(name="Sys")
+    system = muscadet.engines.pycatshoo.System(name="Sys")
     system.add_component(name="SA", cls="SA")
     system.add_component(name="SB", cls="SB")
     system.add_component(name="SC", cls="SC")

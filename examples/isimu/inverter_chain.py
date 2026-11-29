@@ -43,8 +43,8 @@ class Target(muscadet.ObjFlow):
         self.add_flow_in(name="signal", logic="and")
 
 
-def build() -> muscadet.System:
-    system = muscadet.System(name="inverter_chain")
+def build() -> muscadet.engines.pycatshoo.System:
+    system = muscadet.engines.pycatshoo.System(name="inverter_chain")
     system.add_component(name="S", cls="Source")
     system.add_component(name="INV1", cls="Inverter")
     system.add_component(name="INV2", cls="Inverter")
@@ -65,7 +65,7 @@ def build() -> muscadet.System:
     return system
 
 
-def _snapshot(system: muscadet.System) -> str:
+def _snapshot(system: muscadet.engines.pycatshoo.System) -> str:
     s = system.comp["S"].flows_out["signal"].var_fed.value()
     i1 = system.comp["INV1"].flows_out["signal"].var_fed.value()
     i2 = system.comp["INV2"].flows_out["signal"].var_fed.value()
