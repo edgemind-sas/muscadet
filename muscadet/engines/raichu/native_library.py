@@ -1,15 +1,16 @@
 """The native RAICHU library of muscadet's flow components.
 
 A RAICHU library is a document of fragments a component type applies. This one
-describes muscadet's flow components in RAICHU's own terms: it is what the
-translator's library route (:mod:`muscadet.engines.raichu.convert`) writes its
-types on, under the name ``muscadet``.
+describes muscadet's flow components in RAICHU's own terms: the types the
+translator's library route (:mod:`muscadet.engines.raichu.convert`) writes
+apply its fragments, under the name ``muscadet``.
 
 RAICHU ships the same library inside the engine, and reserves its name: a
 library called ``muscadet`` handed to an engine that ships one is accepted when
 it is that very library, at the engine's version, and refused when it differs.
 Until an engine stops shipping it, this copy is therefore the one the engine
-already holds, and the tests keep it so.
+already holds, and the tests keep it so. Nothing reads it at a run yet: the
+engine resolves the name to its own.
 
 This module reads a file and imports no engine.
 """

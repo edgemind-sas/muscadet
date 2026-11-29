@@ -505,7 +505,9 @@ def engine_translator(name: str) -> Any:
     For a caller that drives an engine itself and needs the engine's own
     model of a declaration, or the names the engine publishes its results
     under: it asks muscadet for the translator registered under the engine's
-    name, and names no module.
+    name, and names no module. What the module publishes is the engine's own
+    business, and differs from one engine to the next: muscadet hands it over
+    and promises nothing of its contents.
 
     Raises
     ------

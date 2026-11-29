@@ -8,11 +8,10 @@ run happens::
     system.simulate({"nb_runs": 1000, "schedule": [0, 10, 20]}, engine="raichu")
 
 **The modeller never names pyraichu.** This module is advertised under the
-``muscadet.engines`` entry point group of the ``pyraichu`` distribution, so an
-installed pyraichu is a registered engine and nothing has to be imported to
-select it. Installing the package IS the registration; :func:`register` is the
-hook muscadet calls, and is also there for a caller who would rather register
-explicitly.
+``muscadet.engines`` entry point group by muscadet itself, so an installed
+pyraichu is a registered engine and nothing has to be imported to select it.
+:func:`register` is the hook muscadet calls, and is also there for a caller
+who would rather register explicitly.
 
 What crosses the seam, and what does not
 ----------------------------------------
@@ -37,7 +36,7 @@ translation into what RAICHU stops at, an automaton and a state, which is the
 half only an engine can spell.
 
 `muscadet.engines.raichu.model` is where the declaration lands
---------------------------------------------------
+--------------------------------------------------------------
 The authoring layer that mirrors muscadet's idioms is no longer a second
 public interface competing with muscadet's own: it is the **internal
 adapter**, reached through :func:`muscadet.engines.raichu.declare.build_document` and never
@@ -49,9 +48,7 @@ indicator is named on the document, while the authoring layer emits its own
 from the variables it generated. Reconciling the two is a property of the
 model to run, not of the system, which is why it lives beside the run.
 
-Kept import-light: importing pyraichu must not import muscadet, and does not.
-`muscadet` is reached inside :func:`register` alone, which nobody calls before
-muscadet is the thing doing the calling.
+muscadet's extension point is reached inside :func:`register` alone.
 """
 
 from __future__ import annotations
@@ -111,8 +108,8 @@ ENGINE_DESCRIPTION = (
 #: sequences -- and a section of the declaration would make those two runs two
 #: different systems.
 #:
-#: Written out rather than imported from muscadet, which importing pyraichu
-#: must not do. The two spellings cannot drift in silence: a keyword muscadet
+#: Written out, as the release this translator comes from wrote it. The two
+#: spellings cannot drift in silence: a keyword muscadet
 #: sent under another name would fall through to :func:`pyraichu.monte_carlo`
 #: and be refused there, by name.
 RUN_TARGETS = "targets"
@@ -337,15 +334,56 @@ def register() -> None:
     """
     import muscadet
 
+    translator = translator_for_the_installed_engine()
     muscadet.register_engine(
         name=ENGINE_NAME,
-        simulate=simulate,
-        isimu_start=isimu_start,
+        simulate=translator.simulate,
+        isimu_start=translator.isimu_start,
         description=ENGINE_DESCRIPTION,
         replace=True,
-        variable_names=variable_names,
-        translator=__name__,
+        variable_names=_variable_names_of(translator),
+        translator=translator.__name__,
     )
+
+
+#: The pyraichu release this translator was taken from.
+PORTED_RELEASE = '0.140.0'
+
+
+def translator_for_the_installed_engine() -> Any:
+    """This module, or the wheel's own translator where the wheel is another release.
+
+    The code here is the translator of ONE release of RAICHU, and it runs on
+    whatever pyraichu is installed. On another release it would translate for
+    an engine it was not written for, and nothing would say so. A wheel of
+    another release that still ships a translator of its own ships the one
+    that matches its engine: it keeps the run. A wheel that ships none leaves
+    this one.
+    """
+    import sys
+
+    import pyraichu
+
+    if getattr(pyraichu, "__version__", None) == PORTED_RELEASE:
+        return sys.modules[__name__]
+    try:
+        from pyraichu.muscadet import engine as of_the_wheel
+    except ImportError:
+        return sys.modules[__name__]
+    return of_the_wheel
+
+
+def _variable_names_of(translator: Any) -> Any:
+    """How ``translator`` spells the variables of one declared component."""
+
+    def names(component: Mapping[str, Any]) -> dict[str, str]:
+        return {
+            **translator.capacity_content_variables(component),
+            **translator.controller_signal_variables(component),
+            **translator.flow_demand_variables(component),
+        }
+
+    return names
 
 
 def variable_names(component: Mapping[str, Any]) -> dict[str, str]:
