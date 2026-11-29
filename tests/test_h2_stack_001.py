@@ -120,7 +120,7 @@ H2_CLASSES = {
 
 
 def build_system():
-    system = muscadet.System(name="H2StackSys")
+    system = muscadet.engines.pycatshoo.System(name="H2StackSys")
 
     system.add_component(
         name="S_H2O",

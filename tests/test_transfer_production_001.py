@@ -135,7 +135,7 @@ def exchanger(system, prefix, rates):
 
 
 def build_system():
-    system = muscadet.System(name="TprSys")
+    system = muscadet.engines.pycatshoo.System(name="TprSys")
 
     # A conduit that fits inside its supply, and the same shape with no pair.
     chain(system, "OK", 3.0)

@@ -174,7 +174,7 @@ class RaWrongConstituent(muscadet.ObjFlow):
 
 def build_room(name, dt_cond=None):
     """The room, its leak, its observers and the two controllers on it."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
 
     system.add_component(
         name="LEAK", cls="SourceContinuous", flow="h2", rate=RA_H2_RATE
@@ -296,7 +296,7 @@ def drive_events(system, snap, horizon, steps=32):
 
 def build_mixtures(name):
     """Two mixtures drawn down: one whose composition moves, one that empties."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
 
     for tank in ("MOVE", "EMPTY"):
         system.add_component(

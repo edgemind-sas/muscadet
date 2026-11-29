@@ -87,7 +87,7 @@ def run_study(
         The order the result tables list the indicators in. A system built from
         a declaration holds them sorted by name, which is rarely the order the
         study wrote them in.
-    system : muscadet.System, optional
+    system : muscadet.engines.pycatshoo.live_system.System, optional
         An empty system to fill.
     """
     from cod3s.scripts.study_runner import run_study as cod3s_run_study

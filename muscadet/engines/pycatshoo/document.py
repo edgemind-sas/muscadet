@@ -294,7 +294,7 @@ def build_component(system, spec):
 
     Parameters
     ----------
-    system : muscadet.System
+    system : muscadet.engines.pycatshoo.live_system.System
         The system the component is added to.
     spec : dict
         The declaration. A ``kind`` of :data:`COMPONENT_KIND_TWO_STATE_MODE`
@@ -1108,7 +1108,7 @@ def build_controller_component(system, spec):
 
     Parameters
     ----------
-    system : muscadet.System
+    system : muscadet.engines.pycatshoo.live_system.System
     spec : dict
         A declaration of kind :data:`COMPONENT_KIND_CONTROLLER`.
 
@@ -1431,7 +1431,7 @@ def build_system(spec, system=None):
     ----------
     spec : dict
         A declaration produced by :func:`system_spec`, or written by hand.
-    system : muscadet.System, optional
+    system : muscadet.engines.pycatshoo.live_system.System, optional
         An existing system to fill. Given one, the caller owns its creation --
         which matters because PyCATSHOO forbids more than one system per
         process, so a caller comparing two declarations cannot let this
@@ -1439,7 +1439,7 @@ def build_system(spec, system=None):
 
     Returns
     -------
-    muscadet.System
+    muscadet.engines.pycatshoo.live_system.System
 
     Raises
     ------
@@ -1450,10 +1450,20 @@ def build_system(spec, system=None):
     """
     check_system_spec(spec)
 
+    from muscadet.system import System as SystemDeclaration
+
     if system is None:
         from .live_system import System
 
         system = System(name=spec.get("name") or "system")
+    elif isinstance(system, SystemDeclaration):
+        raise TypeError(
+            f"build_system fills a live system of the engine, and was handed "
+            f"{type(system).__module__}.{type(system).__qualname__}. "
+            "muscadet.System is a declaration: build its document "
+            "(build_system(system.declaration())), or hand over a "
+            "muscadet.engines.pycatshoo.System"
+        )
 
     # The DOCUMENT decides, including when it says nothing: a declaration
     # carrying no :data:`GENERATED_INDICATORS` means false, and a system
@@ -1500,8 +1510,17 @@ def build_system(spec, system=None):
             # Through ``connect_flow`` when the convention allows: it re-runs
             # the family check that refuses a discrete output feeding a
             # continuous input, which the raw route accepts in silence.
+            #
+            # Without asking the two flows whether they authorise each other:
+            # a connection a document carries exists. The authorisations were
+            # read when the model was written, against the classes it was
+            # written with, and a flow component built from a document
+            # answers to the class the engine built.
             system.connect_flow(
-                source=entry["source"], target=entry["target"], flow_name=flow
+                source=entry["source"],
+                target=entry["target"],
+                flow_name=flow,
+                check_authorization=False,
             )
         else:
             system.connect(

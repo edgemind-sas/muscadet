@@ -2,7 +2,7 @@
 
 Patches the detection_chain_export.json payload in memory to inject instance
 overrides on PLC_1 (a 2-of-3 vote on one of its redundancy inputs)
-and asserts the resulting muscadet.System reflects the override end
+and asserts the resulting muscadet.engines.pycatshoo.System reflects the override end
 to end :
 
 - the parse layer carries the int 2 on the FlowSpec.logic field
@@ -143,7 +143,7 @@ def test_parse_layer_propagates_init_override_on_alim(base_payload):
 
 
 # ---------------------------------------------------------------------------
-# Runtime end-to-end : muscadet.System reflects the parse-layer overrides
+# Runtime end-to-end : muscadet.engines.pycatshoo.System reflects the parse-layer overrides
 # ---------------------------------------------------------------------------
 
 

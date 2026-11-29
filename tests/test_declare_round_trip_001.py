@@ -60,7 +60,7 @@ def test_a_profile_mapping_builds_a_flow():
     ``ObjCOD3S.from_dict``, which resolves every nested ``cls`` against the
     ObjCOD3S registry -- and a Profile is not an ObjCOD3S.
     """
-    system = muscadet.System(name="DclRtProfileMap")
+    system = muscadet.engines.pycatshoo.System(name="DclRtProfileMap")
     try:
         comp = muscadet.build_component(
             system,
@@ -92,7 +92,7 @@ def test_a_profile_mapping_builds_a_flow():
 
 def test_a_profiled_output_survives_a_round_trip():
     """One of the six shipped continuous components had no round trip at all."""
-    system = muscadet.System(name="DclRtProfile")
+    system = muscadet.engines.pycatshoo.System(name="DclRtProfile")
     try:
         comp = muscadet.build_component(
             system,
@@ -149,7 +149,7 @@ def test_a_profiled_output_survives_a_round_trip():
 )
 def test_a_new_profile_shape_survives_a_round_trip(profile):
     """Each shape writes back every constructor parameter, and nothing else."""
-    system = muscadet.System(name="DclRtProfileShape")
+    system = muscadet.engines.pycatshoo.System(name="DclRtProfileShape")
     try:
         comp = muscadet.build_component(
             system,
@@ -217,7 +217,7 @@ def test_a_tempo_law_keeps_its_parameters():
     ``{"cls": "DelayOccDistribution"}`` and rebuilt at ``time=0``: a seven-unit
     temporisation became instantaneous, silently.
     """
-    system = muscadet.System(name="DclRtTempo")
+    system = muscadet.engines.pycatshoo.System(name="DclRtTempo")
     try:
         system.add_component(name="C", cls="RtTempo")
         spec = muscadet.component_spec(system.comp["C"])
@@ -242,7 +242,7 @@ def test_an_automaton_whose_rate_is_a_variable_rebuilds():
     ``Pickling of "Pycatshoo.IVariable" instances is not enabled`` -- which is
     why ``common.copy_declaration`` exists, and why this path must use it.
     """
-    system = muscadet.System(name="DclRtVarLaw")
+    system = muscadet.engines.pycatshoo.System(name="DclRtVarLaw")
     try:
         system.add_component(name="C", cls="RtDiscrete")
         comp = system.comp["C"]
@@ -284,7 +284,7 @@ def test_reading_back_an_engine_handle_is_refused_by_name():
     gate every other section goes through. The failure then landed at
     ``json.dumps``, naming a type and no declaration.
     """
-    system = muscadet.System(name="DclRtVarRefuse")
+    system = muscadet.engines.pycatshoo.System(name="DclRtVarRefuse")
     try:
         system.add_component(name="C", cls="RtDiscrete")
         comp = system.comp["C"]
@@ -319,7 +319,7 @@ def test_a_duplicate_name_is_refused_by_name():
     ``'NoneType' object has no attribute 'metadata'``: a traceback naming
     neither the spec nor the name that collided.
     """
-    system = muscadet.System(name="DclRtDuplicate")
+    system = muscadet.engines.pycatshoo.System(name="DclRtDuplicate")
     try:
         spec = {
             "name": "C",
@@ -354,7 +354,7 @@ def test_the_constructor_keys_survive_a_round_trip():
     ``metadata`` is where a platform export attaches what it knows about an
     instance, and losing it discards the provenance of an imported model.
     """
-    system = muscadet.System(name="DclRtCtor")
+    system = muscadet.engines.pycatshoo.System(name="DclRtCtor")
     try:
         system.add_component(
             name="C",
@@ -387,7 +387,7 @@ def test_a_bare_component_carries_no_decoration():
     """``label`` defaults to the name and ``description`` to the label, so
     writing them unconditionally would fill every spec with its own name
     twice. A spec says what was declared, not what was defaulted."""
-    system = muscadet.System(name="DclRtBare")
+    system = muscadet.engines.pycatshoo.System(name="DclRtBare")
     try:
         system.add_component(name="C", cls="RtDiscrete")
         spec = muscadet.component_spec(system.comp["C"])
@@ -409,7 +409,7 @@ def test_a_spec_carries_no_runtime_plumbing():
     -- says nothing either. Both serialise, so neither is caught by the
     refusal that catches a live object, and both filled every flow of every
     spec."""
-    system = muscadet.System(name="DclRtPlumbing")
+    system = muscadet.engines.pycatshoo.System(name="DclRtPlumbing")
     try:
         system.add_component(name="C", cls="RtDiscrete")
         spec = muscadet.component_spec(system.comp["C"])
@@ -427,7 +427,7 @@ def test_a_spec_carries_no_runtime_plumbing():
 
 def test_a_renamed_flow_gets_its_own_sensitive_method():
     """Which is why dropping the name loses nothing."""
-    system = muscadet.System(name="DclRtRename")
+    system = muscadet.engines.pycatshoo.System(name="DclRtRename")
     try:
         system.add_component(name="C", cls="RtDiscrete")
         spec = muscadet.component_spec(system.comp["C"])
@@ -448,7 +448,7 @@ def test_building_does_not_write_through_the_caller_s_spec():
     opens with a copy of its own -- so this pins the property rather than the
     number of copies made to get it.
     """
-    system = muscadet.System(name="DclRtNoWriteThrough")
+    system = muscadet.engines.pycatshoo.System(name="DclRtNoWriteThrough")
     try:
         spec = {
             "name": "C",

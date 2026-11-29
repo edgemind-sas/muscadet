@@ -11,7 +11,7 @@ from muscadet.importers.cod3s_platform import system_from_export
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures"
 
 
-def build_from_fixture(name: str) -> muscadet.System:
+def build_from_fixture(name: str) -> muscadet.engines.pycatshoo.System:
     """Build the system described by ``tests/fixtures/<name>``."""
     with (FIXTURES / name).open() as f:
         payload = json.load(f)

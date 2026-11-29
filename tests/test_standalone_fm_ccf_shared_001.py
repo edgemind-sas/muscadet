@@ -41,7 +41,7 @@ class CcfShSource(muscadet.ObjFlow):
 
 @pytest.fixture(scope="module")
 def the_system():
-    system = muscadet.System(name="CcfShared")
+    system = muscadet.engines.pycatshoo.System(name="CcfShared")
     for name in ("CcfShA", "CcfShB"):
         system.add_component(name=name, cls="CcfShSource")
 

@@ -233,7 +233,7 @@ A capacity equation only reads its own transit variables and writes its own
 levels, so it carries no cross-component constraint -- but it must still take a
 distinct integer, and it must run last. It is registered at *declaration* time,
 long before the graph is known, so it draws from the top band:
-``muscadet.System._capacity_equation_order_next`` starts at
+``muscadet.engines.pycatshoo.live_system.System._capacity_equation_order_next`` starts at
 :data:`CAPACITY_ORDER_BASE`, which is how the provisional counter of the
 capacity unit is superseded by this module's allocation.
 """
@@ -3482,7 +3482,7 @@ def register_controller_equations(system, order):
     constrains the nodes around it.
 
     **Gated on the PDMP manager**, exactly as
-    :meth:`muscadet.System.register_controller_crossings` is, and for the same
+    :meth:`muscadet.engines.pycatshoo.live_system.System.register_controller_crossings` is, and for the same
     reason: a purely discrete system must stay one, and creating a manager here
     would drag it onto the continuous solver for no gain. A node that
     republishes has already created one at declaration, its published variables

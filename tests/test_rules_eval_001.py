@@ -180,7 +180,7 @@ def out_value(system, comp, flow):
 
 def run_lost_input_scenario(obs):
     """R31: an input with no output of the same name, and it IS wired."""
-    system = muscadet.System(name="RulesEvalLostInput")
+    system = muscadet.engines.pycatshoo.System(name="RulesEvalLostInput")
 
     system.add_component(name="LOST", cls="LostInput")
     feed(system, "LOST", "q", 1.0)
@@ -209,7 +209,7 @@ def run_lost_input_scenario(obs):
 
 def run_sourceless_output_scenario(obs):
     """R31: an output with no input of the same name, and it IS wired."""
-    system = muscadet.System(name="RulesEvalSourcelessOutput")
+    system = muscadet.engines.pycatshoo.System(name="RulesEvalSourcelessOutput")
 
     system.add_component(name="SOURCELESS", cls="SourcelessOutput")
     feed(system, "SOURCELESS", "q", 1.0)
@@ -228,7 +228,7 @@ def run_sourceless_output_scenario(obs):
 
 def run_unwired_mismatch_scenario(obs):
     """The same shapes, wired to nothing: they exchange nothing, so they pass."""
-    system = muscadet.System(name="RulesEvalUnwired")
+    system = muscadet.engines.pycatshoo.System(name="RulesEvalUnwired")
 
     system.add_component(name="LOST", cls="LostInput")
     system.add_component(name="SOURCELESS", cls="SourcelessOutput")
@@ -255,7 +255,7 @@ def run_unwired_mismatch_scenario(obs):
 
 def build_production_system():
     """Every evaluation scenario, in one system driven for a single step."""
-    system = muscadet.System(name="RulesEvalProduction")
+    system = muscadet.engines.pycatshoo.System(name="RulesEvalProduction")
 
     # -- Nominal inputs produce the nominal output
     system.add_component(name="NOMINAL", cls="Electrolysis")

@@ -149,7 +149,7 @@ def snapshot(system):
 
 @pytest.fixture(scope="module")
 def the_run():
-    system = muscadet.System(name="PinSys")
+    system = muscadet.engines.pycatshoo.System(name="PinSys")
 
     system.add_component(name="SRC", cls="PinSource")
     system.add_component(name="CONS", cls="PinConsumer")
@@ -251,7 +251,7 @@ def test_delete(the_run):
 
 
 def test_monte_carlo_samples_the_profiled_demand_from_instant_zero():
-    system = muscadet.System(name="PinMcSys")
+    system = muscadet.engines.pycatshoo.System(name="PinMcSys")
     try:
         system.add_component(name="SRC", cls="PinSource")
         system.add_component(name="CONS", cls="PinConsumer")
@@ -333,7 +333,7 @@ class PinConduit(muscadet.ObjFlow):
 
 
 def prerun_refusal(cls):
-    system = muscadet.System(name=f"Sys{cls}")
+    system = muscadet.engines.pycatshoo.System(name=f"Sys{cls}")
     try:
         system.add_component(name="C", cls=cls)
         with pytest.raises(ValueError) as refusal:
@@ -400,7 +400,7 @@ def indicator_rows(system):
 
 
 def run_noisy(seed):
-    system = muscadet.System(name="PinNzSys")
+    system = muscadet.engines.pycatshoo.System(name="PinNzSys")
     try:
         system.add_component(name="SRC", cls="PinSource")
         system.add_component(name="CONS", cls="PinNoisyConsumer")
@@ -460,7 +460,7 @@ def test_a_noisy_input_profile_differs_between_sequences_and_follows_the_seed():
 
 
 def test_an_input_profile_round_trips_through_the_declaration():
-    system = muscadet.System(name="PinDecl")
+    system = muscadet.engines.pycatshoo.System(name="PinDecl")
     try:
         comp = muscadet.build_component(
             system,
@@ -495,7 +495,7 @@ def test_an_input_profile_round_trips_through_the_declaration():
 
 
 def test_an_unprofiled_input_declares_no_profile():
-    system = muscadet.System(name="PinDeclFlat")
+    system = muscadet.engines.pycatshoo.System(name="PinDeclFlat")
     try:
         comp = muscadet.build_component(
             system,

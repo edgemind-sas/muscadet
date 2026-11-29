@@ -103,7 +103,7 @@ from __future__ import annotations
 import muscadet
 
 # Re-export for the YAML loader (model.yaml uses ``python_class: System``).
-System = muscadet.System
+System = muscadet.engines.pycatshoo.System
 
 
 # ----------------------------------------------------------------------------
@@ -186,9 +186,9 @@ class HMI(muscadet.ObjFlow):
 # ----------------------------------------------------------------------------
 
 
-def build() -> muscadet.System:
+def build() -> muscadet.engines.pycatshoo.System:
     """Build the populated system. Compatible with ``cod3s-isimu --factory``."""
-    system = muscadet.System(name="power_plant")
+    system = muscadet.engines.pycatshoo.System(name="power_plant")
     system.add_component(name="Grid", cls="Grid")
     system.add_component(name="PumpA", cls="MainPump")
     system.add_component(name="PumpB", cls="BackupPump")

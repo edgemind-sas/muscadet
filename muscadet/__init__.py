@@ -4,11 +4,13 @@ Importing this package never fails for want of an engine.
 
 - The DECLARATIVE part (:mod:`muscadet.declare`, :mod:`muscadet.engine`,
   :mod:`muscadet.importers`, :mod:`muscadet.profile`, the controller grammar,
-  and the component declarations ``ObjFlow``, ``ObjCtrl``, ``ObjLogicGate``
-  with the discrete libraries written on them) loads on a machine where
-  PyCATSHOO is not installed.
-- The EXECUTION part (``System``, the flow and capacity classes, the live
-  components of :mod:`muscadet.engines.pycatshoo`) drives PyCATSHOO. Where
+  the system declaration ``System`` and the component declarations
+  ``ObjFlow``, ``ObjCtrl``, ``ObjLogicGate`` with the libraries written on
+  them) loads on a machine where PyCATSHOO is not installed. A model is
+  written on it, and run on the engine it names.
+- The EXECUTION part (the live system
+  ``muscadet.engines.pycatshoo.System``, the flow and capacity classes, the
+  live components of :mod:`muscadet.engines.pycatshoo`) drives PyCATSHOO. Where
   the engine is installed it is loaded at import, as it always was, so every
   live class is registered and resolves by its ``cls`` name. Where it is not,
   nothing of it is loaded: reaching a name that drives the engine raises an
@@ -118,6 +120,7 @@ from .profile import (
     SinusoidalProfile,
     TrapezoidProfile,
 )
+from .system import System
 from .rules import (
     Rule,
     RuleOperand,
@@ -159,7 +162,6 @@ _ENGINE_EXPORTS = {
     "RateComparisonLoopError": "engines.pycatshoo.ordering",
     "RateObservationLoopError": "engines.pycatshoo.ordering",
     "ModelChangedAfterPrerunError": "engines.pycatshoo.live_system",
-    "System": "engines.pycatshoo.live_system",
     "ConductiveTransfer": "engines.pycatshoo.transfer",
     "Transfer": "engines.pycatshoo.transfer",
     "TransferPair": "engines.pycatshoo.transfer",
@@ -176,7 +178,6 @@ _ENGINE_SUBMODULES = {
     "mode_signals": "engines.pycatshoo.mode_signals",
     "obj_ctrl": "obj_ctrl",
     "ordering": "engines.pycatshoo.ordering",
-    "system": "engines.pycatshoo.live_system",
 }
 
 
@@ -265,7 +266,11 @@ def _load_execution_layer():
     try:
         # The live system first: where the engine is missing, the load stops
         # on it and no other module of the translator is imported.
-        for name in ("System", *sorted(_ENGINE_SUBMODULES), *sorted(_ENGINE_EXPORTS)):
+        for name in (
+            "ModelChangedAfterPrerunError",
+            *sorted(_ENGINE_SUBMODULES),
+            *sorted(_ENGINE_EXPORTS),
+        ):
             if name not in globals():
                 __getattr__(name)
     except ImportError as error:

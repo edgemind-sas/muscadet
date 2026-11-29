@@ -37,7 +37,7 @@ RELEASE = 8.0
 @pytest.fixture(scope="module")
 def obs():
     """One system holding a sensor of each shape the reuse is read on."""
-    system = muscadet.System(name="SensorOnController")
+    system = muscadet.engines.pycatshoo.System(name="SensorOnController")
 
     system.add_component(
         name="BELOW",

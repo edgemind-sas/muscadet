@@ -78,7 +78,7 @@ def build_reference(system):
 
 @pytest.fixture(scope="module")
 def declared():
-    system = muscadet.System(name="EngineFreeReference")
+    system = muscadet.engines.pycatshoo.System(name="EngineFreeReference")
     try:
         build_reference(system)
         yield json.loads(json.dumps(system_spec(system)))

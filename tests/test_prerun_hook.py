@@ -1,6 +1,6 @@
 """The shared pre-run step: both run entry points go through it, exactly once.
 
-``muscadet.System`` has no build step -- the modeller adds components, connects
+``muscadet.engines.pycatshoo.System`` has no build step -- the modeller adds components, connects
 them, then simulates -- so anything that must see the whole connected graph has
 to run at the *start of a run*. And the two run entry points do not converge in
 ``cod3s``: ``simulate`` goes through ``prepare_simu``, while ``isimu_start``
@@ -26,7 +26,7 @@ def simu_params():
     return {"nb_runs": 1, "schedule": [{"start": 0, "end": 1, "nvalues": 2}]}
 
 
-class TracingSystem(muscadet.System):
+class TracingSystem(muscadet.engines.pycatshoo.System):
     """Records the pre-run step and the engine call of each entry point.
 
     ``startInteractive`` and ``prepare_simu`` are the last muscadet-visible

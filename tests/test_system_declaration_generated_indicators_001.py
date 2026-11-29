@@ -72,7 +72,7 @@ import json
 import muscadet
 from muscadet.declare import GENERATED_INDICATORS, system_spec
 
-system = muscadet.System(name="Asked", generated_indicators=False)
+system = muscadet.engines.pycatshoo.System(name="Asked", generated_indicators=False)
 system.add_component(
     cls="ObjFlow", name="A", flows=[{"name": "f", "var_prod_default": True}]
 )
@@ -106,7 +106,7 @@ def run_probe(script, *args):
 @pytest.fixture(scope="module")
 def the_system():
     """One system, built saying nothing about what it wants observed."""
-    system = muscadet.System(name="Observed")
+    system = muscadet.engines.pycatshoo.System(name="Observed")
     system.add_component(
         cls="ObjFlow", name="A", flows=[{"name": "f", "var_prod_default": True}]
     )

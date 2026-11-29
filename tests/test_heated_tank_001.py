@@ -280,7 +280,7 @@ class HTConstituentProbe(LiveObjFlow):
 
 def build_plant(name):
     """The benchmark's five components, its regulation and its two detectors."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
 
     system.add_component(name="P1", cls="HTPump")
     system.add_component(name="P2", cls="HTPump")
@@ -453,7 +453,7 @@ def run_dryout(obs):
 
 def run_enthalpy_reading(obs):
     """What a sensor observing a two-constituent volume actually reads."""
-    system = muscadet.System(name="HeatedTankEnthalpyReading")
+    system = muscadet.engines.pycatshoo.System(name="HeatedTankEnthalpyReading")
 
     system.add_component(
         name="TANK",
@@ -556,7 +556,7 @@ def run_enthalpy_request(obs, water, heat, key):
     are put to it: the physically exact pair, an arbitrary pair, and an
     unbounded pair.
     """
-    system = muscadet.System(name=f"HeatedTankEnthalpy_{key}")
+    system = muscadet.engines.pycatshoo.System(name=f"HeatedTankEnthalpy_{key}")
 
     system.add_component(
         name="TANK",

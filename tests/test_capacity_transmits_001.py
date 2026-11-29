@@ -107,7 +107,7 @@ def build_tank(system, ports, **extra):
 
 def build_buffered_system(name):
     """Source, cuve, load: the montage the reading engine fed nothing to."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     system.add_component(name="SRC", cls="SourceContinuous", flow="q", rate=CT_SOURCE)
     build_tank(system, "both")
     system.add_component(
@@ -122,7 +122,7 @@ def build_buffered_system(name):
 def run_derivation(obs):
     """What each of the three ports declares, side and transit side by side."""
     for ports in ("both", "in", "out"):
-        system = muscadet.System(name=f"CtDerive{ports}")
+        system = muscadet.engines.pycatshoo.System(name=f"CtDerive{ports}")
         try:
             tank = build_tank(system, ports)
             capacity = tank.capacities["tank"]
@@ -147,7 +147,7 @@ def run_the_key_is_not_declarable(obs):
     between the two engines this field exists to close, written by the shipped
     class itself.
     """
-    system = muscadet.System(name="CtNotDeclarable")
+    system = muscadet.engines.pycatshoo.System(name="CtNotDeclarable")
     try:
         for index, (ports, value) in enumerate(CT_DECLARED):
             try:
@@ -187,7 +187,7 @@ CT_REFUSALS = (
 
 def run_refusal_wordings(obs):
     """The sentences the refusal builds, collected verbatim."""
-    system = muscadet.System(name="CtRefusalWordings")
+    system = muscadet.engines.pycatshoo.System(name="CtRefusalWordings")
     try:
         for index, (label, extra, _) in enumerate(CT_REFUSALS):
             try:

@@ -37,7 +37,7 @@ class PersistentHoldComp(muscadet.ObjFlow):
 
 @pytest.fixture(scope="module")
 def the_system():
-    system = muscadet.System(name="IntraSeqSys")
+    system = muscadet.engines.pycatshoo.System(name="IntraSeqSys")
     comp = system.add_component(name="Oc", cls="PersistentHoldComp")
 
     # det: absent <-> present. While present force the gate True (momentary set);

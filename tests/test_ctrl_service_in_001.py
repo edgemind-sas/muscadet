@@ -388,7 +388,7 @@ _ROUND_TRIP = textwrap.dedent("""
     cod3s.terminate_session()
 
     rebuilt_system = build_system(
-        declared, system=muscadet.System(name="CtrlServiceInRebuilt")
+        declared, system=muscadet.engines.pycatshoo.System(name="CtrlServiceInRebuilt")
     )
     rebuilt = json.loads(json.dumps(system_spec(rebuilt_system)))
 

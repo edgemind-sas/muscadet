@@ -53,7 +53,7 @@ def delivered(system, comp, flow="q"):
 
 def run(build, read):
     """Build a system, step it once, read it, delete it."""
-    system = muscadet.System(name="DocsConcepts")
+    system = muscadet.engines.pycatshoo.System(name="DocsConcepts")
     try:
         build(system)
         system.isimu_start()

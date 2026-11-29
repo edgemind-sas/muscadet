@@ -77,7 +77,7 @@ def test_muscadet_imports_without_the_engine():
             import muscadet.rules
 
             assert muscadet.ObjFlow.__module__ == "muscadet.obj"
-            assert "System" not in dir(muscadet)
+            assert muscadet.System.__module__ == "muscadet.system"
             inspect.getmembers(muscadet)
             assert "Pycatshoo" not in sys.modules
             assert muscadet.__version__
@@ -104,7 +104,8 @@ def test_the_body_of_muscadet_loads_no_live_module():
                 if name.startswith("muscadet.engines.pycatshoo.")
             }
             assert not loaded & live, sorted(loaded & live)
-            for gone in ("system", "ordering", "initial_state", "mode_signals"):
+            assert muscadet.System.__module__ == "muscadet.system"
+            for gone in ("ordering", "initial_state", "mode_signals"):
                 try:
                     __import__(f"muscadet.{gone}")
                 except ModuleNotFoundError:
@@ -172,7 +173,7 @@ def test_a_platform_export_is_parsed_without_the_engine():
 
 @pytest.mark.parametrize(
     "access",
-    ["muscadet.System", "muscadet.FlowIn", "muscadet.Capacity"],
+    ["muscadet.engines.pycatshoo.System", "muscadet.FlowIn", "muscadet.Capacity"],
 )
 def test_an_execution_name_names_the_missing_engine(access):
     _assert_ok(_run_without_engine(f"""

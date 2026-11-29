@@ -31,7 +31,7 @@ class CoCommanded(muscadet.ObjFlow):
 
 
 def test_carriers_come_in_output_capacity_group_order():
-    system = muscadet.System(name="CondOperands")
+    system = muscadet.engines.pycatshoo.System(name="CondOperands")
     try:
         comp = system.add_component(name="C", cls="CoCommanded")
         carriers = list(condition_carriers(comp))

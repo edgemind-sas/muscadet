@@ -14,7 +14,7 @@
 
 system:
   name: cyber_3comp
-  python_class: System         # muscadet.System, re-exported in cyber_3comp.py
+  python_class: System         # muscadet.engines.pycatshoo.System, re-exported in cyber_3comp.py
 
 imports:
   - cyber_3comp.py             # AlimElec, Serveur, ProcessIndustriel, System

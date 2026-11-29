@@ -337,7 +337,7 @@ class OrdLevelSensor(muscadet.ObjFlow):
 # ----------------------------------------------------------------------
 
 
-class OrderingSystem(muscadet.System):
+class OrderingSystem(muscadet.engines.pycatshoo.System):
     """Registers the stub levels, then defers to the derived ordering.
 
     Only the ODE variables are registered here: the equation *orders* are the
@@ -517,7 +517,7 @@ def run_growth_scenario(obs):
 
 def run_discrete_cycle_scenario(obs):
     """A discrete-only loop: no continuous flow, therefore no graph at all."""
-    system = muscadet.System(name="OrderingDiscreteCycle")
+    system = muscadet.engines.pycatshoo.System(name="OrderingDiscreteCycle")
     for name in ["D1", "D2", "D3"]:
         system.add_component(name=name, cls="DiscreteNode")
     system.auto_connect("D1", "D2")

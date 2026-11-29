@@ -211,7 +211,7 @@ SCENARIOS = [(key, shape) for key in RPR_ASKS for shape in RPR_SHAPES]
 
 @pytest.fixture(scope="module")
 def the_run():
-    system = muscadet.System(name="SplitRawProRata")
+    system = muscadet.engines.pycatshoo.System(name="SplitRawProRata")
     for key, shape in SCENARIOS:
         add_scenario(system, f"{key}_{shape}", RPR_ASKS[key], shape)
 

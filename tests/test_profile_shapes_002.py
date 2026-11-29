@@ -347,7 +347,7 @@ class ShapeClock(muscadet.ObjFlow):
 
 @pytest.fixture(scope="module")
 def the_run():
-    system = muscadet.System(name="ProfileShapesSys")
+    system = muscadet.engines.pycatshoo.System(name="ProfileShapesSys")
     system.add_component(name="PLANT", cls="ShapeTrapezoidPlant")
     system.add_component(name="SINK", cls="ShapeSink")
     system.connect_flow(source="PLANT", target="SINK", flow_name="X")

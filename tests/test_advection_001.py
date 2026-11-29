@@ -138,7 +138,7 @@ class AdvClock(muscadet.ObjFlow):
 
 
 def build_system():
-    system = muscadet.System(name="AdvSys")
+    system = muscadet.engines.pycatshoo.System(name="AdvSys")
 
     system.add_component(
         name="SRC", cls="SourceContinuous", flow="water", rate=ADV_RATE

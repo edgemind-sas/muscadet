@@ -58,7 +58,7 @@ class TriggerPersistentComp(muscadet.ObjFlow):
 
 @pytest.fixture(scope="module")
 def the_system():
-    system = muscadet.System(name="DynamicResetSys")
+    system = muscadet.engines.pycatshoo.System(name="DynamicResetSys")
     system.add_component(name="TC", cls="TempoPersistentComp")
     system.add_component(name="S", cls="TriggerSrcComp")
     system.add_component(name="TRC", cls="TriggerPersistentComp")

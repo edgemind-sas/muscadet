@@ -1,6 +1,6 @@
 """PDMP manager ownership: one manager per system, created lazily, released on delete.
 
-``muscadet.System`` owns a single PDMP manager. It is created on the first
+``muscadet.engines.pycatshoo.System`` owns a single PDMP manager. It is created on the first
 continuous declaration and never before -- a system whose components declare
 only discrete flows must not carry one at all, which is what keeps purely
 discrete models exactly what they were before the continuous layer existed.
@@ -69,7 +69,7 @@ class TankIn(TankOut):
         self.add_flow_continuous_in(name="q")
 
 
-class PdmpSystem(muscadet.System):
+class PdmpSystem(muscadet.engines.pycatshoo.System):
     """Registers its components' equations from the pre-run step.
 
     Every registration below happens after the whole system was built and
@@ -103,7 +103,7 @@ def the_run():
     obs = {}
 
     # -- A purely discrete system never creates a manager -----------------
-    dsys = muscadet.System(name="PdmpDiscreteOnly")
+    dsys = muscadet.engines.pycatshoo.System(name="PdmpDiscreteOnly")
     dsys.add_component(name="SRC", cls="DiscreteSrc")
     dsys.add_component(name="SNK", cls="DiscreteSnk")
     dsys.auto_connect("SRC", "SNK")

@@ -102,7 +102,7 @@ def the_system():
                 var_prod_default=True,
             )
 
-    system = muscadet.System(name="Sys")
+    system = muscadet.engines.pycatshoo.System(name="Sys")
     system.add_component(name="Src", cls="Source")
     system.add_component(name="Rly", cls="Relay")
 

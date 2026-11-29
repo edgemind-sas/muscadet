@@ -217,7 +217,7 @@ class DsmVented(muscadet.ObjFlow):
 
 
 def build_system():
-    system = muscadet.System(name="DsmSys")
+    system = muscadet.engines.pycatshoo.System(name="DsmSys")
 
     # -- BLOCKED. The hydrogen outlet is wired to a consumer asking for
     #    nothing while the oxygen outlet is wired to a discharge asking for

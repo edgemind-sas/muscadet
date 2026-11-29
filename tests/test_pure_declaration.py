@@ -676,7 +676,7 @@ def test_the_defaults_table_is_what_a_live_declaration_holds():
     """Each default of the table is the value the engine-side class fills in."""
     import muscadet
 
-    system = muscadet.System("DefaultsTable")
+    system = muscadet.engines.pycatshoo.System("DefaultsTable")
     try:
         comp = declare.build_component(
             system,

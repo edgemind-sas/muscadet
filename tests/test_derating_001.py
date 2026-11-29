@@ -145,7 +145,7 @@ def add_clock(comp, date):
 
 
 def build_system():
-    system = muscadet.System(name="DeratingSys")
+    system = muscadet.engines.pycatshoo.System(name="DeratingSys")
 
     # -- AE13 / AE14: two modes derating one output, one of them repairing.
     #    deg_a degrades at 1 and is repaired at 4; deg_b degrades at 2 and stays.

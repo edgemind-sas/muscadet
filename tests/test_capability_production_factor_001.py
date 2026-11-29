@@ -143,7 +143,7 @@ def capability_of(system, comp, flow="q"):
 
 @pytest.fixture(scope="module")
 def the_run():
-    system = muscadet.System(name="CapabilityProductionFactor")
+    system = muscadet.engines.pycatshoo.System(name="CapabilityProductionFactor")
 
     # -- One source per term of the factor, and the unfactored reference.
     for name, profile in (("RATED", None), ("NIGHT", 0.0), ("HALF", CPF_HALF)):

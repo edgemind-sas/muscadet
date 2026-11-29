@@ -123,7 +123,7 @@ class RssClock(muscadet.ObjFlow):
 
 def build(name, comp_cls, extra_supply=None):
     """One shared source, the two-set component, and a consumer per product."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
 
     system.add_component(name="SA", cls="SourceContinuous", flow="a", rate=RSS_SUPPLY)
     system.add_component(name="TWO", cls=comp_cls)

@@ -24,7 +24,7 @@ def the_system():
                     )
                 )
 
-    system = muscadet.System(name="MultipleTempo")
+    system = muscadet.engines.pycatshoo.System(name="MultipleTempo")
     deleted = False
 
     def cleanup():

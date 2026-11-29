@@ -137,7 +137,7 @@ def the_two_readings():
     recorder = RecordingEngine()
     muscadet.register_engine("recorder", simulate=recorder.simulate)
 
-    system = _build_the_rbd(muscadet.System(name="DocParity"))
+    system = _build_the_rbd(muscadet.engines.pycatshoo.System(name="DocParity"))
 
     targets = [FEARED_EVENT, RENAMED_EVENT]
     run_params = {"nb_runs": NB_RUNS, "schedule": SCHEDULE, "seed": SEED}
@@ -173,7 +173,7 @@ def the_two_readings():
     # A model the declaration cannot write: a continuous output whose split is a
     # Python function. Refused by name, and that refusal is the format's
     # boundary rather than a gap waiting to be closed.
-    undeclarable = muscadet.System(name="DocParityCallable")
+    undeclarable = muscadet.engines.pycatshoo.System(name="DocParityCallable")
     muscadet.build_component(
         undeclarable,
         {

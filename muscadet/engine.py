@@ -14,7 +14,7 @@ The chantier was deliberately asymmetric for a while (ADR
 decision 7): RAICHU crossed the declaration while PyCATSHOO kept a construction
 path of its own, so the reference engine was never at risk while the format was
 being invented. Since the switch, a run on a live system emits its declaration
-like any other (:meth:`muscadet.System.emit_run_declaration`) and is configured
+like any other (:meth:`muscadet.engines.pycatshoo.live_system.System.emit_run_declaration`) and is configured
 from it, so what each engine received compares on a diff, without a campaign on
 either side.
 
@@ -54,7 +54,7 @@ the same object: until muscadet's classes stop being PyCATSHOO components, a
 ``muscadet.System`` IS a PyCATSHOO system, and running it on
 :data:`REFERENCE_ENGINE` runs that very object, PyCATSHOO allowing one system
 per process. It emits the same document all the same, and what it READS off it
-is the run it was asked for: :meth:`muscadet.System.declare_run_targets`
+is the run it was asked for: :meth:`muscadet.engines.pycatshoo.live_system.System.declare_run_targets`
 resolves a target against the declaration, not against the components standing
 next to it.
 
@@ -63,7 +63,7 @@ object -- an ``allocation_fun``, a ``Profile`` whose factor is a function, a
 ``Transfer`` with no mapping form, a condition built on an engine variable --
 is refused by the declaration, by field and by component, and that refusal
 stops the run before any engine is reached
-(:meth:`muscadet.System.emit_run_declaration`). Such a model used to run on a
+(:meth:`muscadet.engines.pycatshoo.live_system.System.emit_run_declaration`). Such a model used to run on a
 live system all the same, on a path with no document: one engine then ran
 something no other engine could be handed, and nothing compared the two.
 

@@ -4,7 +4,7 @@ Two defects of the same family: the model builds, the run completes, and the
 numbers are the declared defaults.
 
 **The engine primitive is the entry point, not the wrapper.** The step was
-hooked onto ``muscadet.System.simulate`` and ``muscadet.System.isimu_start``.
+hooked onto ``muscadet.engines.pycatshoo.System.simulate`` and ``muscadet.engines.pycatshoo.System.isimu_start``.
 But ``cod3s.pycatshoo.isimu.engine.ISimuEngine.start`` -- the object behind
 ``isimu_start_cli``, behind the TUI, and behind every driver that steps a model
 by hand -- calls ``system.startInteractive()`` directly and never touches
@@ -82,7 +82,7 @@ class PepPipe(muscadet.ObjFlow):
 
 def build_chain(name):
     """Src -> Tank, the shape a TUI session is opened on."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
     system.add_component(name="SRC", cls="SourceContinuous", flow="q", rate=PEP_RATE)
     system.add_component(
         name="TANK",
@@ -162,7 +162,7 @@ def the_run():
     #    An ALGEBRAIC loop: two pass-throughs, nothing integrated between
     #    them, so the refusal of R30 is the one still standing after the
     #    state-broken tear of R-14 (ef7c6b4).
-    fsys = muscadet.System(name="PrerunRefusedTwice")
+    fsys = muscadet.engines.pycatshoo.System(name="PrerunRefusedTwice")
     fsys.add_component(name="P1", cls="PepPipe")
     fsys.add_component(name="P2", cls="PepPipe")
     fsys.connect_flow(source="P1", target="P2", flow_name="q")

@@ -26,7 +26,7 @@ def the_system():
             super().add_flows(**kwargs)
             self.add_flow_in(name="f1", logic="and")
 
-    system = muscadet.System(name="Sys")
+    system = muscadet.engines.pycatshoo.System(name="Sys")
     system.add_component(name="S1", cls="Source")
     system.add_component(name="S2", cls="Source")
     system.add_component(name="T", cls="Target")

@@ -182,7 +182,7 @@ class CscBattery(muscadet.ObjFlow):
 
 def build_battery_system(name, emit, **capacity_params):
     """A commanded battery feeding one load, behind a commander."""
-    system = muscadet.System(name=name)
+    system = muscadet.engines.pycatshoo.System(name=name)
 
     system.add_component(name="BAT", cls="CscBattery", **capacity_params)
     system.add_component(name="CTRL", cls="CscCommander", emit=emit)
@@ -281,7 +281,7 @@ def run_undeclared_scenario(obs):
     Built from the shipped ``CapacityContinuous``, which is also where the
     declaration key is checked: it accepts ``serve_cond`` and needs none.
     """
-    system = muscadet.System(name="CscUndeclared")
+    system = muscadet.engines.pycatshoo.System(name="CscUndeclared")
     try:
         system.add_component(
             name="BAT",
@@ -314,7 +314,7 @@ def run_metered_scenario(obs):
     Driven twice: from a stock above the reserve floor, and from one below it.
     """
     for init, prefix in ((CSC_INIT, "above"), (CSC_FLOOR / 2, "below")):
-        system = muscadet.System(name=f"CscMetered{prefix}")
+        system = muscadet.engines.pycatshoo.System(name=f"CscMetered{prefix}")
         try:
             system.add_component(name="BAT", cls="CscMeteredBattery", init=init)
             system.add_component(name="BMS", cls="CscProbe")
@@ -345,7 +345,7 @@ def run_crossing_scenario(obs):
     deleted without a test noticing. Here the volume runs into the floor and
     settles on it, and how far past it settles is the whole measurement.
     """
-    system = muscadet.System(name="CscCrossing")
+    system = muscadet.engines.pycatshoo.System(name="CscCrossing")
     try:
         system.add_component(name="BAT", cls="CscMeteredBattery", init=CSC_INIT)
         system.add_component(name="BMS", cls="CscProbe")
@@ -406,7 +406,7 @@ def run_kb_key_scenario(obs):
     which is the shape the loop detectors do not yet see (#172) and therefore
     not what a shipped example should show.
     """
-    system = muscadet.System(name="CscKbKey")
+    system = muscadet.engines.pycatshoo.System(name="CscKbKey")
     try:
         system.add_component(
             name="TANK",
@@ -463,7 +463,7 @@ def run_spec_round_trip(obs):
     finally:
         system.deleteSys()
 
-    system = muscadet.System(name="CscSpecRebuild")
+    system = muscadet.engines.pycatshoo.System(name="CscSpecRebuild")
     try:
         rebuilt = declare.build_component(system, obs["spec"])
         store = rebuilt.capacities["store"]

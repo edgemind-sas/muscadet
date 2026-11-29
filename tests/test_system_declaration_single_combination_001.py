@@ -35,7 +35,7 @@ class SingleCombinationTarget(muscadet.ObjFlow):
         self.add_flow(dict(cls="FlowOut", name="f", var_prod_default=True))
 
 
-system = muscadet.System(name="SingleCombination")
+system = muscadet.engines.pycatshoo.System(name="SingleCombination")
 for name in ("A", "B"):
     system.add_component(name=name, cls="SingleCombinationTarget")
 # The wire the COD3S Platform emits for a pure common cause: a delay law whose
@@ -60,7 +60,7 @@ declared = json.loads(json.dumps(system_spec(system)))
 system.deleteSys()
 cod3s.terminate_session()
 
-rebuilt_system = build_system(declared, system=muscadet.System(name="SingleRebuilt"))
+rebuilt_system = build_system(declared, system=muscadet.engines.pycatshoo.System(name="SingleRebuilt"))
 rebuilt = json.loads(json.dumps(system_spec(rebuilt_system)))
 
 print("RESULT " + json.dumps({

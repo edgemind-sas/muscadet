@@ -133,7 +133,7 @@ class LitExchanger(LiveObjFlow):
 
 
 def build_system():
-    system = muscadet.System(name="LitSys")
+    system = muscadet.engines.pycatshoo.System(name="LitSys")
 
     system.add_component(name="HOT", cls="LitStream", flow="h_hot", enthalpy=H_HOT_IN)
     system.add_component(

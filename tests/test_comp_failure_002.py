@@ -80,7 +80,7 @@ def the_system():
                 )
             )
 
-    system = muscadet.System(name="Sys")
+    system = muscadet.engines.pycatshoo.System(name="Sys")
 
     system.add_component(name="C1a", cls="CompA")
     system.add_component(name="C1b", cls="CompA")

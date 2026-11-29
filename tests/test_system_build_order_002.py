@@ -150,7 +150,7 @@ def the_orders():
     # The cycle first, and on a system of its own, so that the refusal is
     # measured where it matters: BEFORE anything is built. A system that came
     # back holding half a model would be worse than one that refused.
-    guard = muscadet.System(name="BuildOrderCycle")
+    guard = muscadet.engines.pycatshoo.System(name="BuildOrderCycle")
     refusal = None
     try:
         build_system(a_cyclic_document(), system=guard)
@@ -160,7 +160,7 @@ def the_orders():
     guard.deleteSys()
     cod3s.terminate_session()
 
-    original = build_by_hand(muscadet.System(name="BuildOrderRef"))
+    original = build_by_hand(muscadet.engines.pycatshoo.System(name="BuildOrderRef"))
     declared = json.loads(json.dumps(system_spec(original)))
     original.deleteSys()
     cod3s.terminate_session()
@@ -169,7 +169,7 @@ def the_orders():
 
     in_sorted_order = sorted(keys)
     system = build_system(
-        reordered(declared, in_sorted_order), system=muscadet.System(name="OrderSorted")
+        reordered(declared, in_sorted_order), system=muscadet.engines.pycatshoo.System(name="OrderSorted")
     )
     from_sorted = system_spec(system)
     system.deleteSys()
@@ -179,7 +179,7 @@ def the_orders():
     in_drawn_order = list(keys)
     rng.shuffle(in_drawn_order)
     system = build_system(
-        reordered(declared, in_drawn_order), system=muscadet.System(name="OrderDrawn")
+        reordered(declared, in_drawn_order), system=muscadet.engines.pycatshoo.System(name="OrderDrawn")
     )
     from_drawn = system_spec(system)
 
