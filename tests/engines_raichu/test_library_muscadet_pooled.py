@@ -23,6 +23,7 @@ import copy
 import pytest
 
 import pyraichu
+from raichu_helpers import with_muscadet
 from test_library_std_continuous import BENCHES, library_model, plugin_model, run, TYPES
 
 
@@ -133,6 +134,6 @@ def test_a_release_on_an_input_no_rule_consumes_still_expands():
         "connections": [{"from": "A.Q_out", "to": "C.Q_in"}, {"from": "B.Q_out", "to": "C.Q_in"}],
         "indicators": [{"name": "C_Q_fed_in", "target": "attribute",
                         "attr": {"component": "C", "attribute": "Q_fed_in"}}]}}
-    model = pyraichu.expand_documents(system, [library])["model"]
+    model = pyraichu.expand_documents(system, with_muscadet([library]))["model"]
     result = pyraichu.simulate(pyraichu.load_model(model), t_max=1.0, samples=[1.0])
     assert dict(result.samples["C_Q_fed_in"])[1.0] == pytest.approx(1.0)

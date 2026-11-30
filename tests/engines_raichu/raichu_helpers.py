@@ -77,3 +77,15 @@ def held_at(series, instant: float):
             break
         value = entry
     return value
+
+
+def with_muscadet(libraries=()) -> list:
+    """`libraries` followed by muscadet's native library.
+
+    The engine ships `std` alone: a library importing `muscadet` expands
+    only when that document is supplied beside it, which is what a test
+    handing documents to `pyraichu.expand_documents` or
+    `pyraichu.load_system` does through this."""
+    from muscadet.engines.raichu.native_library import native_library
+
+    return [*libraries, native_library()]

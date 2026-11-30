@@ -120,5 +120,6 @@ nav:
       - Running a muscadet model: raichu/running.md
       - Authoring layer and plugin: raichu/authoring.md
       - Converting to a RAICHU library: raichu/converting.md
+      - Native library of the flow components: raichu/native-library.md
       - COD3S-platform studies: raichu/platform-studies.md
   - Changelog: changelog.md

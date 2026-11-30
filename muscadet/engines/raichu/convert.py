@@ -183,7 +183,21 @@ class Conversion:
                 "the declaration did not convert: "
                 + "; ".join(str(refusal) for refusal in self.refusals)
             )
-        return load_system(self.system, [self.library], self.study)
+        return load_system(self.system, self.libraries, self.study)
+
+    @property
+    def libraries(self) -> list[dict]:
+        """The library documents an expansion of ``system`` takes: the
+        converted types, and muscadet's native library when they import it
+        (the engine ships ``std`` only)."""
+        from muscadet.engines.raichu.native_library import LIBRARY_NAME, native_library
+
+        if self.library is None:
+            return []
+        libraries = [self.library]
+        if LIBRARY_NAME in self.library["library"].get("imports", []):
+            libraries.append(native_library())
+        return libraries
 
 
 class _RefusedAll(Exception):
@@ -1639,9 +1653,9 @@ def _controller_uses(spec: dict, name: str) -> tuple[list[dict], dict[str, str]]
 
 
 def _imported_libraries(types: list[dict]) -> list[str]:
-    """The embedded libraries the converted types apply fragments of:
-    `muscadet` for the flow components, `std` for the generic fragments
-    (profiles, measures, thresholds, negations)."""
+    """The libraries the converted types apply fragments of: muscadet's
+    native library (`muscadet`) for the flow components, the engine's `std`
+    for the generic fragments (profiles, measures, thresholds, negations)."""
     found: set[str] = set()
 
     def walk(node: Any) -> None:

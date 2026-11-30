@@ -4,6 +4,33 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
+## 6.19.0 (2026-11-30)
+
+- The native RAICHU library of the flow components is muscadet's own.
+  RAICHU 0.149.0 ships one library, `std`, and reserves no other name: the
+  library `muscadet` (boolean and continuous flows, logic gates, volumes,
+  rule sets) left the engine, and so did the 23 names `std` forwarded to it.
+  A document that imports `muscadet` is expanded with the library supplied
+  beside it: `muscadet.engines.raichu.native_library.native_library()`.
+- `Conversion.libraries` lists the documents an expansion of a converted
+  system takes (the converted types, and the native library when they import
+  it). `Conversion.load()` supplies them.
+- The library carries a version of its own (`1.0.0`, `library_version()`),
+  which moves when `muscadet_library.json` does and not with muscadet's
+  releases. `native_library()` no longer takes a version to stamp. A table of
+  digests in the suite refuses a change of the file that leaves its version.
+- The fragments `continuous_flow_out`, `continuous_flow_in` and `volume_flow`
+  declare the magnitude they write for "unbounded" (`unbounded_rate`, 1e30),
+  which the engine used to attach to their names. A system applying one
+  carries it, as before.
+- The translator registered under `raichu` publishes the library where an
+  application asks for it (`muscadet.engine.engine_translator("raichu")`):
+  `NATIVE_LIBRARY_NAME`, `native_library()`, `native_library_version()`.
+- `ENGINE_RELEASE` is `0.149.0`, with the dev `pyraichu` pin.
+- The tests of the library that RAICHU's suite held are here (33 tests under
+  `tests/engines_raichu/test_native_library_*_001.py`: boolean flows, gates
+  and tempo, continuous stores, pooled volumes, torn rings, the unbounded
+  magnitude), and so is its reference: "The native library" in the manual.
 ## 6.18.1 (2026-11-30)
 
 - PyCATSHOO: the inputs a component is the sink of (`sink_input_flows`) are

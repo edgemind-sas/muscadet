@@ -13,6 +13,10 @@ deterministic, so the contract is exact:
 - the platform's declaration route, which builds the same plant from the
   shapes the COD3S platform sends, answers the same values at every instant.
 
+The library of the fixture is written against muscadet's native library
+(``muscadet.bool_source_out``, ``muscadet.bool_flow_in``,
+``muscadet.bool_flow_out``), which is supplied beside it.
+
 Oracle-free: both routes run on RAICHU.
 """
 
@@ -22,6 +26,8 @@ import json
 from pathlib import Path
 
 import pyraichu
+from raichu_helpers import with_muscadet
+
 import muscadet.engines.raichu.declare as declare
 
 FIXTURES = Path(__file__).parent / "library_fixtures" / "cyber_3comp"
@@ -42,7 +48,9 @@ OBSERVED = [
 
 def library_model():
     return pyraichu.load_system(
-        FIXTURES / "system.json", [FIXTURES / "library.json"], FIXTURES / "study.json"
+        FIXTURES / "system.json",
+        with_muscadet([FIXTURES / "library.json"]),
+        FIXTURES / "study.json",
     )
 
 

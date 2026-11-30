@@ -1,7 +1,8 @@
-"""The continuous fragments of ``std``, each characterised against the
-muscadet plugin (unit U14 of the component type library plan).
+"""The continuous fragments of muscadet's native library and of ``std``, each
+characterised against the muscadet plugin (unit U14 of the component type
+library plan).
 
-A standard fragment is written in the library format itself and must mean
+A fragment is written in the library format itself and must mean
 what the plugin's declaration means, or a plant rebuilt from a library would
 quietly differ from the one the plugin builds. Each bench below builds one
 small plant twice, from a muscadet declaration expanded by the plugin and
@@ -31,8 +32,23 @@ import math
 import pytest
 
 import pyraichu
+from raichu_helpers import with_muscadet
+
+from muscadet.engines.raichu.native_library import native_library
 
 LIBRARY = {"name": "bench", "version": "1.0.0"}
+
+#: The generic fragments, which the engine ships in `std`. Every other
+#: fragment a bench applies is one of muscadet's native library.
+STD_FRAGMENTS = {
+    "state_out",
+    "bool_not",
+    "time_profile",
+    "aggregate_measure",
+    "threshold_compare",
+    "threshold_band",
+    "republish",
+}
 
 #: A failure mode's transitions are named by the library route after the
 #: plan's mode lifecycle (`occ`, `rep`), by the plugin after its own.
@@ -40,7 +56,8 @@ MODE_TRANSITIONS = {"occ": "failure", "rep": "repair"}
 
 
 def use(fragment, **with_):
-    return {"fragment": f"std.{fragment}", "with": with_}
+    library = "std" if fragment in STD_FRAGMENTS else "muscadet"
+    return {"fragment": f"{library}.{fragment}", "with": with_}
 
 
 def p(name, kind, **extra):
@@ -60,7 +77,7 @@ def sinusoid(target):
                period=P("period"), offset=P("offset"), value_min=0.0, initial=P("initial"))
 
 
-#: The bench types: the shapes of the muscadet declarations below, from std.
+#: The bench types: the shapes of the muscadet declarations below.
 TYPES = [
     {"name": "Source", "parameters": [p("flow", "string"), p("rate", "number")],
      "uses": [use("continuous_flow_out", name="${flow}"),
@@ -1283,7 +1300,7 @@ def library_model(name, instances, connections, modes, indicators):
     if modes:
         study = {"raichu_study": {"format": 1},
                  "study": {"name": "modes", "system": name, "modes": modes}}
-    return pyraichu.expand_documents(system, [library], study)["model"]
+    return pyraichu.expand_documents(system, with_muscadet([library]), study)["model"]
 
 
 def run(model, t_max):
@@ -1380,7 +1397,8 @@ def integrator_spread(model, t_max, events):
     return _integrator_spread(model, t_max, attributes, names)
 
 
-#: The fragments of `std` that are not continuous, left out of the guard below.
+#: The fragments of the two libraries that are not continuous, left out of
+#: the guard below.
 BOOLEAN_FRAGMENTS = {
     "bool_flow_in",
     "bool_flow_out",
@@ -1428,11 +1446,15 @@ def test_the_benches_exercise_every_continuous_fragment():
     """No continuous fragment of std or muscadet, and no value of one of its
     options other than the default, goes uncharacterised: an option of an
     already benched fragment needs a bench of its own."""
-    # `muscadet` holds the continuous fragments, `std` the generic ones and
-    # the names forwarding to `muscadet`, which take the same options.
-    embedded = {f["name"]: f for f in pyraichu.standard_library()["library"]["fragments"]}
-    embedded.update({f["name"]: f for f in pyraichu.embedded_library("muscadet")["library"]["fragments"]})
-    continuous = [f for f in embedded.values() if f["name"] not in BOOLEAN_FRAGMENTS]
+    # muscadet's library holds the continuous fragments, `std` the generic
+    # ones; no name is in both.
+    std = pyraichu.standard_library()["library"]["fragments"]
+    assert {f["name"] for f in std} == STD_FRAGMENTS
+    fragments = {f["name"]: f for f in std}
+    native = native_library()["library"]["fragments"]
+    assert not fragments.keys() & {f["name"] for f in native}
+    fragments.update({f["name"]: f for f in native})
+    continuous = [f for f in fragments.values() if f["name"] not in BOOLEAN_FRAGMENTS]
     applied = applied_uses()
     missing = {f["name"] for f in continuous} - {f for f, _, _ in applied}
     assert not missing, missing

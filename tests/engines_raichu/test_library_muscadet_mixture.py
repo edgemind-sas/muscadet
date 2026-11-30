@@ -20,6 +20,7 @@ import copy
 import pytest
 
 import pyraichu
+from raichu_helpers import with_muscadet
 from test_library_std_continuous import BENCHES, TYPES, library_model, plugin_model, run
 
 
@@ -144,7 +145,7 @@ def test_a_rule_consuming_a_flow_its_group_draws_is_refused():
         "name": "s", "library": {"name": "b", "version": "1.0.0"},
         "instances": [{"name": "M", "type": "Machine"}]}}
     with pytest.raises(pyraichu.ModelError, match="H2_demand_in"):
-        pyraichu.expand_documents(system, [library])
+        pyraichu.expand_documents(system, with_muscadet([library]))
 
 
 def test_an_empty_constituent_is_drawn_at_its_share():

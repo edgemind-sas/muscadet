@@ -125,7 +125,7 @@ dev-dependencies = [
     # with no engine installed, and whoever runs on RAICHU installs it. It
     # ships through public GitHub releases only (no PyPI). The translator under
     # muscadet/engines/raichu is written for this release (ENGINE_RELEASE).
-    "pyraichu @ https://github.com/edgemind-sas/cod3s-raichu/releases/download/v0.148.0/pyraichu-0.148.0-cp39-abi3-manylinux_2_28_x86_64.whl ; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    "pyraichu @ https://github.com/edgemind-sas/cod3s-raichu/releases/download/v0.149.0/pyraichu-0.149.0-cp39-abi3-manylinux_2_28_x86_64.whl ; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 
 
