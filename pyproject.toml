@@ -63,7 +63,7 @@ dependencies = [
     # This pin is also why a maintenance release can exist over nothing else:
     # a downstream consumer cannot raise its own cod3s ref above the one
     # muscadet embeds, uv refusing to resolve two URLs for the same package.
-    "cod3s @ git+https://github.com/edgemind-sas/cod3s.git@1.28.0",
+    "cod3s @ git+https://github.com/edgemind-sas/cod3s.git@1.29.0",
     "graphviz==0.20.1",
 ]
 
@@ -124,8 +124,8 @@ dev-dependencies = [
     # dependency and not a dependency: muscadet declares and checks a model
     # with no engine installed, and whoever runs on RAICHU installs it. It
     # ships through public GitHub releases only (no PyPI). The translator under
-    # muscadet/engines/raichu is the one this release carried.
-    "pyraichu @ https://github.com/edgemind-sas/cod3s-raichu/releases/download/v0.147.1/pyraichu-0.147.1-cp39-abi3-manylinux_2_28_x86_64.whl ; sys_platform == 'linux' and platform_machine == 'x86_64'",
+    # muscadet/engines/raichu is written for this release (ENGINE_RELEASE).
+    "pyraichu @ https://github.com/edgemind-sas/cod3s-raichu/releases/download/v0.148.0/pyraichu-0.148.0-cp39-abi3-manylinux_2_28_x86_64.whl ; sys_platform == 'linux' and platform_machine == 'x86_64'",
 ]
 
 

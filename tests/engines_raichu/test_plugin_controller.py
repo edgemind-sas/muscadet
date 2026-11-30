@@ -8,7 +8,7 @@ the instant its condition stops holding. Measured consequence: the
 heated-tank regulation (pumps below 6, valve above 8) does not port, the
 level freezing at 6 and never cycling.
 
-:class:`~pyraichu.plugins.controller.CtrlBand` is the missing capability, a
+:class:`~muscadet.engines.raichu.controller.CtrlBand` is the missing capability, a
 declarable automaton with continuous guards and two-threshold memory, and
 the heated-tank test below is the measurement that it is: the benchmark's
 two-hour cycle, reproduced to the last digit the event location carries.

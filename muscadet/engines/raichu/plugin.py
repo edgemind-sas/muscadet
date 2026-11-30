@@ -103,7 +103,7 @@ from pyraichu.indicators import (
     merge_indicators,
 )
 from pyraichu.plugins import PLUGINS
-from pyraichu.plugins.controller import expand_objctrl
+from muscadet.engines.raichu.controller import expand_objctrl
 
 __all__ = ["CONTINUOUS_OBJFLOW_KEYS", "MuscadetPlugin"]
 

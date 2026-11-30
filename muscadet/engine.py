@@ -33,7 +33,7 @@ choice of engine really is a setting rather than a line of code. An engine
 declares itself with::
 
     [project.entry-points."muscadet.engines"]
-    raichu = "pyraichu.muscadet_engine:register"
+    raichu = "muscadet.engines.raichu.engine:register"
 
 The temptation to ``import`` an engine here returns with every new one, and
 each time it would make muscadet uninstallable without that engine.

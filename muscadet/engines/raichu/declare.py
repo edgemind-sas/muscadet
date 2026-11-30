@@ -3026,7 +3026,7 @@ def mode_object(spec: Any, components: dict | None = None, name: Any = None) -> 
         left in muscadet's spelling and refused downstream, which is what a
         caller reading a mode out of its document gets.
     """
-    from pyraichu.mode_objects import (
+    from muscadet.engines.raichu.mode_objects import (
         TranslationError,
         event_object,
         failure_mode_object,
@@ -3120,7 +3120,7 @@ def mode_object(spec: Any, components: dict | None = None, name: Any = None) -> 
 # ``set_flows()``, its two sections are passed to one constructor call, and it
 # holds none of the ordering that makes :data:`DECLARATION_SECTIONS` what it is.
 #
-# Here the controller has a port of its own -- `pyraichu.plugins.controller` --
+# Here the controller has a port of its own -- `muscadet.engines.raichu.controller` --
 # and this module TRANSLATES a muscadet declaration into that port's object
 # rather than reading the declaration twice. The two vocabularies say the same
 # things and spell three of them differently, and every one of the three is a
@@ -3264,7 +3264,7 @@ def _controller_sections(spec: dict, name: str) -> tuple[list[dict], list[dict]]
     reading: a key accepted by one and dropped by the other is a declaration
     lost between two functions that agree.
     """
-    from pyraichu.plugins.controller import (
+    from muscadet.engines.raichu.controller import (
         CONTROL_IN_KINDS,
         CTRL_OUT_KINDS,
         _build_control_in,
@@ -3581,7 +3581,7 @@ def controller_signal_variables(spec: Any) -> dict[str, str]:
     keeps the name the document declared it under, and only what it POINTS AT
     is read in this layer's spelling.
 
-    Derived from the port's own :class:`pyraichu.plugins.controller._ControlOut`
+    Derived from the port's own :class:`muscadet.engines.raichu.controller._ControlOut`
     rather than restated, so the day the attribute is named otherwise this
     follows rather than drifts. A value output is absent: both layers call it
     ``{output}_level``.
@@ -3598,7 +3598,7 @@ def controller_signal_variables(spec: Any) -> dict[str, str]:
         ``{muscadet variable: this layer's attribute}``, empty for everything
         that is not a controller with a boolean output.
     """
-    from pyraichu.plugins.controller import CTRL_OUT_BOOL, _ControlOut
+    from muscadet.engines.raichu.controller import CTRL_OUT_BOOL, _ControlOut
 
     if not isinstance(spec, dict):
         return {}
