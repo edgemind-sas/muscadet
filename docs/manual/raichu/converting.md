@@ -54,6 +54,21 @@ comparison = compare_routes(declaration, conversion, t_max=1000.0, seeds=range(5
 assert comparison.identical and comparison.level == "replay"
 ```
 
+The converted types apply the fragments of muscadet's
+[native library](native-library.md), which the engine does not ship: the
+converted library imports `muscadet`, and an expansion takes that document
+beside it. `conversion.libraries` lists the documents to hand to the
+engine, and `conversion.load()` expands and loads the system with them.
+
+```python
+assert conversion.library["library"]["imports"] == ["muscadet"]
+assert [document["library"]["name"] for document in conversion.libraries] == [
+    "feeder_types",
+    "muscadet",
+]
+model = conversion.load()
+```
+
 What the format cannot express is refused per component, naming every
 blocking construct of a component and of a mode, and never dropped: a
 conversion with one refusal yields no documents. In this version the

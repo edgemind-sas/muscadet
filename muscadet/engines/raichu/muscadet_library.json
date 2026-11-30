@@ -4,8 +4,8 @@
   },
   "library": {
     "name": "muscadet",
-    "version": "engine",
-    "description": "The fragments that reproduce the muscadet knowledge base (boolean and continuous flows, logic gates, volumes, rule sets), shipped with RAICHU and written in the library format itself. It imports no library. Its version is the engine's: the expanded model records the engine version that supplied it.",
+    "version": "1.0.0",
+    "description": "The fragments that describe muscadet's flow components in RAICHU's own terms (boolean and continuous flows, logic gates, volumes, rule sets), shipped with muscadet and written in the library format itself. It imports no library. Whoever expands a document that imports it supplies it to the engine. Its version is its own: it moves when this document does.",
     "fragments": [
       {
         "name": "bool_flow_in",
@@ -1541,6 +1541,7 @@
       {
         "name": "continuous_flow_out",
         "description": "A continuous output flow `<name>` of a conservative network: the out port `<name>_out` and the totals `<name>_demand_out` (what its consumers ask) and `<name>_fed_out` (what they receive). Each connection's claim is its consumer's demand as declared, and a distribution operator splits the quantity distributed over the claims: consumers in parallel on a short supply are all served one fraction of what they ask, and an unbounded claim leaves a finite one beside it nothing. What a consumer receives is its allocation scaled by the share it accepts. The capability `<name>_capability_out` is declared here and written by the fragment that makes the flow (`continuous_source`, `volume_outlet`, `rule_produces`, `tap`).",
+        "unbounded_rate": 1e+30,
         "parameters": [
           {
             "name": "name",
@@ -2087,6 +2088,7 @@
       {
         "name": "continuous_flow_in",
         "description": "A continuous input flow `<name>` of a conservative network: the in port `<name>_in`, the capability `<name>_capability_in` its suppliers offer, and `<name>_fed_in`, what it receives. It publishes its demand `<name>_demand_in` (written by the fragment that consumes the flow) and the shares it accepts on every connection feeding it; the shares stay 1 unless `surplus_release` applies. An input no connection feeds receives zero; `<name>_consumed_in` stays 0 until a rule consuming the input writes it (`rule_consumes`).",
+        "unbounded_rate": 1e+30,
         "parameters": [
           {
             "name": "name",
@@ -3185,6 +3187,7 @@
       {
         "name": "volume_flow",
         "description": "One flow `<flow>` held in the volume `<volume>`: its content (an ODE: what arrives less what leaves), its fill fraction, and the demand of the input `<flow>` (a `continuous_flow_in`), which asks its nominal demand plus the fill rate while the volume is not full (with `fill_unbounded`, whatever its suppliers can deliver) and no more than leaves once it is. The volume's bounds come from `volume_total`; an outlet adds `volume_outlet`. With side `in`, the volume sits upstream of a rule set: the rule draws from it (`rule_consumes` with `from_volume`, which writes `<flow>_need_in` and `<flow>_drawn_in`), whatever it needs while the flow is stocked and what arrives once it has run out (`<flow>_serve_capability_in`, `<flow>_serve_fed_in`); the input asks the rule's need plus the fill while the volume is not full, and the need alone once it is. With `transmits` (side `out`), the volume has a through-path: the input also asks what the volume's consumers ask.",
+        "unbounded_rate": 1e+30,
         "parameters": [
           {
             "name": "volume",

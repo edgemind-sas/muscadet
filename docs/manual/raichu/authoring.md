@@ -1120,6 +1120,8 @@ The whole muscadet layer is one package, `muscadet.engines.raichu.model`:
 | `muscadet.engines.raichu.engine` | RAICHU as an engine of muscadet ([Running a muscadet model on RAICHU](running.md)) |
 | `muscadet.engines.raichu.mode_objects` | the plugin object a mode or an event declaration means |
 | `muscadet.engines.raichu.controller` | the expansion of a controller |
+| `muscadet.engines.raichu.convert` | a declaration written as a RAICHU library ([Converting](converting.md)) |
+| `muscadet.engines.raichu.native_library` | the library of fragments those types apply ([The native library](native-library.md)) |
 
 The package is muscadet's own. RAICHU ships no translator: the plugin
 registers under `"muscadet"` in the engine's plugin registry when

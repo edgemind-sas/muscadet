@@ -74,16 +74,27 @@ from .declare import (
 )
 from pyraichu.indicators import merge_indicators
 
+# The native library of the flow components, published where an application
+# asks for the translator (``muscadet.engine.engine_translator("raichu")``):
+# a store that expands a document importing ``muscadet`` supplies it, and
+# freezes it under its version.
+from .native_library import LIBRARY_NAME as NATIVE_LIBRARY_NAME
+from .native_library import library_version as native_library_version
+from .native_library import native_library
+
 __all__ = [
     "ENGINE_DESCRIPTION",
     "ENGINE_NAME",
     "MEASURE_EXTREMES",
     "MEASURE_QUANTILES",
     "MEASURE_SERIES",
+    "NATIVE_LIBRARY_NAME",
     "RUN_TARGETS",
     "build_model",
     "percentile_order",
     "isimu_start",
+    "native_library",
+    "native_library_version",
     "register",
     "simulate",
 ]
@@ -351,7 +362,7 @@ def register() -> None:
 #: The pyraichu release this translator writes for, and is tested on. An
 #: application that pins both moves them together: on another release of the
 #: engine the model written here may use a name the engine does not read.
-ENGINE_RELEASE = "0.148.0"
+ENGINE_RELEASE = "0.149.0"
 
 
 def _variable_names_of(translator: Any) -> Any:

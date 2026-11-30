@@ -65,10 +65,16 @@
   the dev `pyraichu` pin. Those tests need no PyCATSHOO and run under
   `--no-engine`. The pages under `docs/manual/raichu/` document it, and their
   code blocks run (`tests/engines_raichu/test_translator_docs_001.py`). The
-  native library beside the translator (`muscadet_library.json`) is the one
-  the engine ships under the name `muscadet`; the engine refuses a copy that
-  differs from its own, so it is not edited while the dev `pyraichu` ships one
-  (`tests/engines_raichu/test_native_library_001.py`)
+  native library beside the translator (`muscadet_library.json`, the
+  fragments the converted types apply under the name `muscadet`) is
+  muscadet's own too, and is edited here: the engine ships `std` alone, and
+  whoever expands a document importing `muscadet` supplies the library
+  (`native_library()`, `Conversion.libraries`). It carries a version of its
+  own, which is not muscadet's: any change to `muscadet_library.json` moves
+  the `version` it writes and adds a line to the digest table of
+  `tests/engines_raichu/test_native_library_001.py`, which fails on a file
+  that changed under an unchanged version. Its fragments are documented in
+  `docs/manual/raichu/native-library.md`, edited with them
 - The body of muscadet reads `cod3s.specs` and `cod3s.results`, and nothing
   else of cod3s: what runs a model is read under `muscadet/engines/`. A name
   the body needs from the engine side is asked of the registered engines

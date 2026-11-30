@@ -69,8 +69,9 @@ def test_an_untorn_ring_is_refused_naming_its_instances_and_the_parameter():
     with pytest.raises(pyraichu.ModelError) as refused:
         models("ventilation_ring", types=with_ventilation(torn=[]))
     message = str(refused.value)
-    for name in ("`LOCAL`", "`VENTILATION`", "`VENTILATION.renewal`", "`torn`", "muscadet.rule_set"):
+    for name in ("`LOCAL`", "`VENTILATION`", "`VENTILATION.renewal`"):
         assert name in message, name
+    assert "in the `torn` parameter of the rule set" in message
     # Off the ring: the leak only feeds it, the extraction only draws it.
     for name in ("`LEAK`", "`VENTILATION.extraction`"):
         assert name not in message, name
