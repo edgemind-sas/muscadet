@@ -4,7 +4,19 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
-## 6.16.0 (2026-12-01)
+## 6.17.0 (2026-11-30)
+
+- Embeds cod3s 1.28.0. The study a run package carries is read through a
+  schema that checks its version: `apply_study` and `package_declaration`
+  refuse a study of a format major the base does not read, by a message
+  naming the version, before any section is read. Majors 1 and 2 are read, so
+  a study written before this release is unchanged.
+- Study format 2.0.0: `hooks` (lists of scripts to run around a simulation)
+  left the format. Nothing ran them. A study that still carries the field is
+  refused by its name.
+- No behaviour of a model changes.
+
+## 6.16.0 (2026-11-30)
 
 - The RAICHU translator muscadet carries is the one RAICHU released in
   0.147.1 (it was 0.140.0), and the native library of the flow components is
