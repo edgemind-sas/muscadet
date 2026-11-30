@@ -1313,6 +1313,16 @@ class ObjFlow(cod3s.PycComponent):
         """
         self._flows_continuous_in = _filter_continuous(self.flows_in)
         self._flows_continuous_out = _filter_continuous(self.flows_out)
+        self.forget_sink_input_flows()
+
+    def forget_sink_input_flows(self):
+        """Drop the memo of :meth:`sink_input_flows`.
+
+        Called by everything that changes what the memo is computed from: the
+        freeze of the flow views, and the declaration of a rule set, of a
+        transfer pair or of a mixture group. The next read computes it again.
+        """
+        self._sink_input_flows = None
 
     # ------------------------------------------------------------------
     # Capacity declaration (KD14, R28, R33)
@@ -1724,6 +1734,7 @@ class ObjFlow(cod3s.PycComponent):
         group.add_run_cond_automata(self)
 
         self.mixtures[name] = group
+        self.forget_sink_input_flows()
 
         return group
 
@@ -1948,6 +1959,7 @@ class ObjFlow(cod3s.PycComponent):
 
         pair.add_variables(self)
         self.transfers[name] = pair
+        self.forget_sink_input_flows()
 
         return pair
 
@@ -2324,6 +2336,7 @@ class ObjFlow(cod3s.PycComponent):
         self.resolve_rule_set(rule_set)
 
         self.rule_sets[name] = rule_set
+        self.forget_sink_input_flows()
 
         self.compile_rule_mode(rule_set)
 

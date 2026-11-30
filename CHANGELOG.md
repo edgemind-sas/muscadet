@@ -4,6 +4,18 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
+## 6.18.1 (2026-11-30)
+
+- PyCATSHOO: the inputs a component is the sink of (`sink_input_flows`) are
+  computed once per component instead of twice per equation evaluation. Since
+  6.1.0 both sweeps rebuilt that list on every evaluation of every component
+  carrying a continuous flow, whether or not it had a pure consumer's input.
+  The list reads the declared rule sets, transfer pairs and mixture groups
+  only, so it is kept once the flows are frozen and dropped by each of those
+  three declarations. No result changes. Measured on a 200-history
+  continuous-flow study, CPU of the launcher: 16.1 s on 6.0.15, 18.1 s on
+  6.18.0.
+
 ## 6.18.0 (2026-11-30)
 
 - The RAICHU translator is muscadet's own. RAICHU 0.148.0 no longer ships a

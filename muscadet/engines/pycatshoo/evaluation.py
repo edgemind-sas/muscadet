@@ -1729,11 +1729,22 @@ def sink_input_flows(comp):
     An input a capacity buffers is listed too: what the volume holds is not
     consumed, and the callers that must stand aside from it test for it.
 
+    Memoised on the component once its flows are frozen
+    (:meth:`muscadet.ObjFlow.freeze_continuous_flows`): both sweeps ask on
+    every equation evaluation, and the answer is structure, not state. It reads
+    the declared rule sets, transfer pairs and mixture groups, so each of the
+    three declaration doors drops the memo (``forget_sink_input_flows``).
+
     Returns
     -------
     list of str
-        In declaration order.
+        In declaration order. The list is the memo itself: read it, never
+        write to it.
     """
+    memo = getattr(comp, "_sink_input_flows", None)
+    if memo is not None:
+        return memo
+
     # What the rules CONSUME, not every name they touch: an input sharing its
     # name with an output a rule produces is still drawn by nothing.
     covered = set()
@@ -1745,7 +1756,14 @@ def sink_input_flows(comp):
     for group in (comp.mixtures or {}).values():
         covered.update(group.flows)
 
-    return [name for name in comp.flows_continuous_in if name not in covered]
+    sinks = [name for name in comp.flows_continuous_in if name not in covered]
+
+    # Kept only once the flow views are frozen: until then a flow may still be
+    # declared, through a door that has no reason to know about this memo.
+    if getattr(comp, "_flows_continuous_in", None) is not None:
+        comp._sink_input_flows = sinks
+
+    return sinks
 
 
 def continuous_flow_is_connected(flow, port):
