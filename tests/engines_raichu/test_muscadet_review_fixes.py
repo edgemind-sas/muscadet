@@ -4,7 +4,7 @@ Eight findings of one review pass, each pinned by the property it broke
 rather than by the diff that closed it. Three of them were conservation
 holes, and those three are asserted **in the quantity**: what entered a
 component equals what left it plus what it stored. A test that only
-watched an exception be raised would keep passing if the refusal were
+boundary an exception be raised would keep passing if the refusal were
 later relaxed for the wrong reason.
 
 - a capacity and a rule set on one flow of one component made matter,
@@ -35,8 +35,10 @@ although what it reads is a published capacity level.
   level the component holds is refused.
 """
 
+import importlib
 import inspect
 import re
+from pathlib import Path
 
 import pytest
 
@@ -556,12 +558,25 @@ def test_the_clash_checks_run_again_when_the_document_is_written():
 # --- finding 8: a citation names a real identifier or none -------------
 
 
+def _authoring_source() -> str:
+    """The source of the authoring layer: the package ``__init__`` and the
+    private modules it is split into (``_*.py``), not the separate
+    declaration, conversion, plugin and engine modules beside them."""
+    package = Path(mu.__file__).parent
+    return "\n".join(inspect.getsource(module) for module in _authoring_modules(package))
+
+
+def _authoring_modules(package: Path) -> list:
+    names = sorted(path.stem for path in package.glob("_*.py") if path.stem != "__init__")
+    return [mu] + [importlib.import_module(f"{mu.__package__}.{name}") for name in names]
+
+
 def test_no_docstring_cites_an_identifier_no_plan_carries():
     """The governing plan numbers its requirements `R<n>` and its key
     technical decisions `KTD<n>`. Three passages cited a family that has
     never existed, so a reader chasing them found nothing and a reviewer
     could not check the claim against anything."""
-    source = inspect.getsource(mu)
+    source = _authoring_source()
     invented = re.findall(r"\bKD\d+\b", source)
     assert invented == []
 
@@ -570,7 +585,7 @@ def test_the_corrected_citations_name_what_the_passages_describe():
     """Each of the three now cites the requirement it actually states:
     the fold of deratings and profile on an output, twice, and the
     signed transfer quantity whose direction this layer routes."""
-    source = inspect.getsource(mu)
+    source = _authoring_source()
     assert "The two are separate channels on purpose (R6)" in source
     assert "derating this output (R6)" in source
     assert "The sign is the direction (R5)" in source
@@ -665,7 +680,7 @@ def test_a_guard_read_over_a_measurement_link_is_located_at_the_crossing():
         ("vol_fill_w", 0.05),
     ],
 )
-def test_every_measurement_channel_makes_the_mode_transition_watched(channel, value):
+def test_every_measurement_channel_makes_the_mode_transition_boundary(channel, value):
     """The cheap regression beside the located one, over the whole
     vocabulary of a link: each of the four channels is a published
     capacity level or a fill computed from one, so each is continuous and
@@ -675,7 +690,7 @@ def test_every_measurement_channel_makes_the_mode_transition_watched(channel, va
     )
     reader = next(c for c in document["components"] if c["name"] == "R")
     mode = next(a for a in reader["automata"] if a["name"] == "duty_mode")
-    assert {t["distrib"] for t in mode["transitions"]} == {"watched"}
+    assert {t["distrib"] for t in mode["transitions"]} == {"boundary"}
 
 
 def a_component_guarded_on(kind: str, op: str) -> mu.ObjFlow:

@@ -25,7 +25,7 @@ The hook of the entry point fails there by name, which muscadet keeps and
 reports when the engine is asked for.
 
 The code of the first five modules is the one RAICHU released as
-``pyraichu.muscadet`` (0.140.0), with its module paths rewritten and what
+``pyraichu.muscadet`` (0.147.1), with its module paths rewritten and what
 ``tools/port_raichu_translator.py`` records beside: the registration says how
 the engine spells its variables and which module translates. The library is
 the one that release ships.

@@ -4,6 +4,27 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
+## 6.16.0 (2026-12-01)
+
+- The RAICHU translator muscadet carries is the one RAICHU released in
+  0.147.1 (it was 0.140.0), and the native library of the flow components is
+  that release's. With `pyraichu` 0.147.1 installed, muscadet's translator is
+  the one that runs; with another release that ships a translator, the
+  wheel's keeps the run, as before. What the engine changed between the two
+  releases comes with it: a pure consumer fed by several suppliers receives
+  what it asks and returns the surplus, as muscadet does on PyCATSHOO since
+  6.1.0; a timed transition can be guarded on a continuous state; a truncated
+  normal law; an exponential law of rate 0 never fires; state indicators read
+  by exploration. A model the translator writes spells a transition fired on
+  a crossing `"distrib": "boundary"` (it was `"watched"`) and lists
+  `propagations` (it was `sensitive_functions`); an interactive session
+  reports the kind `"boundary"`. RAICHU still reads the former spellings.
+- The translator is now the package RAICHU split it into since 0.145.2: the
+  five public modules keep their names, their private modules
+  (`_flow_*`, `_system_*`, `_graph`, `_records`, `_expr`, `_vocabulary`) sit
+  beside them. `tools/port_raichu_translator.py` copies whatever modules the
+  release holds and removes the ones it no longer has.
+
 ## 6.15.0 (2026-11-29)
 
 - muscadet carries the RAICHU translator, under `muscadet/engines/raichu/`,
