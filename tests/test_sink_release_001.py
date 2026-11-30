@@ -117,5 +117,42 @@ def test_an_unbounded_sink_still_takes_everything(offers):
     assert received == pytest.approx(sum(offers))
 
 
+def test_the_sink_inputs_are_computed_once_per_component():
+    """Both sweeps ask on every evaluation: the answer is kept, not rebuilt."""
+    system = muscadet.engines.pycatshoo.System(name="SinkMemo")
+    try:
+        system.add_component(
+            name="R", cls="ConsumerContinuous", flow="q", demand=SR_NEED
+        )
+        receiver = system.comp["R"]
+
+        first = receiver.sink_input_flows()
+        assert first == ["q"]
+        assert receiver.sink_input_flows() is first
+    finally:
+        system.deleteSys()
+
+
+def test_a_rule_declared_later_takes_the_input_off_the_sinks():
+    """A declaration that covers an input drops what was kept before it."""
+    system = muscadet.engines.pycatshoo.System(name="SinkMemoRule")
+    try:
+        system.add_component(
+            name="R",
+            cls="TransformerContinuous",
+            flows_in=["q"],
+            flows_out=["p"],
+        )
+        machine = system.comp["R"]
+        assert machine.sink_input_flows() == ["q"]
+
+        machine.add_rules(
+            name="r", rules=[dict(name="r", cons={"q": 1.0}, prod={"p": 1.0})]
+        )
+        assert machine.sink_input_flows() == []
+    finally:
+        system.deleteSys()
+
+
 def test_delete():
     cod3s.terminate_session()

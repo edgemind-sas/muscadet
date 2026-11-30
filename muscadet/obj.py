@@ -109,6 +109,7 @@ LIVE_ONLY_MEMBERS = frozenset(
         "fill_input_capacities",
         "flows_continuous_in",
         "flows_continuous_out",
+        "forget_sink_input_flows",
         "freeze_continuous_flows",
         "get_active_rule",
         "get_capacity_of_flow",
