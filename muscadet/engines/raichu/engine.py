@@ -347,7 +347,7 @@ def register() -> None:
 
 
 #: The pyraichu release this translator was taken from.
-PORTED_RELEASE = '0.140.0'
+PORTED_RELEASE = '0.147.1'
 
 
 def translator_for_the_installed_engine() -> Any:

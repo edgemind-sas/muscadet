@@ -2,11 +2,11 @@
 
 Usage: port_raichu_translator.py <release> <pyraichu/muscadet dir> <raichu python/tests/unit dir> <muscadet checkout>
 
-``release`` is the pyraichu version ported (``0.140.0``). The first directory
+``release`` is the pyraichu version ported (``0.147.1``). The first directory
 is the ``pyraichu/muscadet`` package of that installed release, the second the
 ``python/tests/unit`` directory of the same tag of RAICHU's public repository.
 
-The translator's five modules are copied under ``muscadet/engines/raichu/``
+The translator's modules are copied under ``muscadet/engines/raichu/``
 (the package body becomes ``model.py``), its tests under
 ``tests/engines_raichu/``. Only module paths are rewritten: the code is the
 released one, so a later release ports by running this again.
@@ -19,7 +19,11 @@ import sys
 release = sys.argv[1]
 src, tests, dest = map(pathlib.Path, sys.argv[2:5])
 PKG = "muscadet.engines.raichu"
-SUBMODULES = ("declare", "convert", "plugin", "engine")
+#: Every module of the released package: the body becomes ``model.py``, the
+#: others keep their names (from 0.145.2 the authoring layer is split into
+#: private modules by family).
+SUBMODULES = tuple(sorted(path.stem for path in src.glob("*.py") if path.stem != "__init__"))
+assert {"declare", "convert", "plugin", "engine"} <= set(SUBMODULES), SUBMODULES
 NAMES = {"__init__.py": "model.py", **{f"{m}.py": f"{m}.py" for m in SUBMODULES}}
 
 
@@ -78,6 +82,12 @@ def relative(text: str, name: str) -> str:
 
 out = dest / "muscadet/engines/raichu"
 out.mkdir(parents=True, exist_ok=True)
+# A module the release dropped must not outlive the port. What muscadet wrote
+# here itself stays.
+OWN = {"__init__.py", "native_library.py"}
+for stale in out.glob("*.py"):
+    if stale.name not in OWN and stale.name not in NAMES.values():
+        stale.unlink()
 for old, new in NAMES.items():
     text = relative((src / old).read_text(), old)
     (out / new).write_text(checked(paths(text), old))
@@ -157,6 +167,19 @@ EDITS = {
         ("import pyraichu\n", f"import pyraichu\nimport {PKG}.model\n"),
     ],
 }
+# The authoring layer is the package body and its private modules: here the
+# body is ``model.py``, beside them rather than above them.
+EDITS["test_muscadet_review_fixes.py"] = [
+    (
+        '    names = sorted(path.stem for path in package.glob("_*.py"))\n'
+        "    return [\n"
+        '        mu if name == "__init__" else importlib.import_module(f"{mu.__name__}.{name}")\n'
+        "        for name in names\n"
+        "    ]\n",
+        '    names = sorted(path.stem for path in package.glob("_*.py") if path.stem != "__init__")\n'
+        '    return [mu] + [importlib.import_module(f"{mu.__package__}.{name}") for name in names]\n',
+    ),
+]
 for name, edits in EDITS.items():
     path = tout / name
     text = path.read_text()
