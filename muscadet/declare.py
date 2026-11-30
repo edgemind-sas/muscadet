@@ -1724,7 +1724,7 @@ GENERATED_INDICATORS = "generated_indicators"
 #: generated set beside whatever the system declares.
 #:
 #: True here and false in the document format is not a contradiction, it is
-#: the same distinction ``pyraichu.muscadet.System`` settled on for the other
+#: the same distinction ``muscadet.engines.raichu.model.System`` settled on for the other
 #: authoring surface of this format: a system built object by object is the
 #: muscadet authoring surface, whose models have always been observed variable
 #: by variable, while a document is read as it is written and a document that

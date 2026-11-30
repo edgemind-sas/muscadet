@@ -334,7 +334,9 @@ def register() -> None:
     """
     import muscadet
 
-    translator = translator_for_the_installed_engine()
+    import sys
+
+    translator = sys.modules[__name__]
     muscadet.register_engine(
         name=ENGINE_NAME,
         simulate=translator.simulate,
@@ -346,31 +348,10 @@ def register() -> None:
     )
 
 
-#: The pyraichu release this translator was taken from.
-PORTED_RELEASE = '0.147.1'
-
-
-def translator_for_the_installed_engine() -> Any:
-    """This module, or the wheel's own translator where the wheel is another release.
-
-    The code here is the translator of ONE release of RAICHU, and it runs on
-    whatever pyraichu is installed. On another release it would translate for
-    an engine it was not written for, and nothing would say so. A wheel of
-    another release that still ships a translator of its own ships the one
-    that matches its engine: it keeps the run. A wheel that ships none leaves
-    this one.
-    """
-    import sys
-
-    import pyraichu
-
-    if getattr(pyraichu, "__version__", None) == PORTED_RELEASE:
-        return sys.modules[__name__]
-    try:
-        from pyraichu.muscadet import engine as of_the_wheel
-    except ImportError:
-        return sys.modules[__name__]
-    return of_the_wheel
+#: The pyraichu release this translator writes for, and is tested on. An
+#: application that pins both moves them together: on another release of the
+#: engine the model written here may use a name the engine does not read.
+ENGINE_RELEASE = "0.148.0"
 
 
 def _variable_names_of(translator: Any) -> Any:

@@ -1571,7 +1571,7 @@ def _controller_uses(spec: dict, name: str) -> tuple[list[dict], dict[str, str]]
     observation input, then per output a `std.threshold_band`, a
     `std.threshold_compare` or a `std.republish`. The other operators of
     the grammar have no bench and are refused by name."""
-    from pyraichu.plugins import controller as grammar
+    from muscadet.engines.raichu import controller as grammar
 
     where = f"Controller {name}"
     try:

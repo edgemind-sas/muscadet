@@ -4,6 +4,31 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
+## 6.18.0 (2026-11-30)
+
+- The RAICHU translator is muscadet's own. RAICHU 0.148.0 no longer ships a
+  translator: `pyraichu.muscadet`, `pyraichu.mode_objects` and
+  `pyraichu.plugins.controller` are gone from the wheel, and muscadet no
+  longer reads any of them. The two modules the translator still took from
+  the wheel now live beside it (`muscadet.engines.raichu.mode_objects`,
+  `muscadet.engines.raichu.controller`). The translator reads the engine
+  through `pyraichu`'s public surface only.
+- `muscadet.engines.raichu.engine.ENGINE_RELEASE` (`0.148.0`) names the
+  release of the engine the translator is written for. It replaces
+  `PORTED_RELEASE`. `translator_for_the_installed_engine` is removed: there
+  is one translator, and it is the one registered.
+- The tests of the translator that RAICHU's suite still held are here
+  (failure modes across behaviours, on-demand modes, transition kinds, the
+  plugin's guardrails, the pooled, ring and mixture benches of the native
+  library): 12 files under `tests/engines_raichu/`.
+- The translator's documentation moved with it: "Running on RAICHU" in the
+  manual (running a model, the authoring layer and its plugin, converting a
+  declaration to a RAICHU library, COD3S-platform studies). Its code blocks
+  are executed by the suite.
+- `tools/port_raichu_translator.py` is removed: nothing is ported any more.
+- Embeds cod3s 1.29.0, which drops `to_bkd_raichu`, a second build target
+  that named a class of the former `pyraichu.muscadet`.
+
 ## 6.17.0 (2026-11-30)
 
 - Embeds cod3s 1.28.0. The study a run package carries is read through a

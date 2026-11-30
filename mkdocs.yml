@@ -116,4 +116,9 @@ nav:
       - Declaring from data: reference/declare.md
       - Engines and conformance: reference/engines.md
       - Knowledge bases: reference/kb.md
+  - Running on RAICHU:
+      - Running a muscadet model: raichu/running.md
+      - Authoring layer and plugin: raichu/authoring.md
+      - Converting to a RAICHU library: raichu/converting.md
+      - COD3S-platform studies: raichu/platform-studies.md
   - Changelog: changelog.md

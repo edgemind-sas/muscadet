@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import pyraichu
 import pytest
-from pyraichu.mode_objects import failure_mode_object
+from muscadet.engines.raichu.mode_objects import failure_mode_object
 from muscadet.engines.raichu import declare
 from pyraichu.plugins import expand_model
 

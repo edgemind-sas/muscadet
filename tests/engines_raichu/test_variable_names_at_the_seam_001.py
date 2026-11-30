@@ -65,27 +65,19 @@ def test_an_engine_exposing_no_translator_says_so():
         seam.reset_engines()
 
 
-def test_on_another_release_the_translator_of_the_wheel_keeps_the_run(monkeypatch):
-    """The ported code is one release's: it does not translate for another engine."""
-    import pyraichu.muscadet.engine as of_the_wheel
-
-    assert engine.translator_for_the_installed_engine() is engine
-    monkeypatch.setattr(engine, "PORTED_RELEASE", "0.0.0")
-    assert engine.translator_for_the_installed_engine() is of_the_wheel
-
+def test_the_translator_registered_is_the_one_of_muscadet():
+    """RAICHU ships no translator: the one that runs is this package's."""
     seam.reset_engines()
     try:
         engine.register()
-        registered = seam.get_engine("raichu")
-        assert registered.simulate is of_the_wheel.simulate
-        assert seam.engine_translator("raichu") is of_the_wheel
-        assert seam.engine_variable_names("raichu", a_tank()) == engine.variable_names(a_tank())
+        assert seam.get_engine("raichu").simulate is engine.simulate
+        assert seam.engine_translator("raichu") is engine
     finally:
         seam.reset_engines()
 
 
-def test_the_ported_release_is_the_one_the_suite_runs_on():
-    """A dev wheel bumped without porting its translator would test nothing of ours."""
+def test_the_engine_release_is_the_one_the_suite_runs_on():
+    """A dev wheel bumped without the constant would let an application pin apart."""
     import pyraichu
 
-    assert pyraichu.__version__ == engine.PORTED_RELEASE
+    assert pyraichu.__version__ == engine.ENGINE_RELEASE

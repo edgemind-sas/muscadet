@@ -15,22 +15,21 @@ muscadet's formalism comes out as a native RAICHU model.
   a RAICHU model into core RAICHU material;
 - :mod:`muscadet.engines.raichu.convert`: the same declaration written as a
   RAICHU library and a system applying it;
+- :mod:`muscadet.engines.raichu.mode_objects`: the plugin object a mode or an
+  event declaration means;
+- :mod:`muscadet.engines.raichu.controller`: the expansion of a controller;
 - :mod:`muscadet.engines.raichu.native_library`: the native RAICHU library of
   muscadet's flow components, whose fragments the types of that route apply.
 
-Importing this package imports nothing: every module above but the last needs
+Importing this package imports nothing: every module above that reaches the engine needs
 ``pyraichu``, and a machine without it must still be able to list what muscadet
 translates.
 The hook of the entry point fails there by name, which muscadet keeps and
 reports when the engine is asked for.
 
-The code of the first five modules is the one RAICHU released as
-``pyraichu.muscadet`` (0.147.1), with its module paths rewritten and what
-``tools/port_raichu_translator.py`` records beside: the registration says how
-the engine spells its variables and which module translates. The library is
-the one that release ships.
-
-That code is the translator of one release. Where the installed ``pyraichu``
-is another release and still ships a translator of its own, the wheel's is the
-one registered (:func:`muscadet.engines.raichu.engine.translator_for_the_installed_engine`).
+The translator is muscadet's own: RAICHU ships none, and what it needs of the
+engine it asks of ``pyraichu``'s public surface (loading a model, running it,
+the plugin registry, the library loader). It is written for one release of
+the engine (:data:`muscadet.engines.raichu.engine.ENGINE_RELEASE`), the one
+muscadet's suite runs on.
 """

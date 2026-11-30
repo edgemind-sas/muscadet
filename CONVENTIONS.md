@@ -56,17 +56,18 @@
 - The RAICHU translator (`muscadet/engines/raichu/`) writes a model declared
   in muscadet as a native RAICHU model, and nothing more: the engine is
   RAICHU's, reached through `pyraichu`, which muscadet lists as a dev
-  dependency and never as a dependency. Its modules and the tests beside the
-  `_001` ones in `tests/engines_raichu/` are the ones RAICHU released as
-  `pyraichu.muscadet`, ported by `tools/port_raichu_translator.py`, which
-  rewrites module paths and records every other change it makes: a change to
-  those files is made in that script or after it, never lost under the next
-  port. Those tests need no PyCATSHOO and run under `--no-engine`. A RAICHU
-  release that still ships a translator of its own does not take the name
-  `raichu`: muscadet's is loaded first. The native library beside the
-  translator (`muscadet_library.json`) is the one the engine ships under the
-  name `muscadet`; the engine refuses a copy that differs from its own, so it
-  is not edited while the dev `pyraichu` ships one
+  dependency and never as a dependency. The translator is muscadet's own:
+  RAICHU ships none, so its code and its tests (`tests/engines_raichu/`) are
+  edited here like any other module. It reads the engine through `pyraichu`'s
+  public surface only (loading and running a model, the plugin registry, the
+  library loader), and is written for one release of the engine,
+  `ENGINE_RELEASE` in `muscadet/engines/raichu/engine.py`, which moves with
+  the dev `pyraichu` pin. Those tests need no PyCATSHOO and run under
+  `--no-engine`. The pages under `docs/manual/raichu/` document it, and their
+  code blocks run (`tests/engines_raichu/test_translator_docs_001.py`). The
+  native library beside the translator (`muscadet_library.json`) is the one
+  the engine ships under the name `muscadet`; the engine refuses a copy that
+  differs from its own, so it is not edited while the dev `pyraichu` ships one
   (`tests/engines_raichu/test_native_library_001.py`)
 - The body of muscadet reads `cod3s.specs` and `cod3s.results`, and nothing
   else of cod3s: what runs a model is read under `muscadet/engines/`. A name
