@@ -4,6 +4,29 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
+## 6.21.0 (2026-12-01)
+
+- A failure mode may be drawn from a normal law truncated to an interval:
+  `occ_law` and `not_occ_law` of an `ObjMode2S` take
+  `{"cls": "normal", "mu": m, "sigma": s, "low": a, "high": b}`, the law a
+  temporised output takes since 6.20.0. The delay follows the normal
+  `(mu, sigma)` conditioned on `[low, high]`, renormalised on the interval.
+  `low` is 0 when absent, `high` is no bound when absent. Four parameters
+  per common-cause order, `None` on `mu` and `sigma` marking an inactive
+  order.
+- Embeds cod3s 1.31.1, which carries the law (`ModeLawNormal`) and its four
+  parameter variables per order (`occ_mu`, `occ_sigma`, `occ_low`,
+  `occ_high`).
+- A declaration read back from such a mode is a document: an absent upper
+  bound is `None` in the law and in the parameter vector, never `Infinity`.
+- The RAICHU translator reads the law, by the plugin and by the library
+  route, and accepts both spellings of its parameter names (`occ_mu` ...
+  as the engine names them, `ttf_mu` ... `ttr_high` after the law).
+- Both engines are held to the closed form of the truncated normal and to
+  each other on one declaration (`tests/test_mode_normal_law_001.py`).
+- The façades `ObjFMExp`, `ObjFMDelay` and `ObjFMInst` carry their own law
+  and are unchanged.
+
 ## 6.20.0 (2026-12-01)
 
 - A temporised output may wait on a normal law truncated to an interval:

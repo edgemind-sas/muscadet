@@ -1056,3 +1056,50 @@ def test_both_spellings_of_the_uniform_parameter_names_are_accepted():
 def test_a_uniform_order_declaring_one_bound_is_refused():
     with pytest.raises(declare.ComponentSpecError, match="order 1"):
         declare.mode_object(_uniform_mode(occ_param=[[2.0]]))
+
+
+# --- the normal law: four parameters per order (cod3s 1.31.0) ------------
+
+
+def _normal_mode(**overrides):
+    fields = {
+        "occ_law": {"cls": "normal", "mu": [10.0], "sigma": [2.0], "low": [4.0], "high": [16.0]},
+        "occ_param_name": ["occ_mu", "occ_sigma", "occ_low", "occ_high"],
+        "occ_param": [[10.0, 2.0, 4.0, 16.0]],
+        "not_occ_law": {"cls": "exp", "rate": [0.5]},
+        "not_occ_param_name": ["not_occ_rate"],
+        "not_occ_param": [0.5],
+    }
+    fields.update(overrides)
+    return a_mode_2s(**fields)
+
+
+def test_a_normal_law_reads_its_four_parameters_per_order():
+    obj = declare.mode_object(_normal_mode())
+    assert obj["failure"] == [{"law": "normal", "mu": 10.0, "sigma": 2.0, "low": 4.0, "high": 16.0}]
+    assert obj["repair"] == [{"law": "exp", "rate": 0.5}]
+
+
+def test_an_absent_upper_bound_is_read_as_no_bound():
+    """cod3s reads an unbounded law back with `None` in the place of the
+    bound, in the law and in the parameter vector: a document has no
+    `Infinity`. It is no bound, not an inactive order."""
+    obj = declare.mode_object(
+        _normal_mode(
+            occ_law={"cls": "normal", "mu": [10.0], "sigma": [2.0], "low": [0.0], "high": [None]},
+            occ_param=[[10.0, 2.0, 0.0, None]],
+        )
+    )
+    assert obj["failure"] == [{"law": "normal", "mu": 10.0, "sigma": 2.0, "low": 0.0}]
+
+
+def test_both_spellings_of_the_normal_parameter_names_are_accepted():
+    declare.check_mode_spec(_normal_mode())
+    declare.check_mode_spec(_normal_mode(occ_param_name=["ttf_mu", "ttf_sigma", "ttf_low", "ttf_high"]))
+    with pytest.raises(declare.ComponentSpecError, match="occ_param_name"):
+        declare.check_mode_spec(_normal_mode(occ_param_name=["occ_mu", "occ_sigma"]))
+
+
+def test_a_normal_order_declaring_two_parameters_is_refused():
+    with pytest.raises(declare.ComponentSpecError, match="order 1"):
+        declare.mode_object(_normal_mode(occ_param=[[10.0, 2.0]]))

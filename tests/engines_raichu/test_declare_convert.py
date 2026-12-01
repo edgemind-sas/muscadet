@@ -555,6 +555,43 @@ def test_an_on_demand_mode_converts_and_matches_by_replay():
     assert comparison.level == "replay"
 
 
+def test_a_mode_drawn_from_normal_laws_converts_and_matches_by_replay():
+    """The occurrence bounded on both sides, the return with the default
+    bounds: the study carries the engine's own `normal` law, without an upper
+    bound where the mode declares none."""
+    declaration = two_pumps()
+    with_mode(
+        declaration,
+        "P1__fail",
+        {
+            "name": "P1__fail",
+            "kind": "two_state_mode",
+            "cls": "ObjMode2S",
+            "mode_name": "fail",
+            "targets": ["P1"],
+            "target_name": "P1",
+            "behaviour": "external",
+            "occ_effects": {"water_fed_available_out": False},
+            "occ_law": {"cls": "normal", "mu": [300.0], "sigma": [100.0], "low": [200.0], "high": [700.0]},
+            "occ_param_name": ["occ_mu", "occ_sigma", "occ_low", "occ_high"],
+            "occ_param": [[300.0, 100.0, 200.0, 700.0]],
+            "not_occ_state": "rep",
+            "not_occ_law": {"cls": "normal", "mu": [10.0], "sigma": [4.0], "low": [0.0], "high": [None]},
+            "not_occ_param_name": ["not_occ_mu", "not_occ_sigma", "not_occ_low", "not_occ_high"],
+            "not_occ_param": [[10.0, 4.0, 0.0, None]],
+        },
+    )
+    conversion = convert(declaration)
+    assert conversion.converted, conversion.refusals
+    (activation,) = [
+        a for a in conversion.study["study"]["modes"] if a["mode"] == "fail" and "P1" in json.dumps(a)
+    ]
+    assert activation["occurrence"] == {"distrib": "normal", "mu": 300.0, "sigma": 100.0, "low": 200.0, "high": 700.0}
+    assert activation["repair"] == {"distrib": "normal", "mu": 10.0, "sigma": 4.0, "low": 0.0}
+    comparison = compare_routes(declaration, conversion, t_max=5000.0, seeds=range(6))
+    assert comparison.identical, comparison.detail
+
+
 def test_a_wrong_on_demand_probability_is_reported_divergent():
     declaration = standby_plant()
     wrong = copy.deepcopy(convert(declaration))
