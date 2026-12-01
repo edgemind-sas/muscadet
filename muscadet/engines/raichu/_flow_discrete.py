@@ -370,9 +370,12 @@ class _DiscreteFlowsMixin:
         are the short form of a fixed delay; `enable_law` /
         `disable_law` take the law itself, in the engine's transition
         form: ``{"distrib": "delay", "time": t}``,
-        ``{"distrib": "exp", "rate": r}`` or
-        ``{"distrib": "uniform", "low": a, "high": b}``, the last two
-        drawing the switch-on (switch-off) instant. A law and a non-zero time for
+        ``{"distrib": "exp", "rate": r}``,
+        ``{"distrib": "uniform", "low": a, "high": b}`` or
+        ``{"distrib": "normal", "mu": m, "sigma": s, "low": a, "high": b}``
+        (truncated to its interval by renormalisation, `low` and `high`
+        optional), the last three drawing the switch-on (switch-off)
+        instant. A law and a non-zero time for
         the same direction contradict each other and are refused.
 
         The availability gate's two knobs are the base class's and are

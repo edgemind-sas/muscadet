@@ -35,6 +35,7 @@ DECLARING = ["continuous_flow_out", "continuous_flow_in", "volume_flow"]
 #: entry is added and never rewritten.
 PUBLISHED = {
     "1.0.0": "9959c459f5b0cc3b85237a49cf1c3152476e3fce0954d41bd578a3c788c6e4eb",
+    "1.1.0": "e61a02524a5746745a289126cdc7c88832c3b6e949dc1cc17af3126178f33f9e",
 }
 
 

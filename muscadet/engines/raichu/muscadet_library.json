@@ -4,7 +4,7 @@
   },
   "library": {
     "name": "muscadet",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "description": "The fragments that describe muscadet's flow components in RAICHU's own terms (boolean and continuous flows, logic gates, volumes, rule sets), shipped with muscadet and written in the library format itself. It imports no library. Whoever expands a document that imports it supplies it to the engine. Its version is its own: it moves when this document does.",
     "fragments": [
       {
@@ -679,10 +679,12 @@
               "delay",
               "exp",
               "uniform",
+              "normal",
+              "normal_open",
               "never"
             ],
             "default": "delay",
-            "description": "Law of the wait before enabling: a fixed delay, an exponential draw or a uniform draw in [`enable_low`, `enable_high`]; `never` builds no transition (a wait that never ends, as an exponential wait of rate zero)."
+            "description": "Law of the wait before enabling: a fixed delay, an exponential draw, a uniform draw in [`enable_low`, `enable_high`], or a draw from the normal law (`enable_mu`, `enable_sigma`) truncated by renormalisation to [`enable_low`, `enable_high`] (`normal`) or to [`enable_low`, +inf) (`normal_open`); `never` builds no transition (a wait that never ends, as an exponential wait of rate zero)."
           },
           {
             "name": "enable_value",
@@ -694,13 +696,25 @@
             "name": "enable_low",
             "kind": "number",
             "default": 0.0,
-            "description": "Lower bound of the enable wait under `uniform` (non-negative); unused by the other laws."
+            "description": "Lower bound of the enable wait under `uniform`, `normal` and `normal_open` (non-negative); unused by the other laws."
           },
           {
             "name": "enable_high",
             "kind": "number",
             "default": 0.0,
-            "description": "Upper bound of the enable wait under `uniform`, strictly above `enable_low`; unused by the other laws."
+            "description": "Upper bound of the enable wait under `uniform` and `normal`, strictly above `enable_low`; unused by the other laws."
+          },
+          {
+            "name": "enable_mu",
+            "kind": "number",
+            "default": 0.0,
+            "description": "Mean of the untruncated normal law of the enable wait under `normal` and `normal_open`; unused by the other laws."
+          },
+          {
+            "name": "enable_sigma",
+            "kind": "number",
+            "default": 1.0,
+            "description": "Standard deviation of the untruncated normal law of the enable wait under `normal` and `normal_open` (strictly positive); unused by the other laws."
           },
           {
             "name": "disable_law",
@@ -709,10 +723,12 @@
               "delay",
               "exp",
               "uniform",
+              "normal",
+              "normal_open",
               "never"
             ],
             "default": "delay",
-            "description": "Law of the wait before disabling: a fixed delay, an exponential draw or a uniform draw in [`disable_low`, `disable_high`]; `never` builds no transition (a wait that never ends, as an exponential wait of rate zero)."
+            "description": "Law of the wait before disabling: a fixed delay, an exponential draw, a uniform draw in [`disable_low`, `disable_high`], or a draw from the normal law (`disable_mu`, `disable_sigma`) truncated by renormalisation to [`disable_low`, `disable_high`] (`normal`) or to [`disable_low`, +inf) (`normal_open`); `never` builds no transition (a wait that never ends, as an exponential wait of rate zero)."
           },
           {
             "name": "disable_value",
@@ -724,13 +740,25 @@
             "name": "disable_low",
             "kind": "number",
             "default": 0.0,
-            "description": "Lower bound of the disable wait under `uniform` (non-negative); unused by the other laws."
+            "description": "Lower bound of the disable wait under `uniform`, `normal` and `normal_open` (non-negative); unused by the other laws."
           },
           {
             "name": "disable_high",
             "kind": "number",
             "default": 0.0,
-            "description": "Upper bound of the disable wait under `uniform`, strictly above `disable_low`; unused by the other laws."
+            "description": "Upper bound of the disable wait under `uniform` and `normal`, strictly above `disable_low`; unused by the other laws."
+          },
+          {
+            "name": "disable_mu",
+            "kind": "number",
+            "default": 0.0,
+            "description": "Mean of the untruncated normal law of the disable wait under `normal` and `normal_open`; unused by the other laws."
+          },
+          {
+            "name": "disable_sigma",
+            "kind": "number",
+            "default": 1.0,
+            "description": "Standard deviation of the untruncated normal law of the disable wait under `normal` and `normal_open` (strictly positive); unused by the other laws."
           }
         ],
         "body": {
@@ -862,6 +890,69 @@
                   ]
                 },
                 {
+                  "$when": "enable_law",
+                  "is": "normal",
+                  "items": [
+                    {
+                      "name": "${name}_enable",
+                      "source": "disabled",
+                      "targets": [
+                        "enabled"
+                      ],
+                      "guard": {
+                        "op": "attr",
+                        "attr": {
+                          "component": "$self",
+                          "attribute": "${name}_prod_available"
+                        }
+                      },
+                      "distrib": "normal",
+                      "mu": {
+                        "$param": "enable_mu"
+                      },
+                      "sigma": {
+                        "$param": "enable_sigma"
+                      },
+                      "low": {
+                        "$param": "enable_low"
+                      },
+                      "high": {
+                        "$param": "enable_high"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "$when": "enable_law",
+                  "is": "normal_open",
+                  "items": [
+                    {
+                      "name": "${name}_enable",
+                      "source": "disabled",
+                      "targets": [
+                        "enabled"
+                      ],
+                      "guard": {
+                        "op": "attr",
+                        "attr": {
+                          "component": "$self",
+                          "attribute": "${name}_prod_available"
+                        }
+                      },
+                      "distrib": "normal",
+                      "mu": {
+                        "$param": "enable_mu"
+                      },
+                      "sigma": {
+                        "$param": "enable_sigma"
+                      },
+                      "low": {
+                        "$param": "enable_low"
+                      }
+                    }
+                  ]
+                },
+                {
                   "$when": "disable_law",
                   "is": "delay",
                   "items": [
@@ -950,6 +1041,81 @@
                       },
                       "high": {
                         "$param": "disable_high"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "$when": "disable_law",
+                  "is": "normal",
+                  "items": [
+                    {
+                      "name": "${name}_disable",
+                      "source": "enabled",
+                      "targets": [
+                        "disabled"
+                      ],
+                      "guard": {
+                        "op": "bool",
+                        "bool_op": "not",
+                        "args": [
+                          {
+                            "op": "attr",
+                            "attr": {
+                              "component": "$self",
+                              "attribute": "${name}_prod_available"
+                            }
+                          }
+                        ]
+                      },
+                      "distrib": "normal",
+                      "mu": {
+                        "$param": "disable_mu"
+                      },
+                      "sigma": {
+                        "$param": "disable_sigma"
+                      },
+                      "low": {
+                        "$param": "disable_low"
+                      },
+                      "high": {
+                        "$param": "disable_high"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "$when": "disable_law",
+                  "is": "normal_open",
+                  "items": [
+                    {
+                      "name": "${name}_disable",
+                      "source": "enabled",
+                      "targets": [
+                        "disabled"
+                      ],
+                      "guard": {
+                        "op": "bool",
+                        "bool_op": "not",
+                        "args": [
+                          {
+                            "op": "attr",
+                            "attr": {
+                              "component": "$self",
+                              "attribute": "${name}_prod_available"
+                            }
+                          }
+                        ]
+                      },
+                      "distrib": "normal",
+                      "mu": {
+                        "$param": "disable_mu"
+                      },
+                      "sigma": {
+                        "$param": "disable_sigma"
+                      },
+                      "low": {
+                        "$param": "disable_low"
                       }
                     }
                   ]

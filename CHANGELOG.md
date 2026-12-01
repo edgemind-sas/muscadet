@@ -4,6 +4,33 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
+## 6.20.0 (2026-12-01)
+
+- A temporised output may wait on a normal law truncated to an interval:
+  `occ_enable_flow` (or `occ_disable_flow`) takes
+  `{"cls": "normal", "mu": m, "sigma": s, "low": a, "high": b}`. The wait
+  follows the normal `(mu, sigma)` conditioned on `[low, high]`: the
+  truncation renormalises the density on the interval and puts no
+  probability on a bound. `low` is 0 when absent, `high` is no bound when
+  absent. Refused where declared: `sigma <= 0`, a negative `low`, an empty
+  interval, an interval the law gives no probability to.
+- On PyCATSHOO the law is cod3s 1.30.0's `NormalOccDistribution`, which this
+  release embeds: the engine ships no normal law type, so cod3s derives one,
+  as it does for the uniform law. On RAICHU it is the engine's own `normal`
+  transition (0.143.0 and later).
+- The RAICHU translator reads the law under both spellings (`normal`,
+  `NormalOccDistribution`), builds it from the authoring call
+  (`enable_law={"distrib": "normal", ...}`) and converts it to the native
+  library.
+- The native library is `1.1.0`: `bool_flow_out_tempo` takes two more laws,
+  `normal` (bounded by `*_low` and `*_high`) and `normal_open` (bounded
+  below only), with `enable_mu`, `enable_sigma`, `disable_mu` and
+  `disable_sigma`. A document written against `1.0.0` expands unchanged.
+- Both engines are held to the closed form of the truncated normal and to
+  each other on one declaration (`tests/test_tempo_normal_law_001.py`).
+- Failure modes do not take the law: a mode's `occ_law` keeps `exp`,
+  `delay`, `inst` and `uniform`.
+
 ## 6.19.1 (2026-12-01)
 
 - Embeds cod3s 1.29.1 and nothing else. On PyCATSHOO, an indicator that

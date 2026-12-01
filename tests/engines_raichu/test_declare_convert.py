@@ -890,6 +890,32 @@ def test_a_temporised_output_drawing_uniform_waits_converts_and_matches_by_repla
     assert comparison.identical, comparison.detail
 
 
+def test_a_temporised_output_drawing_normal_waits_converts_and_matches_by_replay():
+    """A bounded normal wait and an unbounded one: the fragment names the
+    second apart (`normal_open`), a parameter being a number and no number
+    saying "no upper bound"."""
+    declaration = backup_plant(
+        {"cls": "NormalOccDistribution", "mu": 3.0, "sigma": 1.0, "low": 1.0, "high": 4.0},
+        {"cls": "normal", "mu": 0.5, "sigma": 0.25},
+    )
+    conversion = convert(declaration)
+    assert conversion.converted, conversion.refusals
+    (use,) = [u for u in types_of(conversion)["Backup"]["uses"] if u["fragment"] == "muscadet.bool_flow_out_tempo"]
+    assert {key: use["with"][key] for key in use["with"] if key.startswith(("enable_", "disable_"))} == {
+        "enable_law": "normal",
+        "enable_mu": 3.0,
+        "enable_sigma": 1.0,
+        "enable_low": 1.0,
+        "enable_high": 4.0,
+        "disable_law": "normal_open",
+        "disable_mu": 0.5,
+        "disable_sigma": 0.25,
+        "disable_low": 0.0,
+    }
+    comparison = compare_routes(declaration, conversion, t_max=2000.0, seeds=range(6))
+    assert comparison.identical, comparison.detail
+
+
 def test_a_wrong_enable_delay_is_reported_divergent():
     declaration = backup_plant({"cls": "DelayOccDistribution", "time": 3.0}, {"cls": "DelayOccDistribution", "time": 0.5})
     wrong = copy.deepcopy(convert(declaration))
