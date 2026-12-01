@@ -26,6 +26,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from ._vocabulary import _normal_wait
+
 __all__ = [
     "TranslationError",
     "event_object",
@@ -57,27 +59,33 @@ _FM_LAWS = {"ObjFMExp": ("exp", "rate"), "ObjFMDelay": ("delay", "time")}
 # the repair). The names are decorative here (RAICHU bakes the values, it
 # has no parameter variables), but a name that disagrees with the declared
 # law is a wire inconsistency worth refusing rather than ignoring.
-_LAW_KINDS = ("exp", "delay", "inst", "uniform")
-_LAW_VALUE_KEY = {"exp": "rate", "delay": "time", "inst": "prob", "uniform": "low"}
-#: Every value key of a law, in order. The uniform (cod3s 1.24.0) is the one
-#: law with two per CC order, its two bounds.
+_LAW_KINDS = ("exp", "delay", "inst", "uniform", "normal")
+_LAW_VALUE_KEY = {"exp": "rate", "delay": "time", "inst": "prob", "uniform": "low", "normal": "mu"}
+#: Every value key of a law, in order. The uniform (cod3s 1.24.0) carries two
+#: per CC order, its bounds; the normal (cod3s 1.31.0) four.
 _LAW_VALUE_KEYS = {
     "exp": ("rate",),
     "delay": ("time",),
     "inst": ("prob",),
     "uniform": ("low", "high"),
+    "normal": ("mu", "sigma", "low", "high"),
 }
+#: The value keys a law may leave out, as a whole or on one order (`None`):
+#: a normal wait is bounded below by 0 and unbounded above unless stated.
+_LAW_OPTIONAL_KEYS = {"normal": ("low", "high")}
 _OCC_PARAM_NAMES = {
     "exp": ["lambda"],
     "delay": ["ttf"],
     "inst": ["gamma"],
     "uniform": ["ttf_low", "ttf_high"],
+    "normal": ["ttf_mu", "ttf_sigma", "ttf_low", "ttf_high"],
 }
 _REP_PARAM_NAMES = {
     "exp": ["mu"],
     "delay": ["ttr"],
     "inst": ["repair_gamma"],
     "uniform": ["ttr_low", "ttr_high"],
+    "normal": ["ttr_mu", "ttr_sigma", "ttr_low", "ttr_high"],
 }
 
 
@@ -106,6 +114,8 @@ def _order_law(kind: str, raw: Any, where: str) -> dict | None:
         return None
     if kind == "uniform":
         return _uniform_order_law(raw, where)
+    if kind == "normal":
+        return _normal_order_law(raw, where)
     try:
         value = float(raw)
     except (TypeError, ValueError):
@@ -140,16 +150,41 @@ def _uniform_order_law(raw: Any, where: str) -> dict | None:
     return {"law": "uniform", "low": low, "high": high}
 
 
+def _normal_order_law(raw: Any, where: str) -> dict | None:
+    """One order of a normal law truncated to its interval: the `(mu, sigma,
+    low, high)` tuple, `None` on `mu` and `sigma` for an inactive order.
+    A `None` bound of a declared order is the default one (0 below, none
+    above). Always active otherwise, like a delay."""
+    mu, sigma, low, high = raw
+    if mu is None and sigma is None:
+        if low is not None or high is not None:
+            raise TranslationError(
+                f"{where}: an inactive order of a normal law (mu and sigma None) carries no bound, got {raw!r}"
+            )
+        return None
+    try:
+        return {"law": "normal", **_normal_wait({"mu": mu, "sigma": sigma, "low": low, "high": high})}
+    except ValueError as refusal:
+        raise TranslationError(f"{where}: normal law {raw!r} is refused: {refusal}") from None
+
+
 def _law_vector(law: dict, kind: str, where: str) -> list:
     """The per-CC-order vector of a native law. A multi-parameter law (the
-    uniform) zips its value keys into one tuple per order."""
+    uniform, the normal) zips its value keys into one tuple per order; a key
+    the law may leave out reads as `None` on every order."""
     keys = _LAW_VALUE_KEYS[kind]
-    columns = []
+    optional = _LAW_OPTIONAL_KEYS.get(kind, ())
+    columns: list = []
     for key in keys:
         raw = law.get(key)
         if raw is None:
+            if key in optional:
+                columns.append(None)
+                continue
             raise TranslationError(f"{where}: `{kind}` law carries no {key!r} value")
         columns.append(raw if isinstance(raw, list) else [raw])
+    orders = len(columns[0])
+    columns = [[None] * orders if column is None else column for column in columns]
     if len(keys) == 1:
         return columns[0]
     if len({len(column) for column in columns}) != 1:

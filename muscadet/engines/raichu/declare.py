@@ -890,6 +890,11 @@ _MODE_PARAM_NAMES = {
     # Two parameters per direction, its bounds (cod3s 1.24.0): the names the
     # COD3S Platform derives, one tuple per direction.
     "uniform": (("ttf_low", "ttf_high"), ("ttr_low", "ttr_high")),
+    # Four per direction (cod3s 1.31.0), named the same way.
+    "normal": (
+        ("ttf_mu", "ttf_sigma", "ttf_low", "ttf_high"),
+        ("ttr_mu", "ttr_sigma", "ttr_low", "ttr_high"),
+    ),
 }
 
 #: The field each occurrence law states its value under, which is also what
@@ -897,7 +902,13 @@ _MODE_PARAM_NAMES = {
 #: from an exponential names it ``occ_rate`` where the ``ObjFM`` façade names
 #: it ``lambda``. Two defaults for one law, and a document carries whichever
 #: its writer derived.
-_MODE_LAW_FIELD = {"exp": "rate", "delay": "time", "inst": "prob", "uniform": ("low", "high")}
+_MODE_LAW_FIELD = {
+    "exp": "rate",
+    "delay": "time",
+    "inst": "prob",
+    "uniform": ("low", "high"),
+    "normal": ("mu", "sigma", "low", "high"),
+}
 
 
 def _law_arity(law: Any) -> int:
