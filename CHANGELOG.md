@@ -4,6 +4,14 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
+## 6.19.1 (2026-12-01)
+
+- Embeds cod3s 1.29.1 and nothing else. On PyCATSHOO, an indicator that
+  names its component exactly (`^name$`) finds it by name: the pattern is no
+  longer tested on every component of the system. A study with one indicator
+  per component of a large model builds faster (2 000 indicators on 2 000
+  components: 3.8 s of build CPU before, 1.7 s after). No change of result.
+
 ## 6.19.0 (2026-11-30)
 
 - The native RAICHU library of the flow components is muscadet's own.
