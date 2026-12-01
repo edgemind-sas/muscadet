@@ -390,6 +390,37 @@ def test_a_temporised_output_may_draw_its_waits_uniformly():
     )
 
 
+def test_a_temporised_output_may_draw_its_waits_from_a_truncated_normal_law():
+    """`normal` is bounded on both sides; `normal_open` writes no upper bound,
+    which the engine reads as none."""
+    tempo = tempo_automaton(
+        tempo_library(
+            name="y",
+            prod_cond=[["x_fed_in"]],
+            enable_law="normal",
+            enable_mu=3.0,
+            enable_sigma=1.0,
+            enable_low=1.0,
+            enable_high=4.0,
+            disable_law="normal_open",
+            disable_mu=2.0,
+            disable_sigma=0.5,
+            disable_low=0.5,
+        )
+    )
+    assert [t["name"] for t in tempo["transitions"]] == ["y_enable", "y_disable"]
+    enable, disable = tempo["transitions"]
+    assert (enable["distrib"], enable["mu"], enable["sigma"], enable["low"], enable["high"]) == (
+        "normal",
+        3.0,
+        1.0,
+        1.0,
+        4.0,
+    )
+    assert (disable["distrib"], disable["mu"], disable["sigma"], disable["low"]) == ("normal", 2.0, 0.5, 0.5)
+    assert disable.get("high") is None
+
+
 def test_a_temporised_wait_restarts_when_the_condition_fails_before_it_ends():
     """The source is up on [0, 2), [3, 5), [6, 8): windows of 2, shorter
     than the 3-unit enable wait. A wait that restarts on each interruption

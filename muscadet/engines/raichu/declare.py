@@ -1544,10 +1544,12 @@ _COD3S_LAW_NAMES = {
     "InstOccDistribution": "inst",
     "ExpOccDistribution": "exp",
     "UniformOccDistribution": "uniform",
+    "NormalOccDistribution": "normal",
 }
 
-#: Short law name -> the parameters it carries beside `cls`.
-_TEMPO_LAW_PARAMETERS = {"delay": ("time",), "exp": ("rate",), "uniform": ("low", "high")}
+#: Short law name -> the parameters it carries beside `cls`: the authoring
+#: layer's table, read here so both entries name one vocabulary.
+_TEMPO_LAW_PARAMETERS = authoring._TEMPO_LAW_PARAMETERS
 
 
 def _tempo_law(where: str, key: str, declared: Any) -> dict[str, Any]:
@@ -1556,7 +1558,9 @@ def _tempo_law(where: str, key: str, declared: Any) -> dict[str, Any]:
     A fixed delay waits `time`; an exponential law draws the wait at `rate`,
     which is the reference engine's reading (measured 2026-09-24: the
     switch-on probability t hours after the condition holds is
-    1 - exp(-rate * t)). A uniform law draws the wait in `[low, high]`. An
+    1 - exp(-rate * t)). A uniform law draws the wait in `[low, high]`. A
+    normal law draws it from the normal `(mu, sigma)` truncated to `[low,
+    high]` by renormalisation (`low` 0 and `high` unbounded when absent). An
     instantaneous law is a zero delay when it surely fires; any other law is
     refused by name rather than reduced to something it is not.
     """
@@ -1587,7 +1591,7 @@ def _tempo_law(where: str, key: str, declared: Any) -> dict[str, Any]:
     if parameters is None:
         raise ComponentSpecError(
             f"{where} declares `{key}` under the occurrence law '{law}'; a "
-            f"temporised output here waits on 'delay', 'exp', 'uniform' or 'inst'"
+            f"temporised output here waits on 'delay', 'exp', 'uniform', 'normal' or 'inst'"
         )
     unknown = sorted(set(declared) - {"cls", *parameters})
     if unknown:
@@ -1596,6 +1600,11 @@ def _tempo_law(where: str, key: str, declared: Any) -> dict[str, Any]:
             f"{where} declares `{key}` carrying unknown keys {unknown}; a "
             f"{law} law carries `cls` and {carried}"
         )
+    if law == "normal":
+        try:
+            return {"distrib": law, **authoring._normal_wait(declared)}
+        except ValueError as refusal:
+            raise ComponentSpecError(f"{where} declares `{key}` as a normal law that is refused: {refusal}") from None
     if law == "exp" and "rate" not in declared:
         raise ComponentSpecError(f"{where} declares `{key}` as an exponential law with no `rate`")
     if law == "uniform":

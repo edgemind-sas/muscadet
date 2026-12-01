@@ -453,7 +453,69 @@ def prod_cond_disjunction(
 
 #: The laws a temporised output's transition may wait on, and the
 #: parameters each carries, in the engine's transition form.
-_TEMPO_LAW_PARAMETERS = {"delay": ("time",), "exp": ("rate",), "uniform": ("low", "high")}
+_TEMPO_LAW_PARAMETERS = {
+    "delay": ("time",),
+    "exp": ("rate",),
+    "uniform": ("low", "high"),
+    "normal": ("mu", "sigma", "low", "high"),
+}
+
+#: The parameters a law may leave out. A normal wait is bounded below by 0
+#: unless `low` says otherwise, and unbounded above unless `high` is given.
+_TEMPO_LAW_OPTIONAL = {"normal": ("low", "high")}
+
+
+def _std_normal_cdf(x: float) -> float:
+    """Standard normal distribution function, exact in the lower tail."""
+    return 0.5 * math.erfc(-x / math.sqrt(2.0))
+
+
+def _normal_mass(mu: float, sigma: float, low: float, high: float) -> float:
+    """Probability a normal `(mu, sigma)` puts on `[low, high]`, computed on
+    the side of the mean where the interval sits."""
+    a, b = (low - mu) / sigma, (high - mu) / sigma
+    if a > 0:
+        return _std_normal_cdf(-a) - _std_normal_cdf(-b)
+    return _std_normal_cdf(b) - _std_normal_cdf(a)
+
+
+def _normal_wait(law: dict[str, Any]) -> dict[str, float]:
+    """The checked parameters of a normal wait truncated to `[low, high]`.
+
+    The truncation renormalises: the wait follows the normal `(mu, sigma)`
+    conditioned on the interval, as the engine draws it. `low` is 0 when
+    absent; an absent (or `None`) `high` is no upper bound and is left out
+    of the result. Raises `ValueError` with the reason, which the caller
+    prefixes with where the law was declared.
+    """
+
+    def number(name: str, value: Any) -> float:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+            raise ValueError(f"`{name}` must be a finite number, got {value!r}")
+        return float(value)
+
+    missing = [name for name in ("mu", "sigma") if law.get(name) is None]
+    if missing:
+        raise ValueError(f"a normal law carries `mu` and `sigma`, and {missing} is missing")
+    values = {"mu": number("mu", law["mu"]), "sigma": number("sigma", law["sigma"])}
+    if values["sigma"] <= 0:
+        raise ValueError(f"`sigma` must be strictly positive, got {law['sigma']!r}")
+    values["low"] = number("low", 0.0 if law.get("low") is None else law["low"])
+    if values["low"] < 0:
+        raise ValueError(f"`low` must be non-negative (a wait is never negative), got {law['low']!r}")
+    high = math.inf
+    if law.get("high") is not None:
+        high = values["high"] = number("high", law["high"])
+        if high <= values["low"]:
+            raise ValueError(
+                f"the interval [{values['low']}, {high}] is empty; `high` must be strictly above `low`"
+            )
+    if _normal_mass(values["mu"], values["sigma"], values["low"], high) <= 0.0:
+        raise ValueError(
+            f"the normal law (mu={values['mu']}, sigma={values['sigma']}) puts no probability on "
+            f"[{values['low']}, {high}]: there is no wait to draw"
+        )
+    return values
 
 
 def _tempo_law(flow: str, direction: str, time: float, law: dict[str, Any] | None) -> dict[str, Any]:
@@ -464,7 +526,8 @@ def _tempo_law(flow: str, direction: str, time: float, law: dict[str, Any] | Non
     is the default. A negative parameter is refused: a delay that ends
     before it starts, or a rate that is no rate, is no law. A uniform wait
     is drawn in `[low, high]` and refuses an empty interval, as the core
-    does on any transition.
+    does on any transition. A normal wait is truncated to `[low, high]` by
+    renormalisation, `low` being 0 and `high` unbounded when left out.
     """
     if law is None:
         law = {"distrib": "delay", "time": time}
@@ -480,9 +543,18 @@ def _tempo_law(flow: str, direction: str, time: float, law: dict[str, Any] | Non
             f"flow {flow!r}: the {direction} law {law!r} is neither "
             f"{' nor '.join(sorted(_TEMPO_LAW_PARAMETERS))}"
         )
-    if set(law) != {"distrib", *parameters}:
-        carried = "`distrib`, " + ", ".join(f"`{name}`" for name in parameters)
+    optional = _TEMPO_LAW_OPTIONAL.get(distrib, ())
+    required = {"distrib", *parameters} - set(optional)
+    if not required <= set(law) <= {"distrib", *parameters}:
+        carried = "`distrib`, " + ", ".join(
+            f"`{name}`" + (" (optional)" if name in optional else "") for name in parameters
+        )
         raise ValueError(f"flow {flow!r}: a {distrib} {direction} law carries {carried}, got {law!r}")
+    if distrib == "normal":
+        try:
+            return {"distrib": distrib, **_normal_wait(law)}
+        except ValueError as refusal:
+            raise ValueError(f"flow {flow!r}: the {direction} law {law!r} is refused: {refusal}") from None
     values = {}
     for name in parameters:
         value = law[name]

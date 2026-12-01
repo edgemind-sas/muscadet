@@ -331,6 +331,18 @@ def _tempo_law(output: str, direction: str, law: dict) -> dict[str, Any]:
         low, high = float(law["low"]), float(law["high"])
         if 0.0 <= low < high:
             return {f"{direction}_law": "uniform", f"{direction}_low": low, f"{direction}_high": high}
+    if kind == "normal":
+        # The fragment names the unbounded wait apart: a parameter is a
+        # number, and no number says "no upper bound".
+        parameters = {
+            f"{direction}_law": "normal" if "high" in law else "normal_open",
+            f"{direction}_mu": float(law["mu"]),
+            f"{direction}_sigma": float(law["sigma"]),
+            f"{direction}_low": float(law.get("low", 0.0)),
+        }
+        if "high" in law:
+            parameters[f"{direction}_high"] = float(law["high"])
+        return parameters
     raise _Refused("temporised output law", f"output `{output}` waits on {law!r} to {direction}")
 
 

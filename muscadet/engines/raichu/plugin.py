@@ -295,6 +295,13 @@ def _law(spec: dict) -> dict:
         return {"distrib": "exp", "rate": float(spec.get("rate", spec.get("lambda", 0.0)))}
     if kind == "uniform":
         return {"distrib": "uniform", "low": float(spec["low"]), "high": float(spec["high"])}
+    if kind == "normal":
+        law = {"distrib": "normal", "mu": float(spec["mu"]), "sigma": float(spec["sigma"])}
+        if spec.get("low") is not None:
+            law["low"] = float(spec["low"])
+        if spec.get("high") is not None:
+            law["high"] = float(spec["high"])
+        return law
     raise ValueError(f"unsupported law specification: {spec}")
 
 

@@ -244,6 +244,7 @@ from ._vocabulary import (
     _PROFILE_REQUIRED_KEYS,
     _tempo_law,
     _TEMPO_LAW_PARAMETERS,
+    _normal_wait,
     _TRANSFER_CLASS,
     DEFAULT_HYSTERESIS,
     DRAWN_PROFILE,

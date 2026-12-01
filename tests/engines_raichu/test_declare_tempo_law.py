@@ -21,6 +21,13 @@ offers on modes since cod3s 1.24.0 and on temporised outputs since. Its closed
 form is linear: the probability of being switched on t hours after the
 condition starts to hold is (t - low) / (high - low) inside the interval.
 
+A temporised output may at last wait on a NORMAL law (`normal`, or the cod3s
+`NormalOccDistribution`) truncated to `[low, high]`: the wait follows the
+normal `(mu, sigma)` conditioned on the interval, its density renormalised
+there, and no probability sits on a bound. `low` is 0 when absent and `high`
+is no bound when absent. Its closed form is the ratio of two differences of
+the normal distribution function.
+
 What is pinned:
 
 - the cod3s name of a delay builds the same law as the short name, and an
@@ -29,6 +36,8 @@ What is pinned:
   spelling, and a malformed one is refused naming what is wrong;
 - a uniform law builds a uniform transition under either spelling, and an
   empty or malformed interval is refused naming what is wrong;
+- a normal law builds a normal transition under either spelling, its bounds
+  optional, and an ill-posed one is refused naming what is wrong;
 - simulated, the switch-on probability follows the closed form of each law.
 """
 
@@ -193,6 +202,76 @@ def test_the_authoring_call_takes_a_uniform_law_and_refuses_an_empty_one():
         authored_tempo(enable_law={"distrib": "uniform", "low": 1.0})
 
 
+# --- the normal law --------------------------------------------------------
+
+
+@pytest.mark.parametrize("law", ["normal", "NormalOccDistribution"])
+def test_a_normal_law_builds_a_normal_transition(law):
+    tempo = tempo_of(
+        a_relay(
+            {"cls": law, "mu": 300.0, "sigma": 50.0, "low": 100.0, "high": 500.0},
+            {"cls": law, "mu": 2.0, "sigma": 1.0},
+        )
+    )
+    assert tempo["enable"] == {"distrib": "normal", "mu": 300.0, "sigma": 50.0, "low": 100.0, "high": 500.0}
+    # No bound declared: 0 below, and no upper bound written at all.
+    assert tempo["disable"] == {"distrib": "normal", "mu": 2.0, "sigma": 1.0, "low": 0.0}
+
+
+def test_the_read_back_of_an_unbounded_normal_law_is_read():
+    """muscadet's read-back writes the cod3s object, whose absent upper bound
+    is `None`: that is no bound, not a bound that is no number."""
+    written = {"cls": "NormalOccDistribution", "mu": 300.0, "sigma": 50.0, "low": 0, "high": None}
+    assert tempo_of(a_relay(written))["enable"] == {"distrib": "normal", "mu": 300.0, "sigma": 50.0, "low": 0.0}
+
+
+@pytest.mark.parametrize(
+    ("declared", "named"),
+    [
+        ({"cls": "normal", "sigma": 1.0}, "mu"),
+        ({"cls": "normal", "mu": 1.0}, "sigma"),
+        ({"cls": "normal", "mu": 1.0, "sigma": 0.0}, "strictly positive"),
+        ({"cls": "normal", "mu": 1.0, "sigma": -2.0}, "strictly positive"),
+        ({"cls": "normal", "mu": float("inf"), "sigma": 1.0}, "finite"),
+        ({"cls": "normal", "mu": 1.0, "sigma": 1.0, "low": -1.0}, "non-negative"),
+        ({"cls": "normal", "mu": 1.0, "sigma": 1.0, "low": 2.0, "high": 2.0}, "empty"),
+        ({"cls": "normal", "mu": 1.0, "sigma": 1.0, "low": 3.0, "high": 2.0}, "empty"),
+        ({"cls": "normal", "mu": -1000.0, "sigma": 1.0}, "no probability"),
+        ({"cls": "normal", "mu": 1.0, "sigma": 1.0, "rate": 3.0}, "rate"),
+    ],
+    ids=[
+        "no-mu",
+        "no-sigma",
+        "zero-sigma",
+        "negative-sigma",
+        "infinite-mu",
+        "negative-low",
+        "zero-width",
+        "inverted",
+        "no-mass",
+        "unknown-key",
+    ],
+)
+def test_an_ill_posed_normal_law_is_refused_naming_what_is_wrong(declared, named):
+    with pytest.raises(declare.ComponentSpecError, match=named):
+        tempo_of(a_relay(declared))
+
+
+def test_the_authoring_call_takes_a_normal_law_and_refuses_an_ill_posed_one():
+    law = {"distrib": "normal", "mu": 5.0, "sigma": 2.0, "low": 1.0, "high": 9.0}
+    assert authored_tempo(disable_law=law)["disable"] == law
+    assert authored_tempo(enable_law={"distrib": "normal", "mu": 5.0, "sigma": 2.0})["enable"] == {
+        "distrib": "normal",
+        "mu": 5.0,
+        "sigma": 2.0,
+        "low": 0.0,
+    }
+    with pytest.raises(ValueError, match="strictly positive"):
+        authored_tempo(enable_law={"distrib": "normal", "mu": 5.0, "sigma": 0.0})
+    with pytest.raises(ValueError, match="carries"):
+        authored_tempo(enable_law={"distrib": "normal", "sigma": 2.0})
+
+
 # --- simulated against the closed form ------------------------------------
 
 RATE = 1 / 400.0
@@ -287,6 +366,51 @@ def test_the_switch_on_instant_is_uniform():
         assert abs(mean - expected) < 4 * standard_error, (
             f"at {instant} h the output is on in {mean:.4f} of the replicas, where a uniform "
             f"switch-on in [{LOW}, {HIGH}] gives {expected:.4f} (4 standard errors: {4 * standard_error:.4f})"
+        )
+
+
+def _normal_cdf(x: float) -> float:
+    return 0.5 * math.erfc(-x / math.sqrt(2.0))
+
+
+def truncated_normal_cdf(t: float, mu: float, sigma: float, low: float, high: float = math.inf) -> float:
+    """P(wait <= t) for a normal (mu, sigma) conditioned on [low, high]."""
+    if t <= low:
+        return 0.0
+    if t >= high:
+        return 1.0
+    below = _normal_cdf((low - mu) / sigma)
+    above = 1.0 if math.isinf(high) else _normal_cdf((high - mu) / sigma)
+    return (_normal_cdf((t - mu) / sigma) - below) / (above - below)
+
+
+@pytest.mark.parametrize(
+    ("law", "samples"),
+    [
+        # Off-centre in a two-sided interval: a law clipped to its bounds, or
+        # left untruncated, misses these values by several standard errors.
+        ({"cls": "NormalOccDistribution", "mu": 300.0, "sigma": 200.0, "low": 200.0, "high": 700.0}, (100.0, 300.0, 500.0, 800.0)),
+        # The default lower bound cutting a sixth of the law, no upper bound.
+        ({"cls": "normal", "mu": 200.0, "sigma": 200.0}, (1e-6, 100.0, 300.0, 600.0)),
+    ],
+    ids=["two-sided", "default-bounds"],
+)
+def test_the_switch_on_instant_is_normal_truncated_by_renormalisation(law, samples):
+    """P(switched on by t) is the truncated normal's distribution function.
+
+    Same tolerance as the other laws. Outside the interval the probability is
+    exactly 0 or 1: a truncation that moved the outside draws to the bound
+    would switch on a sixth of the replicas at t = 0+ in the second case.
+    """
+    result = engine.simulate(_relay_document(law), {"nb_runs": NB_RUNS, "schedule": list(samples), "seed": 17})
+    fed = result.indicators["RELAY_out_fed_out"]
+    bounds = (law["mu"], law["sigma"], law.get("low", 0.0), law.get("high", math.inf))
+    for instant, mean in zip(fed.instants, fed.mean):
+        expected = truncated_normal_cdf(instant, *bounds)
+        standard_error = math.sqrt(expected * (1 - expected) / NB_RUNS)
+        assert abs(mean - expected) <= max(4 * standard_error, 1e-3), (
+            f"at {instant} h the output is on in {mean:.4f} of the replicas, where a normal switch-on "
+            f"{law} gives {expected:.4f} (4 standard errors: {4 * standard_error:.4f})"
         )
 
 

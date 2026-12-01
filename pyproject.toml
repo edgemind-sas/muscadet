@@ -58,12 +58,14 @@ dependencies = [
     # declarative base class served among the schemas, cod3s.specs.ObjCOD3S,
     # which the rule declarations are written on; and, from 1.28.0, a study
     # format that refuses a major it does not know (2.0.0, without hooks) and
-    # the results contract declared once, cod3s.results.contract).
+    # the results contract declared once, cod3s.results.contract; and, from
+    # 1.30.0, the normal occurrence law truncated to its interval, which a
+    # temporised output may wait on).
     #
     # This pin is also why a maintenance release can exist over nothing else:
     # a downstream consumer cannot raise its own cod3s ref above the one
     # muscadet embeds, uv refusing to resolve two URLs for the same package.
-    "cod3s @ git+https://github.com/edgemind-sas/cod3s.git@1.29.1",
+    "cod3s @ git+https://github.com/edgemind-sas/cod3s.git@1.30.0",
     "graphviz==0.20.1",
 ]
 

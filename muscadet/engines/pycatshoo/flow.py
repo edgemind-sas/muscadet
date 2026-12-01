@@ -1324,7 +1324,8 @@ class FlowDiscreteOutTempo(FlowOut):
         None,
         description=(
             "Temporisation law to let the flow out (any cod3s occurrence "
-            "distribution: delay / exp / inst). None = no enabling temporisation. "
+            "distribution: delay / exp / inst / uniform / normal). None = no "
+            "enabling temporisation. "
             "When BOTH occ_enable_flow and occ_disable_flow are None the "
             "FlowOutTempo carries no automaton and behaves EXACTLY like a plain "
             "FlowOut."
