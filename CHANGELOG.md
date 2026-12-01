@@ -38,8 +38,9 @@ reconstructing them.
   absent. Refused where declared: `sigma <= 0`, a negative `low`, an empty
   interval, an interval the law gives no probability to.
 - On PyCATSHOO the law is cod3s 1.30.0's `NormalOccDistribution`, which this
-  release embeds: the engine ships no normal law type, so cod3s derives one,
-  as it does for the uniform law. On RAICHU it is the engine's own `normal`
+  release embeds: the engine's own normal law type, absent from version
+  1.3.8.0, is bounded by simulation dates in the distributed 1.4.1.0, so
+  cod3s derives a law that draws a delay, as it does for the uniform law. On RAICHU it is the engine's own `normal`
   transition (0.143.0 and later).
 - The RAICHU translator reads the law under both spellings (`normal`,
   `NormalOccDistribution`), builds it from the authoring call
