@@ -4,6 +4,31 @@ Releases before 5.0.0 are recorded in the git tags (`git tag`, `0.6.x` through
 `4.4.0`) and in the commit history; this file starts here rather than
 reconstructing them.
 
+## 6.21.1 (2026-12-02)
+
+Two readings of a declaration (`muscadet.System.declaration()`) on which the
+RAICHU translator parted from the reference. The read-back of a live system
+wrote every key and every guard as mappings, so neither showed before 6.13.0
+made `muscadet.System` a declaration.
+
+- A capacity that leaves `transmits` out has a through-path on RAICHU too.
+  The reference reads the absent key as `True`; the translator read `False`,
+  the default of its authoring method. Measured on a ventilated room (90 of
+  air, fed at 50, extracted at 50 as a mixture): 290 of air at t = 4 where
+  the reference and the closed form give 94.64. The default is supplied by
+  the declaration reader (`muscadet.engines.raichu.declare`). `add_capacity`
+  of the authoring layer and a plugin section keep `False`.
+- `transmits` is the one capacity key the two translators defaulted apart;
+  the others are held equal by a test reading the reference model.
+- A rule guard written as a string is read by muscadet's guard grammar
+  (`muscadet.rules.parse_guard_expression`): `NAME`, `not NAME`, `!NAME` and
+  `NAME <op> NUMBER`, joined by `and`, alone or as an entry of a list. The
+  translator read a bare name alone and refused `SourceContinuous(control=
+  ...)`, whose idle rule is `cond="not fill"`, hence every controlled source
+  of the standard continuous library declared on `muscadet.System`.
+- Both declarations run on both engines in
+  `tests/engines_raichu/test_declaration_route_defaults.py`.
+
 ## 6.21.0 (2026-12-01)
 
 - A failure mode may be drawn from a normal law truncated to an interval:

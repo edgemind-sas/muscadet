@@ -458,6 +458,11 @@ H2_DECLARATIONS = [
                 "capacity": H2_TANK_CAPACITY,
                 "content_init": {"H2": H2_TANK_CONTENT},
                 "fill_rate": H2_TANK_FILL_RATE,
+                # Written, because the two authorings default it apart: a
+                # declaration that leaves it out has a through-path, as
+                # muscadet reads it, where `add_capacity` of the class
+                # beside it declares a pure store.
+                "transmits": False,
             }
         ],
     },

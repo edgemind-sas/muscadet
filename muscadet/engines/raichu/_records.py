@@ -7,6 +7,8 @@ import math
 from dataclasses import dataclass, field
 from typing import Any, NamedTuple
 
+from muscadet.rules import parse_guard_expression
+
 from ._expr import _float, _sum, _var
 from ._vocabulary import (
     _NO_RULE,
@@ -440,17 +442,38 @@ def _as_operand_list(where: str, value: Any) -> list[Any]:
     """A rule guard, normalised to a list of operand specifications.
 
     An absent guard is an empty conjunction, which is what makes its
-    rule the default of its set."""
+    rule the default of its set.
+
+    A string is read by muscadet's own guard grammar
+    (:func:`muscadet.rules.parse_guard_expression`), alone or as an entry
+    of a list: ``NAME``, ``not NAME`` (or ``!NAME``) and ``NAME <op>
+    NUMBER``, joined by ``and``. It comes out as the operand mappings that
+    grammar makes of it, so a string and its mapping form are one guard
+    by construction and no second parser can drift from the first. A
+    declaration keeps a guard as the modeller wrote it, and the standard
+    library writes ``"not fill"``: reading the mapping forms alone refused
+    every controlled source declared on ``muscadet.System``."""
     if value is None:
         return []
     if isinstance(value, (str, dict)):
-        return [value]
-    if isinstance(value, (list, tuple)):
-        return list(value)
-    raise ValueError(
-        f"{where} carries a guard that is neither a name, a mapping nor a "
-        f"list: {value!r}"
-    )
+        value = [value]
+    if not isinstance(value, (list, tuple)):
+        raise ValueError(
+            f"{where} carries a guard that is neither a name, a mapping nor a "
+            f"list: {value!r}"
+        )
+    operands: list[Any] = []
+    for operand in value:
+        if isinstance(operand, str):
+            # A string entry may itself be a conjunction, so it extends
+            # the list, as muscadet's `Rule` reads it.
+            try:
+                operands.extend(parse_guard_expression(operand))
+            except ValueError as error:
+                raise ValueError(f"{where}: {error}") from error
+        else:
+            operands.append(operand)
+    return operands
 
 
 def _as_coefficients(where: str, key: str, value: Any) -> dict[str, float]:

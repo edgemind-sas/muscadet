@@ -5,9 +5,10 @@ Since 6.13.0 ``muscadet.System`` is a declaration: its document holds the keys
 the modeller wrote and no other. The read-back of a live system, which the
 RAICHU translator was written against, wrote every key, at its default too.
 Two readings of the terse document parted from the reference there, and are
-pinned here on RAICHU alone, against a closed form and against what the
-library classes say they do. ``tests/test_declaration_route_engines_001.py``
-holds the two engines to each other on the same declarations.
+pinned here on RAICHU, against a closed form and against what the library
+classes say they do, then on both engines, each declaration run on the
+reference and on RAICHU. The second half needs PyCATSHOO and skips without
+it, so the module still runs under ``--no-engine``.
 
 - **A capacity that leaves ``transmits`` out has a through-path.** The
   reference reads the absent key as ``True`` (its ``Capacity`` model, and
@@ -174,13 +175,20 @@ def test_a_capacity_declared_a_pure_store_stays_one():
     assert air == pytest.approx([V + Q * t for t in SCHEDULE], rel=1e-9)
 
 
-def test_the_reader_supplies_the_default_and_the_authoring_method_keeps_its_own():
-    """The document reader decides, so a model written against the authoring
-    layer (``ObjFlow.add_capacity``) reads as it always did."""
-    entry = {"name": "tank", "flow": "q", "capacity": 10.0}
-    _method, keywords = declare.entry_call("capacities", entry, where="TANK")
+TANK_ENTRY = {"name": "tank", "flow": "q", "capacity": 10.0}
+
+
+def test_the_declaration_reader_supplies_the_default():
+    _method, keywords = declare.entry_call(
+        "capacities", TANK_ENTRY, where="TANK", declared=True
+    )
     assert keywords["transmits"] is True
 
+
+def test_the_authoring_layer_and_its_plugin_documents_keep_their_own():
+    """The default moved for a muscadet declaration and for nothing else: a
+    model written against the authoring layer, in Python or as a plugin
+    section, reads as it always did."""
     import inspect
 
     from muscadet.engines.raichu.model import ObjFlow
@@ -188,15 +196,20 @@ def test_the_reader_supplies_the_default_and_the_authoring_method_keeps_its_own(
     signature = inspect.signature(ObjFlow.add_capacity)
     assert signature.parameters["transmits"].default is False
 
+    _method, keywords = declare.entry_call("capacities", TANK_ENTRY, where="TANK")
+    assert "transmits" not in keywords
 
-def test_every_default_a_capacity_document_may_leave_out_is_the_declared_one():
-    """What the document reader fills in is what muscadet's packaging layer
-    records as the default of a capacity declaration, key for key."""
+
+def test_transmits_is_the_one_default_the_declaration_reader_fills_in():
+    """What the reader reads into a terse capacity is what muscadet's
+    packaging layer records as the default of that key, and no other key of
+    a capacity is defaulted differently by the two layers."""
     from muscadet.package_declaration import DECLARATION_DEFAULTS
 
-    entry = {"name": "tank", "flow": "q", "capacity": 10.0}
-    _method, keywords = declare.entry_call("capacities", entry, where="TANK")
-    filled = {key: value for key, value in keywords.items() if key not in entry}
+    _method, keywords = declare.entry_call(
+        "capacities", TANK_ENTRY, where="TANK", declared=True
+    )
+    filled = {key: value for key, value in keywords.items() if key not in TANK_ENTRY}
     assert filled == {"transmits": DECLARATION_DEFAULTS["Capacity"]["transmits"]}
 
 
@@ -281,3 +294,90 @@ def test_a_guard_string_reads_as_its_mapping_form(written):
 def test_a_string_outside_the_grammar_is_refused_by_the_grammar(written):
     with pytest.raises(ValueError, match="Bad guard expression"):
         guarded(written)
+
+
+# --- the two engines, on one declaration -------------------------------------
+
+
+def on_reference(document: dict, indicator: str) -> list:
+    pytest.importorskip("Pycatshoo")
+    from muscadet.engines.pycatshoo.system import build_system, drop_system
+
+    live = build_system(document)
+    try:
+        live.simulate({"nb_runs": 1, "schedule": list(SCHEDULE), "seed": 1})
+        table = live.indicators[indicator].values
+        return table[table["stat"] == "mean"]["values"].to_list()
+    finally:
+        drop_system(live)
+
+
+def test_the_reference_reads_the_absent_key_as_a_through_path():
+    """The reference is what the default is taken from, so it is held to the
+    closed form too: single precision, hence the tolerance."""
+    air = on_reference(ventilated_room(), AIR)
+    assert air == pytest.approx([air_in_the_room(t) for t in SCHEDULE], rel=1e-4)
+
+
+def test_the_two_engines_agree_on_the_ventilated_room():
+    document = ventilated_room()
+    assert on_raichu(document, AIR) == pytest.approx(
+        on_reference(document, AIR), rel=1e-4
+    )
+
+
+@pytest.mark.parametrize("on", [True, False])
+def test_the_two_engines_agree_on_the_controlled_source(on):
+    document = controlled_source(on)
+    assert on_raichu(document, DELIVERED) == pytest.approx(
+        on_reference(document, DELIVERED), abs=1e-6
+    )
+
+
+def test_the_reference_model_defaults_what_the_reader_fills_in():
+    """The default is the reference's own field default, read off its model
+    rather than copied: were it to move, this is what says so."""
+    pytest.importorskip("Pycatshoo")
+    from muscadet.engines.pycatshoo.capacity import Capacity
+
+    (vocabulary,) = [
+        vocabulary
+        for section, (_method, vocabulary) in declare.PLAIN_SECTIONS.items()
+        if section == "capacities"
+    ]
+    assert vocabulary.defaults == {
+        key: Capacity.model_fields[key].default for key in vocabulary.defaults
+    }
+    # And no other key of the reference model is defaulted apart by the
+    # authoring method the reader calls.
+    import inspect
+
+    from muscadet.engines.raichu.model import ObjFlow
+
+    parameters = inspect.signature(ObjFlow.add_capacity).parameters
+    unbounded = float("inf")
+    apart = {}
+    for key, field in Capacity.model_fields.items():
+        if key not in parameters or key in ("name", "flows", "capacity", "side"):
+            continue
+        theirs = field.get_default(call_default_factory=True)
+        ours = parameters[key].default
+        # `None` is how this layer spells "left out": an unbounded ceiling,
+        # an empty mapping or list, the reference's own inner mode.
+        same = (
+            ours == theirs
+            or (ours is None and theirs in ({}, [], unbounded, "or"))
+        )
+        if not same:
+            apart[key] = (ours, theirs)
+    assert set(apart) == set(vocabulary.defaults), apart
+
+
+def test_delete():
+    try:
+        import Pycatshoo  # noqa: F401
+    except ImportError:
+        return
+    import cod3s
+
+    cod3s.terminate_session()

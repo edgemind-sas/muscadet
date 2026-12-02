@@ -232,7 +232,7 @@ point accepts and the other refuses does not exist.
 | `capacities` | a volume over one or more held flows: `capacity`, `content_init`, `fill_rate`, `transmits`, `serve_rate`, `serve_cond` (the discharge command), `makeup_flow` (a volume open to the atmosphere, muscadet 5.17.0), `side`, `hysteresis`. A volume holding more than one flow also publishes each constituent's `ratio`, its fraction of the mixture |
 | `measurements_in` | the reading side of a measurement link: a channel observing a published level, carrying no quantity |
 | `mixtures` | a group of continuous inputs drawn together at one volumetric rate (`name`, `flows`, `flow_rate`, and the run command `run_cond` with its negations, comparisons and inner mode): each input takes the rate times its constituent's share of the volume drawn |
-| `rules` | an ordered set of transformation rules (`cond` / `cons` / `prod`), running at the scale its scarcest input and least demanded output allow, and at its nominal scale when nothing reads any of its outputs |
+| `rules` | an ordered set of transformation rules (`cond` / `cons` / `prod`), running at the scale its scarcest input and least demanded output allow, and at its nominal scale when nothing reads any of its outputs; a guard is a list of operand mappings, or a string of muscadet's guard grammar (`NAME`, `not NAME`, `NAME <op> NUMBER`, joined by `and`), read by `muscadet.rules.parse_guard_expression` |
 | `transfers` | a transfer pair: a quantity moved because a gradient drives it, under a `ConductiveTransfer` equation |
 
 <!-- model -->
@@ -521,6 +521,13 @@ volume declares about rates, and it is why this one is a predicate:
 | `fill_rate` | what the volume claims for ITSELF, on top of what passes through it, while it has room | `0`, a pure buffer that never stocks up |
 | `serve_rate` | the ceiling on what may LEAVE it, whatever it holds | unbounded (`null`) |
 | `transmits` | whether what it does not hold back is passed on at all | `false`, a store |
+
+The default of `transmits` depends on who wrote the document. Here, and in
+`ObjFlow.add_capacity`, a volume that says nothing is a store. In a
+muscadet declaration (`muscadet.System.declaration()`), a capacity that
+leaves the key out has a through-path, which is muscadet's default and
+what the reference engine reads: the declaration reader supplies `true`
+there. Writing the key removes the question.
 
 Two consequences worth stating, because they are what a volume that
 transits means:

@@ -336,12 +336,23 @@ class _Vocabulary:
       dropped only at the value that says nothing. The difference is that a
       handle never carries a decision, so there is no value of it a
       declaration could lose.
+
+    ``defaults`` is of another kind: it says nothing about a key that is
+    there, and everything about one that is NOT. It names a carried key
+    whose absence muscadet reads as a value the authoring method does not
+    default to, and gives that value. A declaration holds what the modeller
+    wrote and no more, so the reference translator reads its own default
+    into every gap; a key the two layers default differently would read two
+    ways in the one document, in silence. The default belongs here and not
+    on the authoring method, whose own callers rely on the one it has; it is
+    applied to a declaration alone (:func:`entry_call`, ``declared``).
     """
 
     carried: dict[str, str]
     inert: dict[str, Any] = field(default_factory=dict)
     uncarried: dict[str, str] = field(default_factory=dict)
     runtime: frozenset = frozenset()
+    defaults: dict[str, Any] = field(default_factory=dict)
 
     def accepted(self) -> list[str]:
         return sorted(set(self.carried) | set(self.inert))
@@ -724,10 +735,10 @@ _CAPACITY = _Vocabulary(
         # Whether the volume has a through-path at all, which `side`
         # cannot say: `both` and `out` share the side `out`, so a buffer
         # and a reservoir reach this reader indistinguishable without it.
-        # muscadet writes it on EVERY capacity, at its default too, which
-        # is why it is carried rather than inert: the one key here whose
-        # presence says nothing about whether the model asks for
-        # something.
+        # The read-back of a live system writes it on EVERY capacity, at
+        # its default too, which is why it is carried rather than inert.
+        # A declaration leaves it out at that default: see `defaults`
+        # below.
         "transmits": "transmits",
         # The ceiling on what may leave the volume. Omitted at muscadet's
         # default, which is unbounded, and unbounded is what a volume on
@@ -759,6 +770,19 @@ _CAPACITY = _Vocabulary(
         # its `content_init` already carries the make-up muscadet completed.
         "makeup_flow": "makeup_flow",
     },
+    # muscadet reads a capacity that says nothing as one with a
+    # through-path (`Capacity.transmits`, and `muscadet.declare` records
+    # that the key carries that default), where `add_capacity` of this
+    # layer defaults to a pure store. Measured on a ventilated room written
+    # on `muscadet.System`: read as a store, it extracted nothing and held
+    # 290 of air at t = 4 where the reference holds 94.64.
+    #
+    # The one capacity key in that case. `side`, `content_init`,
+    # `fill_rate`, `serve_rate`, `serve_cond` and its matrices,
+    # `serve_cond_inner_mode`, `makeup_flow` and a held flow's `weight` are
+    # left out to the same reading on both layers; `hysteresis` has no
+    # muscadet counterpart.
+    defaults={"transmits": True},
 )
 
 _RULE_SET = _Vocabulary(
@@ -1742,9 +1766,18 @@ class _Call:
     keywords: dict[str, Any]
 
 
-def entry_call(kind: str, entry: dict, *, where: str) -> tuple[str, dict[str, Any]]:
+def entry_call(
+    kind: str, entry: dict, *, where: str, declared: bool = False
+) -> tuple[str, dict[str, Any]]:
     """The authoring method and keyword arguments ONE declaration entry
     expands to, ready to be called on a component.
+
+    `declared` says the entry comes from a muscadet declaration, the
+    document ``muscadet.System`` writes and the reference translator reads:
+    a key it leaves out then takes muscadet's default where the authoring
+    method has another (the ``defaults`` of its vocabulary). The serialized
+    plugin path leaves it False: a plugin section is the authoring layer
+    written as data, and its documents rely on that layer's defaults.
 
     `kind` names either a flow class (:data:`FLOW_CLASSES`, the entry's own
     ``cls``) or a section whose entries share one vocabulary
@@ -1776,6 +1809,9 @@ def entry_call(kind: str, entry: dict, *, where: str) -> tuple[str, dict[str, An
         )
 
     keywords = _keywords(where, entry, vocabulary)
+    if declared:
+        for key, value in vocabulary.defaults.items():
+            keywords.setdefault(vocabulary.carried[key], value)
     # Named by the key the DECLARATION carries, not by the keyword it maps
     # onto: a refusal that names a key the caller never wrote is a refusal
     # the caller cannot act on.
@@ -2041,7 +2077,7 @@ def _plain_calls(spec: dict, name: str, section: str) -> list[_Call]:
     for index, entry in enumerate(_entries(spec, section, name)):
         label = entry.get("name", index)
         where = f"Component {name}: {section} entry {label!r}"
-        method, keywords = entry_call(section, entry, where=where)
+        method, keywords = entry_call(section, entry, where=where, declared=True)
         calls.append(_Call(section, label, method, keywords))
     return calls
 
