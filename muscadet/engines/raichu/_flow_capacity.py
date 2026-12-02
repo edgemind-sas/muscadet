@@ -162,9 +162,11 @@ class _CapacitiesMixin:
         muscadet's solver never reads it: it takes the through-path from
         the wiring, so its default moves no model of its own. Here the
         field decides, so a default of True would reinterpret every volume
-        already written against this layer. Every document muscadet
-        exports carries the key explicitly, at both values, so nothing is
-        lost by making a volume say it.
+        already written against this layer. The read-back of a live system
+        carries the key explicitly, at both values. A muscadet DECLARATION
+        leaves it out at muscadet's default, and its reader supplies True
+        there (`muscadet.engines.raichu.declare`, the `defaults` of the
+        capacity vocabulary): this method is never handed that gap.
 
         A through-path needs **two ports**, so a volume this component
         gives the flow no way in keeps its declared rate whatever it
