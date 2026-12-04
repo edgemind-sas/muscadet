@@ -103,7 +103,7 @@ Usage Example
 Dependencies
 ------------
 - Pycatshoo: Backend simulation engine
-- cod3s: Component-oriented discrete stochastic systems framework
+- cod3s: Component-Oriented Design for Stochastic System Simulation
 - pydantic: Data validation and serialization
 - colored: Terminal color output
 - typing: Type hints support
